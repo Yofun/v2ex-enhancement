@@ -1,7 +1,12 @@
 .author {
-  display: flex;
+  --tool-height: 2.4rem;
+  --tool-pad-x: 0.6rem;
+  --tool-radius: 0.4rem;
+  --tool-icon-size: 1.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.8rem;
   font-size: 1.2rem;
   position: relative;
 
@@ -12,12 +17,11 @@
   .authorLeft {
     display: flex;
     align-items: center;
-    max-width: 65%;
-    word-break: break-all;
+    min-width: 0;
 
     .username {
       font-size: 1.2rem;
-      margin-right: 0.6rem;
+      margin-right: 0;
     }
 
     .expandIcon {
@@ -29,6 +33,7 @@
     }
 
     .avatar {
+      flex: none;
       margin-right: 0.8rem;
       display: flex;
 
@@ -43,12 +48,18 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.2rem 0.4rem;
+      gap: 0.2rem 0.6rem;
       min-height: 2.4rem;
       flex: 1;
       min-width: 0;
+      overflow-wrap: anywhere;
+
+      strong {
+        min-width: 0;
+      }
 
       :global(.ago) {
+        white-space: nowrap;
         color: var(--color-font);
         font-size: 1.1rem;
       }
@@ -62,7 +73,7 @@
       border: none;
       font-size: 1.1rem;
       font-weight: 700;
-      margin-right: 0.6rem;
+      margin-right: 0;
       background-color: var(--color-active-soft);
       color: var(--color-active);
     }
@@ -75,7 +86,7 @@
       border: none;
       font-size: 1.1rem;
       font-weight: 700;
-      margin-right: 0.6rem;
+      margin-right: 0;
       background-color: color-mix(in srgb, var(--v2n-danger) 14%, transparent);
       color: var(--v2n-danger);
     }
@@ -88,7 +99,7 @@
       border: none;
       font-size: 1.1rem;
       font-weight: 700;
-      margin-right: 0.6rem;
+      margin-right: 0;
       background: var(--color-active);
       color: #fff;
 
@@ -104,6 +115,11 @@
     pointer-events: auto;
   }
 
+  .addTag {
+    --tool-height: 2.4rem;
+    font-size: 1.1rem;
+  }
+
   // 工具栏由整行 hover 触发；focus-within 让键盘 Tab 进来时也能看见，
   // 没有 hover 的设备（触屏）则常驻显示。
   // 选择器必须带上 .authorRight：隐藏规则是 .author .authorRight .toolbar，
@@ -111,11 +127,10 @@
   &:hover .authorRight .toolbar,
   &:focus-within .authorRight .toolbar {
     opacity: 1;
+    pointer-events: auto;
   }
 
   .authorRight {
-    position: absolute;
-    right: 0;
     display: flex;
     align-items: center;
 
@@ -124,7 +139,8 @@
       align-items: center;
       color: var(--color-gray);
       opacity: 0;
-      gap: 0.2rem;
+      pointer-events: none;
+      gap: 0.4rem;
       transition: opacity 0.2s;
     }
   }
@@ -132,6 +148,7 @@
   @media (hover: none) {
     .authorRight .toolbar {
       opacity: 1;
+      pointer-events: auto;
     }
   }
 }

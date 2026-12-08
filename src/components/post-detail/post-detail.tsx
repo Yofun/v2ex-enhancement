@@ -596,7 +596,7 @@ export function PostDetail({
                       </Tooltip>
                     </div>
                   </div>
-                  <div ref={topReplyRef}>
+                  <div className={styles.comments} ref={topReplyRef}>
                     {post.topReplyList.map((item) => (
                       <Comment key={item.floor} type="top" modelValue={item} />
                     ))}
@@ -606,15 +606,11 @@ export function PostDetail({
 
               <div className={`${styles.myBox} comment-wrapper`}>
                 {showReplyHeader ? (
-                  <div className={`${styles.myCell} ${styles.flex}`}>
-                    <div>
-                      {`${post.replyCount} 条回复 `}
+                  <div className={`${styles.myCell} ${styles.flex} ${styles.sectionHeader}`}>
+                    <div className={styles.replySummary}>
+                      <span>{`${post.replyCount} 条回复`}</span>
                       {post.lastReplyDate ? (
-                        <span>
-                          {' \u00a0'}
-                          <strong className="snow">•</strong>
-                          {` \u00a0${post.lastReplyDate}`}
-                        </span>
+                        <span className={styles.replyDate}>{post.lastReplyDate}</span>
                       ) : null}
                     </div>
                     {config.showToolbar ? (
@@ -675,7 +671,7 @@ export function PostDetail({
                       </a>
                     </div>
                   </div>
-                  <div className={styles.p1}>
+                  <div className={styles.editorBody}>
                     <PostEditor
                       key={post.id}
                       onClose={goBottom}

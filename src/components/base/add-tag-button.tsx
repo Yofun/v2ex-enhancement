@@ -7,14 +7,16 @@ interface AddTagButtonProps {
   username: string;
   /** 调用方用它决定显示时机和定位（如悬停才显示），按钮自己只管外观 */
   className?: string;
+  iconOnly?: boolean;
 }
 
-export function AddTagButton({ username, className }: AddTagButtonProps) {
+export function AddTagButton({ username, className, iconOnly = false }: AddTagButtonProps) {
   return (
     <button
       type="button"
-      className={[styles.btn, className].filter(Boolean).join(' ')}
+      className={[styles.btn, iconOnly && styles.iconOnly, className].filter(Boolean).join(' ')}
       title="添加标签"
+      aria-label={iconOnly ? '添加标签' : undefined}
       disabled={!username}
       onClick={(e) => {
         e.stopPropagation();
@@ -22,7 +24,7 @@ export function AddTagButton({ username, className }: AddTagButtonProps) {
       }}
     >
       <Icon icon="ph:plus" />
-      <span>添加标签</span>
+      {!iconOnly && <span>添加标签</span>}
     </button>
   );
 }

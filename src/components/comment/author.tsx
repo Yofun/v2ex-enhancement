@@ -111,6 +111,7 @@ export function Author({
               ))}
               <AddTagButton
                 username={comment.username}
+                iconOnly
                 className={`${common.addTag} ${styles.addTag}`}
               />
             </>

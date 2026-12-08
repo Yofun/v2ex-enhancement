@@ -1,17 +1,14 @@
 .comment {
+  --reply-indent: 3.2rem;
+  --reply-content-inset: 3.2rem;
   width: 100%;
   box-sizing: border-box;
-  margin-top: 0.8rem;
+  margin-top: 0.6rem;
 
   &.isLevelOne {
     border-bottom: 1px solid var(--color-line);
-    padding: 1.2rem 0;
+    padding: 0.8rem var(--reply-row-inset, 0.8rem);
     margin-top: 0;
-    transition: background-color 0.15s;
-
-    &:hover {
-      background: var(--v2n-card-hover);
-    }
   }
 
   // PostDetail 跳转楼层时会直接给 .c_N 元素加/删全局类 ding
@@ -23,28 +20,21 @@
   // 以前这里把 .expandLine 整个隐藏，层级只剩缩进看不出从属关系，
   // 而它又是唯一的折叠点击目标，于是简洁模式连折叠都做不了。
   &.isSimple {
+    --reply-indent: 1.2rem;
+    --reply-content-inset: 0rem;
     :global(.avatar) {
       display: none;
     }
 
-    // 必须带上 .commentContent：基础规则是 .comment .commentContent .expandLine，
-    // 权重相同的话排在后面的它会赢，这条覆盖就形同虚设
-    .commentContent .expandLine {
-      width: 1rem;
-      min-width: 1rem;
-    }
-
     .w {
-      padding-left: 0.6rem !important;
       padding-top: 0.5rem;
     }
   }
 
   // 嵌套太深时不再继续加缩进，只留层级线本身，否则正文会被一路挤窄。
-  // 放在 .isSimple 之后，靠后置覆盖它的层级列宽度；.w 的内边距交回各模式自己决定。
-  &.deep .commentContent .expandLine {
-    width: 0.2rem;
-    min-width: 0.2rem;
+  // 放在 .isSimple 之后覆盖层级缩进；正文仍按各模式的用户名位置对齐。
+  &.deep {
+    --reply-indent: 0.2rem;
   }
 
   .commentContentW .more {
@@ -59,8 +49,8 @@
     .expandLine {
       cursor: pointer;
       margin-top: 0.6rem;
-      width: 2rem;
-      min-width: 2rem;
+      width: var(--reply-indent);
+      min-width: var(--reply-indent);
       position: relative;
 
       &:after {
@@ -85,7 +75,8 @@
       min-width: 0;
 
       .w {
-        padding-left: 0.8rem;
+        // 正文始终跟随用户名对齐，子回复缩进单独控制，深层和简洁模式亦然。
+        margin-left: calc(var(--reply-content-inset) - var(--reply-indent));
         overflow-wrap: anywhere;
 
         .editor {
@@ -147,5 +138,5 @@
   background: var(--color-top-reply-wrap-bg);
   border-radius: 0.8rem;
   padding: 0.8rem 1rem;
-  margin-left: 0.8rem;
+  margin-left: 0;
 }

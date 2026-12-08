@@ -6,6 +6,129 @@ import { asLoggedIn, fixture, openSession } from './harness';
 
 const screenshots = resolve(import.meta.dirname, '../output/playwright');
 
+for (const viewType of ['table', 'simple'] as const) {
+  test(`详情弹框统一内容边距，回复正文跟随用户名对齐且操作区不重叠：${viewType}`, async ({
+    browser,
+  }) => {
+    const s = await openSession(browser, {
+      kind: 'full',
+      siteStyles: true,
+      configUser: 'tester',
+      config: { autoSignin: false, viewType },
+    });
+    try {
+      await s.goto('/', asLoggedIn(fixture('home.html')));
+      await s.page.locator('a[href*="/t/1252074"]').first().click();
+      await expect(s.page.locator('.comment-wrapper [data-floor]').first()).toBeAttached();
+      const layout = await s.page.evaluate(() => {
+        const root = document.querySelector('.post-detail')!;
+        const title = root.querySelector('h1')!.getBoundingClientRect();
+        const vote = root.querySelector('a[aria-label="赞同主题"]')!.getBoundingClientRect();
+        const editor = root.querySelector('textarea')!.getBoundingClientRect();
+        const headings = [...root.querySelectorAll<HTMLElement>('[class*="_myCell_"]')].map(
+          (el) => el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft),
+        );
+        const comments = [...root.querySelectorAll<HTMLElement>('[data-floor]')].flatMap(
+          (comment) => {
+            const name = comment.querySelector('strong a');
+            const body = [...comment.querySelectorAll('.reply_content')].find(
+              (el) => el.closest('[data-floor]') === comment,
+            );
+            if (!name || !body || !body.getBoundingClientRect().height) return [];
+            const author = comment
+              .querySelector('[class*="_authorLeft_"]')!
+              .getBoundingClientRect();
+            const actions = comment
+              .querySelector('[class*="_authorRight_"]')!
+              .getBoundingClientRect();
+            return [
+              {
+                offset: Math.abs(
+                  name.getBoundingClientRect().left - body.getBoundingClientRect().left,
+                ),
+                overlap: author.right > actions.left,
+                root: comment.parentElement?.className.includes('_comments_'),
+                left: author.left,
+              },
+            ];
+          },
+        );
+        return {
+          left: title.left,
+          right: title.right,
+          vote: vote.left,
+          editorLeft: editor.left,
+          editorRight: editor.right,
+          headings,
+          comments,
+        };
+      });
+      expect(layout.vote).toBeCloseTo(layout.left, 0);
+      expect(layout.editorLeft).toBeCloseTo(layout.left, 0);
+      expect(layout.editorRight).toBeCloseTo(layout.right, 0);
+      layout.headings.forEach((left) => expect(left).toBeCloseTo(layout.left, 0));
+      expect(layout.comments.length).toBeGreaterThan(10);
+      layout.comments.forEach((comment) => {
+        expect(comment.offset).toBeLessThanOrEqual(1);
+        expect(comment.overlap).toBe(false);
+        if (comment.root) expect(comment.left).toBeCloseTo(layout.left, 0);
+      });
+      expect(s.errors).toEqual([]);
+    } finally {
+      await s.close();
+    }
+  });
+}
+
+test('详情操作栏紧凑，附言内嵌，hover 只强调按钮并保留内容边距', async ({ browser }) => {
+  const s = await openSession(browser, {
+    kind: 'full',
+    siteStyles: true,
+    configUser: 'tester',
+    config: { autoSignin: false, openTag: true },
+  });
+  try {
+    await s.goto('/', asLoggedIn(fixture('home.html')));
+    await s.page.locator('a[href*="/t/1252074"]').first().click();
+    const root = s.page.locator('.post-detail');
+    const toolbar = root.locator('.post-wrapper > div[class*="_toolbar_"]');
+    await expect(toolbar).toBeVisible();
+    const height = (await toolbar.boundingBox())!.height;
+    expect(height).toBeGreaterThanOrEqual(48);
+    expect(height).toBeLessThanOrEqual(52);
+    const title = (await root.locator('h1').boundingBox())!;
+    const appendix = root.locator('.post-wrapper .subtle').first();
+    await expect(appendix).toBeAttached();
+    expect((await appendix.boundingBox())!.x).toBeCloseTo(title.x, 0);
+    await expect(appendix).toHaveCSS('background-color', 'rgb(245, 247, 251)');
+    await expect(appendix).toHaveCSS('border-left-width', '1px');
+    const row = root.locator('.comment-wrapper [data-floor]').first();
+    const author = row.locator(':scope > div[class*="_author_"]');
+    await author.scrollIntoViewIfNeeded();
+    const before = await row.boundingBox();
+    await author.hover();
+    await expect(author.locator('[class*="_toolbar_"]')).toHaveCSS('opacity', '1');
+    await expect(row).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    const padding = await row.evaluate((el) => ({
+      x: parseFloat(getComputedStyle(el).paddingLeft),
+      y: parseFloat(getComputedStyle(el).paddingTop),
+    }));
+    expect(padding.x).toBeGreaterThanOrEqual(8);
+    expect(padding.y).toBeGreaterThanOrEqual(8);
+    const addTag = author.getByRole('button', { name: '添加标签', exact: true });
+    await expect(addTag).toHaveText('');
+    const tagRect = (await addTag.boundingBox())!;
+    expect(tagRect.width).toBe(tagRect.height);
+    const reply = author.getByRole('button', { name: '回复', exact: true });
+    await reply.hover();
+    await expect(reply).toHaveCSS('background-color', 'rgb(237, 242, 255)');
+    expect(await row.boundingBox()).toEqual(before);
+    expect(s.errors).toEqual([]);
+  } finally {
+    await s.close();
+  }
+});
+
 test('右栏头像覆盖原生行内宽度，保持正方形', async ({ browser }) => {
   const s = await openSession(browser, { kind: 'full', siteStyles: true });
   try {

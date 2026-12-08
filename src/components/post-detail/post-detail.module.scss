@@ -9,14 +9,6 @@
   justify-content: space-between;
 }
 
-.p1 {
-  padding: 1rem;
-}
-
-.p2 {
-  padding: 2rem;
-}
-
 .myBox {
   border: 1px solid var(--v2n-border);
   box-shadow: none;
@@ -30,7 +22,7 @@
 
 .myCell {
   color: var(--color-font);
-  padding: 1rem 1.6rem;
+  padding: 1rem var(--post-inset);
   font-size: 1.4rem;
   line-height: 150%;
   text-align: left;
@@ -101,6 +93,8 @@
 }
 
 .postDetail {
+  --post-inset: 2rem;
+  --reply-row-inset: 0.8rem;
   text-align: start;
   position: fixed;
   z-index: 1002;
@@ -159,13 +153,16 @@
   }
 
   :global(.subtle) {
-    background-color: #ecfdf5e6;
-    border-left: 4px solid #a7f3d0;
-  }
+    margin: 0.8rem var(--post-inset);
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--v2n-border);
+    border-radius: 0.6rem;
+    background: var(--v2n-card-alt);
 
-  &.isNight :global(.subtle) {
-    background-color: #1a3332;
-    border-left: 4px solid #047857;
+    > :global(.fade) {
+      color: var(--color-font);
+      font-size: 1.1rem;
+    }
   }
 
   // 帖子页内嵌展示（pageType === Post）
@@ -299,7 +296,7 @@
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.5rem 1.2rem 0.5rem 2.8rem;
+    padding: 0.5rem var(--post-inset);
     border-bottom: 1px solid var(--color-line);
     border-radius: 0;
     background: var(--v2n-card-bg);
@@ -393,13 +390,13 @@
   }
 
   .postHeader {
-    padding: 2rem 2.8rem 1.2rem;
+    padding: 1.6rem var(--post-inset) 0.8rem;
     border-bottom: 0;
     background: transparent;
   }
 
   &:not(.isPostPage) .postHeader {
-    padding-top: 1.6rem;
+    padding-top: 1.2rem;
     .postTitle {
       margin-top: 0;
       font-size: 2.2rem;
@@ -423,7 +420,7 @@
   }
 
   .postTitle {
-    margin: 1rem 0 1.2rem;
+    margin: 0.8rem 0 1rem;
     color: var(--color-font-pure);
     font-size: 2.4rem;
     line-height: 1.5;
@@ -496,12 +493,35 @@
   }
 
   .postWrapper > div:not(.postHeader) :global(.cell) {
-    padding: 0 2.8rem 1.2rem;
+    padding: 0 var(--post-inset) 0.8rem;
     border-bottom: 0;
   }
 
   .comments {
-    padding: 0 1.6rem;
+    // 行框比内容多出 8px，给键盘焦点、高亮及按钮反馈留出空间。
+    padding: 0.4rem calc(var(--post-inset) - var(--reply-row-inset));
+  }
+
+  .editorBody {
+    padding: 0.8rem var(--post-inset) 1.2rem;
+  }
+
+  .replySummary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    min-width: 0;
+  }
+
+  .replyDate {
+    font-size: 1.1rem;
+    color: var(--color-font);
+  }
+
+  .sectionHeader {
+    gap: 1.2rem;
+    flex-wrap: wrap;
   }
 
   .topReply {
