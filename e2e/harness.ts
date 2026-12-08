@@ -79,6 +79,19 @@ window.GM_addStyle = function (css) {
 window.GM_openInTab = function (url, opt) { window.__gm.calls.push({ fn: 'GM_openInTab', url: url, opt: opt }); };
 window.GM_registerMenuCommand = function (name, cb) { window.__gm.menu.push({ name: name, cb: cb }); };
 window.GM_xmlhttpRequest = function (d) { window.__gm.calls.push({ fn: 'GM_xmlhttpRequest', url: d && d.url, data: d && d.data }); };
+// route.fulfill 的 302 后续跳转可能绕过拦截器。用显式标记模拟最终响应，避免测试访问真实站点。
+var nativeFetch = window.fetch;
+window.fetch = async function () {
+  var response = await nativeFetch.apply(this, arguments);
+  var redirectedUrl = response.headers.get('x-v2n-mock-redirect');
+  if (redirectedUrl) {
+    Object.defineProperties(response, {
+      redirected: { value: true },
+      url: { value: redirectedUrl }
+    });
+  }
+  return response;
+};
 `;
 
 const stripScripts = (html: string): string => html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
@@ -90,6 +103,8 @@ export interface RecordedRequest {
 }
 
 export interface MockOptions {
+  /** 布局验证时加载快照对应的 V2EX 原生 CSS。 */
+  siteStyles?: boolean;
   /** 记事本列表页 /notes 的 .note_item_title 条目 */
   notes?: { id: string; title: string }[];
   /** /notes/edit/:id 返回的编辑器内容 */
@@ -149,6 +164,11 @@ function route(
     body: b,
     contentType,
   });
+  const redirected = (target: string, body: string) => ({
+    ...ok(body),
+    headers: { 'x-v2n-mock-redirect': `${ORIGIN}${target}` },
+  });
+  if (opt.siteStyles && path.endsWith('-combo.css')) return ok(fixture('cdn/site.css'), 'text/css');
   if (path === '/') return ok(htmlOf('home.html'));
   if (path === '/recent') return ok(htmlOf('recent.html'));
   if (path === '/go/programmer') return ok(htmlOf('node.html'));
@@ -194,12 +214,7 @@ function route(
   if (noteEdit) {
     if (method === 'POST') {
       // 真实站点保存后 302 回编辑页，脚本以 fetch 的 redirected 判定成功
-      return {
-        status: 302,
-        body: '',
-        contentType: 'text/html',
-        headers: { location: `${ORIGIN}/notes/edit/${noteEdit[1]}` },
-      };
+      return redirected(`/notes/edit/${noteEdit[1]}`, '<html><body>已保存</body></html>');
     }
     const content = opt.noteContent?.[noteEdit[1]] ?? '';
     return ok(
@@ -207,12 +222,7 @@ function route(
     );
   }
   if (path === '/notes/new' && method === 'POST') {
-    return {
-      status: 302,
-      body: '',
-      contentType: 'text/html',
-      headers: { location: `${ORIGIN}/notes/edit/99999` },
-    };
+    return redirected('/notes/edit/99999', '<html><body>已创建</body></html>');
   }
   if (path === '/mission/daily') {
     return ok(
@@ -237,12 +247,7 @@ function route(
   // 收藏/忽略/报告：真实站点操作后 302 回主题页，脚本以 fetch 的 redirected 判断成功
   const action = /^\/(?:favorite|unfavorite|ignore|unignore|report)\/topic\/(\d+)$/.exec(path);
   if (action) {
-    return {
-      status: 302,
-      body: '',
-      contentType: 'text/html',
-      headers: { location: `${ORIGIN}/t/${action[1]}` },
-    };
+    return redirected(`/t/${action[1]}`, htmlOf(topicFixtureName(action[1], null)));
   }
   if (/\.(js|css|png|jpg|gif|ico|svg|woff2?)$/.test(path)) {
     return { status: 200, body: '', contentType: 'application/javascript' };

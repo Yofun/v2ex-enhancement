@@ -82,9 +82,9 @@
 }
 
 .addTag {
-  margin-left: 1rem;
-  position: absolute;
-  display: none;
+  display: inline-flex;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .floor {

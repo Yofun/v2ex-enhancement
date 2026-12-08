@@ -21,6 +21,7 @@ import { type Config, PageType, type Post } from '@/core/types';
 import { useSyncState, useUpdateEffect } from '@/hooks/state';
 import { useFade } from '@/hooks/use-fade';
 import { useLatest } from '@/hooks/use-latest';
+import { usePageScrollLock } from '@/hooks/use-page-scroll-lock';
 import { parse } from '@/parsers';
 import { applyDynamicStyle } from '@/styles/dynamic-style';
 import { decodeEmail } from '@/utils/decode-email';
@@ -31,6 +32,7 @@ import { gmPostJson } from '@/utils/gm';
 import styles from './app.module.scss';
 import { AppContext, type AppContextValue } from './app-context';
 import { Calendar, type CalendarState } from './calendar';
+import { CompactShell } from './compact-shell';
 const log = createLogger('app');
 
 import { createLogger } from '@/utils/logger';
@@ -71,6 +73,7 @@ export function App() {
   const [isNight] = useState(session.isNight);
   const [stopMe, setStopMe, stopMeRef] = useSyncState(session.stopMe);
   const [show, setShow, showRef] = useSyncState(false);
+  usePageScrollLock(show && pageType !== PageType.Post);
   const [current, setCurrent, currentRef] = useSyncState<Post>(() => getDefaultPost());
   const [config, setConfig, configRef] = useSyncState<Config>(() =>
     functions.clone(session.config),
@@ -481,11 +484,13 @@ export function App() {
     if (!itemDom) return;
     if (itemDom.classList.contains('preview')) {
       toggle.innerText = '预览';
+      toggle.setAttribute('aria-expanded', 'false');
       itemDom.classList.remove('preview');
     } else {
       const index = listRef.current.findIndex((v) => v.id == id);
       if (index > -1) {
         toggle.innerText = '收起';
+        toggle.setAttribute('aria-expanded', 'true');
         itemDom.classList.add('preview');
       } else {
         toggle.innerText = '加载中';
@@ -495,6 +500,7 @@ export function App() {
             listRef.current.push(getDefaultPost({ ...res, id: String(res.id), href }));
             itemDom.classList.add('preview');
             toggle.innerText = '收起';
+            toggle.setAttribute('aria-expanded', 'true');
             functions.appendPostContent({ content_rendered: res.content_rendered, href }, itemDom);
           } else {
             toggle.innerText = '预览';
@@ -756,6 +762,7 @@ export function App() {
   useEffect(() => {
     const on = pageType === PageType.Home && config.homeTheme !== false;
     document.documentElement.classList.toggle('v2n-home', on);
+    document.documentElement.classList.toggle('v2n-compact', config.homeTheme !== false);
     localStorage.setItem(HOME_THEME_KEY, config.homeTheme === false ? '0' : '1');
   }, [pageType, config.homeTheme]);
 
@@ -785,13 +792,11 @@ export function App() {
   useUpdateEffect(() => {
     if (session.pageType === PageType.Post) return;
     if (show) {
-      document.body.style.overflow = 'hidden';
       if (!window.history.state) {
         window.history.pushState({}, '', currentRef.current.href);
       }
       titleRef.current = document.title = currentRef.current.title ?? 'V2EX';
     } else {
-      document.body.style.overflow = 'unset';
       titleRef.current = document.title = 'V2EX';
       if (window.history.state) {
         window.history.back();
@@ -808,6 +813,7 @@ export function App() {
 
   return (
     <AppContext.Provider value={contextValue}>
+      <CompactShell />
       <Setting show={configModalShow} onUpdateShow={setConfigModalShow} />
       <TagModal tags={tags} onUpdateTags={setTags} />
       <PostDetail

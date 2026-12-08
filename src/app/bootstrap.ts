@@ -12,6 +12,7 @@ import { initNoteData } from '@/services/note-data';
 import { initSession } from '@/services/session-init';
 import { qianDao } from '@/services/signin';
 import { startTopicCards } from '@/services/topic-cards';
+import { startVoteIcons } from '@/services/vote-icons';
 import { applyDynamicStyle, removeDynamicStyle } from '@/styles/dynamic-style';
 import globalCss from '@/styles/global.scss?inline';
 import { htmlToElement } from '@/utils/dom';
@@ -101,7 +102,9 @@ function handleHomePage($section: HTMLElement): void {
     pageLog.error('首页结构调整失败', e);
   }
   const list = box.querySelectorAll('.item');
-  list[0].before($section);
+  // 关注列表可能没有主题；仍挂载设置和导航，保留宿主的空列表内容。
+  if (list[0]) list[0].before($section);
+  else box.append($section);
   parse.parsePagePostList(list);
 }
 
@@ -309,17 +312,24 @@ export function bootstrap(): (() => void) | undefined {
   const stopAdFilter = startAdFilter();
   const stopImgurAlbums = startImgurAlbums();
   const stopTopicCards = startTopicCards();
+  const stopVoteIcons = startVoteIcons();
 
   return () => {
     log.debug('页面卸载，清理脚本');
     stopAdFilter();
     stopImgurAlbums();
     stopTopicCards();
+    stopVoteIcons();
     window.removeEventListener('error', onImageError, true);
     root.unmount();
     $section.remove();
     removeDynamicStyle();
     globalStyle.remove();
-    document.documentElement.classList.remove('v2n-home', 'v2n-post-page', 'v2n-post-wide');
+    document.documentElement.classList.remove(
+      'v2n-home',
+      'v2n-compact',
+      'v2n-post-page',
+      'v2n-post-wide',
+    );
   };
 }

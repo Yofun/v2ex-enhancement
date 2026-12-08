@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="clear">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>V2EX · 三版视觉提案</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m16 16 4 4" />
+      </symbol>
+      <symbol id="bell" viewBox="0 0 24 24">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+      </symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></symbol>
+      <symbol id="chat" viewBox="0 0 24 24">
+        <path d="M21 11a9 9 0 0 1-9 9 10 10 0 0 1-4-.8L3 21l1.7-5A9 9 0 1 1 21 11Z" />
+      </symbol>
+      <symbol id="up" viewBox="0 0 24 24">
+        <path d="M7 10v11H3V10Zm0 0 5-8c3 0 2 4 2 6h5a2 2 0 0 1 2 2l-2 9a2 2 0 0 1-2 2H7" />
+      </symbol>
+      <symbol id="down" viewBox="0 0 24 24">
+        <path d="M7 14V3H3v11Zm0 0 5 8c3 0 2-4 2-6h5a2 2 0 0 0 2-2l-2-9a2 2 0 0 0-2-2H7" />
+      </symbol>
+      <symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4Z" /></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="external" viewBox="0 0 24 24">
+        <path d="M14 3h7v7m0-7L11 13M10 3H3v18h18v-7" />
+      </symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+      </symbol>
+      <symbol id="grid" viewBox="0 0 24 24">
+        <path d="M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z" />
+      </symbol>
+      <symbol id="hash" viewBox="0 0 24 24">
+        <path d="m9 3-3 18M18 3l-3 18M3 9h18M2 15h18" />
+      </symbol>
+      <symbol id="more" viewBox="0 0 24 24">
+        <circle cx="5" cy="12" r="1" />
+        <circle cx="12" cy="12" r="1" />
+        <circle cx="19" cy="12" r="1" />
+      </symbol>
+    </svg>
+
+    <div class="proposal-bar" aria-label="设计方案选择">
+      <div class="proposal-label"><span class="live-dot"></span> V2EX <span>/ 视觉提案</span></div>
+      <div class="theme-picker" role="group" aria-label="切换视觉方案">
+        <button data-choice="clear" aria-pressed="true"><b>A</b> 清爽社区</button>
+        <button data-choice="paper" aria-pressed="false"><b>B</b> 暖色刊物</button>
+        <button data-choice="night" aria-pressed="false"><b>C</b> 深色工作台</button>
+      </div>
+      <button class="inspect-button" data-open>
+        预览帖子 <svg><use href="#arrow" /></svg>
+      </button>
+    </div>
+
+    <div class="product">
+      <header class="header">
+        <div class="header-inner">
+          <a class="brand" href="#" aria-label="V2EX 首页">V2EX<span>way to explore</span></a>
+          <nav class="top-nav" aria-label="主导航">
+            <button class="selected">发现</button><button>节点</button><button>关注</button>
+          </nav>
+          <label class="search"
+            ><svg><use href="#search" /></svg
+            ><input type="search" placeholder="搜索有趣的人和话题" aria-label="搜索话题" /><kbd
+              >⌘ K</kbd
+            ></label
+          >
+          <div class="header-actions">
+            <button class="icon-button" aria-label="通知，3 条未读">
+              <svg><use href="#bell" /></svg><span class="badge">3</span></button
+            ><span class="separator"></span
+            ><button class="account" aria-label="个人主页 Yofun">
+              <span class="avatar user">Y</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="page">
+        <aside class="left-nav">
+          <div class="nav-caption">探索社区</div>
+          <button class="nav-item selected">
+            <svg><use href="#grid" /></svg><span>发现</span><span class="nav-count">128</span>
+          </button>
+          <button class="nav-item">
+            <svg><use href="#bookmark" /></svg><span>我的收藏</span>
+          </button>
+          <button class="nav-item">
+            <svg><use href="#chat" /></svg><span>我的回复</span>
+          </button>
+          <div class="nav-caption second-caption">
+            常逛节点
+            <button aria-label="编辑常逛节点">
+              <svg><use href="#plus" /></svg>
+            </button>
+          </div>
+          <div class="nodes">
+            <button class="node active"><i></i><span>程序员</span><small>236</small></button
+            ><button class="node"><i></i><span>分享创造</span><small>82</small></button
+            ><button class="node"><i></i><span>分享发现</span><small>64</small></button
+            ><button class="node"><i></i><span>Apple</span><small>48</small></button
+            ><button class="node"><i></i><span>设计</span><small>32</small></button
+            ><button class="node"><i></i><span>生活</span><small>124</small></button>
+          </div>
+          <button class="all-nodes">
+            浏览全部节点 <svg><use href="#arrow" /></svg>
+          </button>
+          <div class="nav-note">
+            <div class="orbit"></div>
+            <strong>想法，在这里相遇。</strong>
+            <p>一个关于分享和探索的地方。</p>
+          </div>
+        </aside>
+
+        <main class="feed">
+          <div class="feed-heading">
+            <div>
+              <div class="eyebrow">THE COMMUNITY / 创意工作者的社区</div>
+              <h1>发现，值得聊的事<span>.</span></h1>
+              <p>技术、创造与日常，总有一个话题与你有关。</p>
+            </div>
+            <span class="edition">今日<br /><strong>12.07</strong><small>MONDAY</small></span>
+          </div>
+          <div class="feed-toolbar">
+            <div class="feed-tabs" role="group" aria-label="筛选话题">
+              <button class="active" data-filter="全部">最新话题 <span>128</span></button
+              ><button data-filter="热门">热门</button><button data-filter="关注">我的关注</button>
+            </div>
+            <button class="view-button" aria-label="列表视图">
+              <svg><use href="#grid" /></svg>
+            </button>
+          </div>
+          <div id="topic-list" class="topic-list"></div>
+          <div class="feed-bottom">
+            <span id="result-count">已展示 8 个话题</span
+            ><button id="more-topics">
+              浏览更多话题 <svg><use href="#arrow" /></svg>
+            </button>
+          </div>
+        </main>
+
+        <aside class="rightbar">
+          <section class="profile-card">
+            <div class="profile-heading">
+              <span class="avatar user">Y</span>
+              <div><strong>下午好，Yofun</strong><span>今天也来分享一点新发现。</span></div>
+            </div>
+            <div class="stats">
+              <div><strong>12</strong><span>节点收藏</span></div>
+              <div><strong>36</strong><span>话题收藏</span></div>
+              <div><strong>8</strong><span>特别关注</span></div>
+            </div>
+            <button class="primary" data-open>
+              <svg><use href="#plus" /></svg> 创建新话题
+            </button>
+            <div class="checkin">
+              <span><span class="tiny-dot"></span> 已连续签到 7 天</span
+              ><small
+                >查看奖励 <svg><use href="#arrow" /></svg
+              ></small>
+            </div>
+          </section>
+          <section class="hot-card">
+            <div class="section-heading">
+              <h2>正在发生</h2>
+              <span class="pill">今日热议</span>
+            </div>
+            <ol class="hot-list">
+              <li>
+                <span>01</span
+                ><button data-open>
+                  你最近做的最有成就感的一个小工具是什么？<small>128 条讨论 · 分享创造</small>
+                </button>
+              </li>
+              <li>
+                <span>02</span
+                ><button data-open>
+                  工作五年后，我开始重新学习计算机基础<small>86 条讨论 · 程序员</small>
+                </button>
+              </li>
+              <li>
+                <span>03</span
+                ><button data-open>
+                  周末不看屏幕，你会去做什么？<small>64 条讨论 · 生活</small>
+                </button>
+              </li>
+            </ol>
+            <button class="text-button" data-hot>
+              探索更多讨论 <svg><use href="#arrow" /></svg>
+            </button>
+          </section>
+          <section class="node-card">
+            <div class="section-heading">
+              <h2>发现节点</h2>
+              <svg><use href="#hash" /></svg>
+            </div>
+            <p>从一个共同的兴趣开始。</p>
+            <div class="node-tags">
+              <button data-node="独立开发">独立开发</button><button data-node="摄影">摄影</button
+              ><button data-node="Rust">Rust</button><button data-node="阅读">阅读</button
+              ><button data-node="咖啡">咖啡</button><button data-node="设计">设计</button>
+            </div>
+          </section>
+          <footer class="site-footer">
+            关于 V2EX · 使用指南 · API<br /><span>创意工作者们的社区 / EST. 2010</span>
+          </footer>
+        </aside>
+      </div>
+      <div class="design-caption">
+        <span id="direction-name">A / 清爽社区 · 紧凑版</span>
+        <p id="direction-copy">双行话题列表、紧凑侧栏和阅读间距，同屏展示更多讨论。</p>
+        <span>桌面设计 · 可点击话题预览</span>
+      </div>
+    </div>
+
+    <dialog id="post-dialog" aria-labelledby="post-title">
+      <div class="modal-topbar">
+        <div class="modal-context">
+          <svg><use href="#chat" /></svg><span>话题预览</span><span class="small-separator">/</span
+          ><b>分享创造</b>
+        </div>
+        <div>
+          <button class="icon-button" id="copy-link" aria-label="复制示例帖子链接">
+            <svg><use href="#external" /></svg></button
+          ><button class="icon-button" id="close-dialog" aria-label="关闭帖子预览">
+            <svg><use href="#close" /></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-scroll" tabindex="0">
+        <article class="post">
+          <div class="post-label">
+            <span class="pill">分享创造</span><span>一个想法的诞生</span>
+          </div>
+          <h1 id="post-title">花了一个周末，把每天要打开的<br />十个网站，变成了一个页面</h1>
+          <div class="byline">
+            <span class="avatar sage">L</span><strong>linchen</strong><span>2 小时前</span
+            ><span class="meta-dot">·</span><span>2,486 次浏览</span
+            ><span class="post-floor">楼主</span>
+          </div>
+          <div class="post-copy">
+            <p>
+              作为一个每天都在浏览器里工作的人，我发现自己一直在重复同一件事：打开那几个网站，看看有没有新的内容，然后关掉。
+            </p>
+            <p>
+              所以趁着周末，做了一个很简单的信息聚合页。没有算法推荐，也没有无限滚动，只有你自己选择的信息源。
+            </p>
+            <div class="project-preview">
+              <div class="mini-browser"><i></i><i></i><i></i><span>littlethings.app</span></div>
+              <div class="mini-content">
+                <div class="mini-eyebrow">YOUR DAILY DOSE OF CURIOSITY</div>
+                <h3>少一点切换，多一点专注。</h3>
+                <p>让好内容，自己来找你。</p>
+                <div class="mini-tiles">
+                  <div>
+                    <svg><use href="#hash" /></svg> 技术与创造<span>12 条更新</span>
+                  </div>
+                  <div>
+                    <svg><use href="#bookmark" /></svg> 我的阅读清单<span>5 篇待阅读</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <h2>刻意少做一点</h2>
+            <p>
+              第一版只保留了订阅、阅读和收藏。所有数据存在本地，打开就能用。对我来说，一个能每天用上的小东西，比一个功能齐全却从不打开的产品更有意义。
+            </p>
+            <p>
+              想听听大家的看法：你们平时是怎么整理自己的信息源的？有哪些你觉得「刚刚好」的小工具？
+            </p>
+          </div>
+          <div class="post-actions">
+            <div>
+              <button class="action-button" data-vote aria-pressed="false">
+                <svg><use href="#up" /></svg> 赞同 <span>24</span></button
+              ><button
+                class="action-button icon-button"
+                data-downvote
+                aria-label="不赞同"
+                aria-pressed="false"
+              >
+                <svg><use href="#down" /></svg></button
+              ><button class="action-button" data-bookmark aria-pressed="false">
+                <svg><use href="#bookmark" /></svg><span>收藏</span>
+              </button>
+            </div>
+            <span>2,486 次浏览</span>
+          </div>
+        </article>
+        <section class="replies">
+          <div class="reply-heading">
+            <h2>讨论 <span>32</span></h2>
+            <div>
+              <button class="selected" data-sort="最新">按时间</button
+              ><button data-sort="热门">按热度</button>
+            </div>
+          </div>
+          <div id="reply-list"></div>
+          <div class="reply-editor">
+            <span class="avatar user">Y</span>
+            <div>
+              <label for="reply-input">参与这场讨论</label
+              ><textarea id="reply-input" placeholder="分享你的经验或想法…" rows="3"></textarea>
+              <div>
+                <span>友善交流，让讨论更有价值。</span
+                ><button class="primary" id="send-reply">
+                  发表回复 <svg><use href="#arrow" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const icon = (name) => `<svg aria-hidden="true"><use href="#${name}" /></svg>`;
+      const topics = [
+        [
+          'sage',
+          'L',
+          '分享创造',
+          '花了一个周末，把每天要打开的十个网站，变成了一个页面',
+          '没有推荐算法，没有无限滚动。给信息做减法，给专注留一点空间。',
+          'linchen',
+          '2 分钟前',
+          32,
+          24,
+        ],
+        [
+          'blue',
+          'R',
+          '程序员',
+          '2026 年了，你还在坚持写个人博客吗？',
+          '写了七年，最近开始想，记录本身是不是就已经有了意义。',
+          'river',
+          '8 分钟前',
+          86,
+          18,
+        ],
+        [
+          'sand',
+          'M',
+          'Apple',
+          '用了两周新 MacBook，聊聊那些参数表上看不到的变化',
+          '',
+          'mori',
+          '12 分钟前',
+          48,
+          12,
+        ],
+        [
+          'rose',
+          'Z',
+          '设计',
+          '分享一些最近收藏的，让人愿意停留的独立网站',
+          '好的设计，总会给人留一点呼吸的空间。',
+          'zhou',
+          '18 分钟前',
+          21,
+          16,
+        ],
+        [
+          'slate',
+          'K',
+          '程序员',
+          '把一个 3,000 行的组件拆开之后，我学到了什么',
+          '',
+          'kaizen',
+          '24 分钟前',
+          64,
+          32,
+        ],
+        [
+          'sage',
+          'A',
+          '生活',
+          '搬到小城市远程办公一年，一些真实的感受',
+          '生活的半径变小了，但能做的事情似乎变多了。',
+          'alex',
+          '36 分钟前',
+          128,
+          42,
+        ],
+        [
+          'blue',
+          'S',
+          '分享发现',
+          '一个可以在浏览器里逛的开源天文馆',
+          '',
+          'stella',
+          '42 分钟前',
+          18,
+          9,
+        ],
+        [
+          'sand',
+          'N',
+          '问与答',
+          '你有哪些坚持了很久，后来觉得很值得的小习惯？',
+          '',
+          'north',
+          '1 小时前',
+          56,
+          8,
+        ],
+        [
+          'rose',
+          'C',
+          '摄影',
+          '带着一支定焦镜头，在城市里走了一整天',
+          '',
+          'chen',
+          '1 小时前',
+          24,
+          14,
+        ],
+        [
+          'slate',
+          'D',
+          '独立开发',
+          '做产品的第 100 天，终于有了第一个付费用户',
+          '',
+          'dorian',
+          '2 小时前',
+          42,
+          28,
+        ],
+      ];
+      const replies = [
+        [
+          'blue',
+          'R',
+          'river',
+          '12 分钟前',
+          '「没有无限滚动」这一点很喜欢。现在的信息不是不够，而是太多。能安静看完自己订阅的内容就很好。',
+          12,
+        ],
+        [
+          'sand',
+          'M',
+          'mori',
+          '8 分钟前',
+          '同样在用 RSS 整理信息源，周末慢慢看完一周的收藏。期待支持导入 OPML。',
+          6,
+        ],
+        [
+          'rose',
+          'Z',
+          'zhou',
+          '5 分钟前',
+          '这个留白和信息密度很舒服。希望一直保持现在这种简单的状态。',
+          4,
+        ],
+      ];
+      let filter = '全部';
+      let shown = 8;
+      let toastTimer;
+      const dialog = document.getElementById('post-dialog');
+      const list = document.getElementById('topic-list');
+      const toast = (text) => {
+        const el = document.getElementById('toast');
+        el.textContent = text;
+        el.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('visible'), 2200);
+      };
+      function openPost() {
+        dialog.showModal();
+        document.documentElement.classList.add('preview-open');
+        document.querySelector('.modal-scroll').scrollTop = 0;
+      }
+      function drawTopics() {
+        const query = document.querySelector('.search input').value.trim().toLowerCase();
+        let items = topics.filter((t) => (t[3] + t[2] + t[5]).toLowerCase().includes(query));
+        if (filter === '热门') items.sort((a, b) => b[7] - a[7]);
+        else if (filter === '关注')
+          items = items.filter((t) => ['程序员', '分享创造'].includes(t[2]));
+        else if (filter !== '全部') items = items.filter((t) => t[2] === filter);
+        list.innerHTML =
+          items
+            .slice(0, shown)
+            .map(
+              (t, i) =>
+                `<article class="topic"><span class="avatar ${t[0]}">${t[1]}</span><div class="topic-body"><div class="topic-kicker"><span>${t[2]}</span>${i === 0 ? '<b>值得一看</b>' : ''}</div><button class="topic-title" data-open>${t[3]}</button>${t[4] ? `<p class="topic-excerpt">${t[4]}</p>` : ''}<div class="topic-meta"><span class="topic-node">${t[2]}</span><strong>${t[5]}</strong><span class="meta-dot">·</span><span>${t[6]}</span><span class="meta-dot">·</span><button class="vote-mini" data-mini-vote aria-label="赞同这条话题" aria-pressed="false">${icon('up')} <span>${t[8]}</span></button></div></div><button class="reply-count" data-open aria-label="查看 ${t[7]} 条回复">${icon('chat')}<span>${t[7]}</span></button></article>`,
+            )
+            .join('') || '<p class="empty">还没有匹配的话题，试试其他关键词。</p>';
+        document.getElementById('result-count').textContent =
+          `已展示 ${Math.min(shown, items.length)} 个话题`;
+        document.getElementById('more-topics').disabled = shown >= items.length;
+      }
+      function drawReplies(order = '最新') {
+        const items = order === '热门' ? [...replies].sort((a, b) => b[5] - a[5]) : replies;
+        document.getElementById('reply-list').innerHTML = items
+          .map(
+            (r, i) =>
+              `<article class="reply"><span class="avatar ${r[0]}">${r[1]}</span><div class="reply-content"><div class="reply-meta"><strong>${r[2]}</strong><span>${r[3]}</span><span class="floor">#${i + 1}</span></div><p>${r[4]}</p><div class="reply-tools"><button data-mini-vote aria-pressed="false" aria-label="赞同 ${r[2]} 的回复">${icon('up')} <span>${r[5]}</span></button><button data-reply-to="${r[2]}">回复</button></div>${i === 0 ? '<div class="nested-reply"><span class="avatar sage">L</span><div><div class="reply-meta"><strong>linchen</strong><span class="op">楼主</span><span>10 分钟前</span></div><p>对，这也是我做它的初衷。把「看完了」的感觉还给自己。</p><button class="text-button" data-reply-to="linchen">回复</button></div></div>' : ''}</div></article>`,
+          )
+          .join('');
+      }
+      const directions = {
+        clear: ['A / 清爽社区 · 紧凑版', '双行话题列表、紧凑侧栏和阅读间距，同屏展示更多讨论。'],
+        paper: ['B / 暖色刊物', '纸张底色、衬线标题、细线分隔。减少卡片装饰，让文字成为视觉中心。'],
+        night: ['C / 深色工作台', '石墨灰分层、收敛侧栏、紧凑列表。为长时间浏览和夜间阅读设计。'],
+      };
+      function chooseTheme(theme) {
+        if (!directions[theme]) return;
+        document.documentElement.dataset.theme = theme;
+        document
+          .querySelectorAll('[data-choice]')
+          .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.choice === theme)));
+        document.getElementById('direction-name').textContent = directions[theme][0];
+        document.getElementById('direction-copy').textContent = directions[theme][1];
+        history.replaceState(null, '', '#' + theme);
+      }
+      document.addEventListener('click', (e) => {
+        const button = e.target.closest('button');
+        if (!button) return;
+        if (button.hasAttribute('data-open')) openPost();
+        if (button.dataset.choice) chooseTheme(button.dataset.choice);
+        if (button.dataset.filter || button.dataset.node) {
+          filter = button.dataset.filter || button.dataset.node;
+          shown = 8;
+          document
+            .querySelectorAll('[data-filter]')
+            .forEach((b) => b.classList.toggle('active', b.dataset.filter === filter));
+          drawTopics();
+        }
+        if (button.dataset.sort) {
+          drawReplies(button.dataset.sort);
+          button.parentElement
+            .querySelectorAll('button')
+            .forEach((b) => b.classList.toggle('selected', b === button));
+        }
+        if (button.dataset.replyTo) {
+          const input = document.getElementById('reply-input');
+          input.value = `@${button.dataset.replyTo} `;
+          input.focus();
+        }
+        if (button.hasAttribute('data-bookmark')) {
+          const active = button.getAttribute('aria-pressed') !== 'true';
+          button.setAttribute('aria-pressed', String(active));
+          button.querySelector('span').textContent = active ? '已收藏' : '收藏';
+        }
+        if (button.hasAttribute('data-vote') || button.hasAttribute('data-mini-vote')) {
+          const active = button.getAttribute('aria-pressed') !== 'true';
+          button.setAttribute('aria-pressed', String(active));
+          const count = button.querySelector('span');
+          count.textContent = Number(count.textContent) + (active ? 1 : -1);
+        }
+        if (button.hasAttribute('data-downvote'))
+          button.setAttribute(
+            'aria-pressed',
+            String(button.getAttribute('aria-pressed') !== 'true'),
+          );
+        if (button.hasAttribute('data-hot')) document.querySelector('[data-filter="热门"]').click();
+        if (button.id === 'close-dialog') dialog.close();
+        if (button.id === 'copy-link') {
+          navigator.clipboard
+            ?.writeText(location.href)
+            .then(() => toast('示例链接已复制'))
+            .catch(() => toast('当前环境无法复制'));
+        }
+        if (button.id === 'more-topics') {
+          shown = topics.length;
+          drawTopics();
+        }
+        if (button.id === 'send-reply') {
+          const input = document.getElementById('reply-input');
+          if (!input.value.trim()) return input.focus();
+          const reply = document.createElement('article');
+          reply.className = 'reply';
+          const avatar = document.createElement('span');
+          avatar.className = 'avatar user';
+          avatar.textContent = 'Y';
+          const content = document.createElement('div');
+          content.className = 'reply-content';
+          const name = document.createElement('strong');
+          name.textContent = 'Yofun · 刚刚';
+          const p = document.createElement('p');
+          p.textContent = input.value;
+          content.append(name, p);
+          reply.append(avatar, content);
+          document.getElementById('reply-list').append(reply);
+          input.value = '';
+          toast('示例回复已添加，仅在当前预览中显示');
+        }
+        if (button.closest('.top-nav')) {
+          document
+            .querySelectorAll('.top-nav button')
+            .forEach((b) => b.classList.toggle('selected', b === button));
+          toast('当前为视觉方案，导航展示选中样式');
+        }
+        if (button.classList.contains('node')) {
+          filter = button.querySelector('span').textContent;
+          drawTopics();
+          document
+            .querySelectorAll('.node')
+            .forEach((b) => b.classList.toggle('active', b === button));
+        }
+        if (button.classList.contains('all-nodes')) {
+          filter = '全部';
+          drawTopics();
+          toast('已显示全部节点的话题');
+        }
+      });
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) {
+          const r = dialog.getBoundingClientRect();
+          if (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          )
+            dialog.close();
+        }
+      });
+      dialog.addEventListener('close', () =>
+        document.documentElement.classList.remove('preview-open'),
+      );
+      document.querySelector('.search input').addEventListener('input', drawTopics);
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+          e.preventDefault();
+          document.querySelector('.search input').focus();
+        }
+      });
+      document
+        .querySelectorAll('svg:not(.symbols)')
+        .forEach((el) => el.setAttribute('aria-hidden', 'true'));
+      chooseTheme(location.hash.slice(1) || 'clear');
+      drawTopics();
+      drawReplies();
+    </script>
+  </body>
+</html>

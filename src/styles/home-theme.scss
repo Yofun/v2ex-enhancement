@@ -1,260 +1,821 @@
 @use './variables';
 
-// 首页宿主样式优化：只在 html.v2n-home 下生效（设置里可关闭）。宿主用 px，这里也用 px，避免受 html 62.5% 影响。
-html.v2n-home body {
-  background: var(--color-main-bg) !important;
-  color: var(--color-font-8);
+// 紧凑 A：宿主使用 px；组件仍使用 10px 基准的 rem。只接管脚本支持的桌面页面。
+html.v2n-compact {
+  --v2n-shell-width: 1280px;
+  color-scheme: light;
+  scroll-padding-top: 80px;
 
-  a {
-    transition: color 0.15s;
+  &.dark {
+    color-scheme: dark;
   }
 
-  // 顶栏
+  body {
+    position: relative;
+    isolation: isolate;
+    min-width: 1040px;
+    margin: 0;
+    color: var(--color-font-8);
+    background: var(--color-main-bg) !important;
+    font-size: 14px;
+
+    // 固定的三层波浪始终位于内容背后，避免随卡片高度变化产生背景接缝。
+    &::before {
+      content: '';
+      position: fixed;
+      inset: 64px 0 0;
+      z-index: -1;
+      pointer-events: none;
+      background: var(--v2n-wave-color);
+      mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201600%201000%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.28%22%20d%3D%22M0%20250C420%2080%20920%20670%201600%20200V1000H0Z%22%2F%3E%3Cpath%20opacity%3D%22.4%22%20d%3D%22M0%20500C600%20250%201000%201000%201600%20480V1000H0Z%22%2F%3E%3Cpath%20opacity%3D%22.6%22%20d%3D%22M0%20780C720%20560%201160%201200%201600%20760V1000H0Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E')
+        center / 100% 100% no-repeat;
+    }
+  }
+
+  a,
+  button {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      border-color 150ms;
+  }
+
+  :is(a, button, input, summary):focus-visible {
+    outline: 2px solid var(--color-active);
+    outline-offset: 2px;
+  }
+
   #Top {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    height: 64px;
+    padding: 0;
     background: var(--v2n-card-bg) !important;
-    border-bottom: 1px solid var(--v2n-border) !important;
-    box-shadow: 0 1px 8px #0000000f;
+    border-bottom: 1px solid var(--v2n-border);
+    box-shadow: none;
 
-    .tools a.top {
-      border-radius: 8px;
-      padding: 6px 10px;
-      color: var(--color-font) !important;
-      transition:
-        background-color 0.15s,
-        color 0.15s;
+    > .content {
+      max-width: var(--v2n-shell-width);
+      height: 100%;
+      padding: 0 20px;
+      box-sizing: border-box;
+    }
 
-      &:hover {
-        background: var(--color-active-soft);
-        color: var(--color-active) !important;
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      height: 64px;
+      margin: 0;
+      padding-top: 0;
+    }
+
+    #Logo {
+      width: 90px;
+      height: 36px;
+      background: none !important;
+
+      &::after {
+        content: 'V2EX';
+        color: var(--color-font-pure);
+        font:
+          800 28px/36px -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+        letter-spacing: -1.8px;
       }
     }
 
-    // 搜索框保持 V2EX 原样，不做改动
+    #search-container {
+      position: relative;
+      flex: 1 1 220px;
+      max-width: 280px;
+      min-width: 140px;
+      margin-left: auto;
+      height: 36px;
+      width: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 11px;
+        left: 12px;
+        width: 10px;
+        height: 10px;
+        border: 1.5px solid var(--color-font);
+        border-radius: 50%;
+        background-image: none;
+        background-color: transparent;
+        background-size: auto;
+        filter: none;
+        pointer-events: none;
+      }
+
+      &::after {
+        content: '';
+        position: absolute;
+        top: 22px;
+        left: 23px;
+        width: 5px;
+        border-top: 1.5px solid var(--color-font);
+        transform: rotate(45deg);
+        pointer-events: none;
+      }
+    }
+
+    #search {
+      width: 100%;
+      height: 36px;
+      box-sizing: border-box;
+      padding: 0 12px 0 34px;
+      border: 1px solid var(--v2n-border);
+      border-radius: 6px;
+      background: var(--v2n-card-alt) !important;
+      color: var(--color-font-pure);
+      font-size: 13px;
+    }
+
+    #search-result {
+      position: absolute;
+      width: 100%;
+      top: 42px;
+    }
+
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex: none;
+      justify-content: flex-end;
+      margin-left: 0;
+
+      * {
+        margin-left: 0;
+      }
+
+      a.top {
+        padding: 6px 8px;
+        margin: 0;
+        color: var(--color-font) !important;
+        font-size: 13px;
+        border-radius: 5px;
+
+        &:hover {
+          color: var(--color-active) !important;
+          background: var(--color-active-soft);
+          text-decoration: none;
+        }
+
+        &[href='/']:not(.v2next-setting) {
+          display: none;
+        }
+
+        &[href^='/signout'],
+        &.v2n-signout {
+          margin-left: 6px;
+          border: 1px solid var(--v2n-border);
+        }
+      }
+    }
+  }
+
+  .v2n-top-nav {
+    display: flex;
+    align-self: stretch;
+    gap: 24px;
+    flex: none;
+
+    a {
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid transparent;
+      padding-top: 2px;
+      color: var(--color-font);
+      font-size: 13px;
+      font-weight: 550;
+
+      &:hover {
+        color: var(--color-active);
+        text-decoration: none;
+      }
+      &[aria-current='page'] {
+        color: var(--color-active);
+        border-color: var(--color-active);
+      }
+    }
+  }
+
+  .v2n-notification-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    color: var(--color-font);
+
+    svg {
+      width: 19px;
+      height: 19px;
+    }
+    &:hover {
+      color: var(--color-active);
+      background: var(--color-active-soft);
+    }
+    span {
+      position: absolute;
+      top: -1px;
+      right: -2px;
+      padding: 0 3px;
+      min-width: 14px;
+      border: 2px solid var(--v2n-card-bg);
+      border-radius: 10px;
+      background: var(--v2n-danger);
+      color: white;
+      text-align: center;
+      font: 10px/14px sans-serif;
+    }
   }
 
   #Wrapper {
-    background: transparent !important;
+    padding: 16px 0 0;
+    background: var(--v2n-custom-bg, transparent) !important;
+
+    > .content {
+      display: grid;
+      grid-template-areas: 'left main right';
+      grid-template-columns: 156px minmax(0, 1fr) 252px;
+      gap: 18px;
+      align-items: start;
+      width: auto !important;
+      max-width: var(--v2n-shell-width) !important;
+      min-width: 0;
+      padding: 0 20px;
+      margin: 0 auto;
+      box-sizing: border-box;
+
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
   }
 
-  // 卡片
+  #Leftbar,
+  #Main,
+  #Rightbar {
+    float: none !important;
+    width: auto !important;
+    min-width: 0;
+    max-width: none;
+    margin: 0 !important;
+  }
+  #Leftbar {
+    grid-area: left;
+    position: sticky;
+    top: 80px;
+  }
+  #Main {
+    grid-area: main;
+  }
+  #Rightbar {
+    grid-area: right;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  // 独立帖子页保留原来的宽正文布局；自定义主题宽度仍由现有组件控制。
+  &.v2n-post-page #Wrapper > .content {
+    grid-template-columns: 156px minmax(0, 1fr);
+    grid-template-areas: 'left main';
+  }
+
   .box {
     background: var(--v2n-card-bg) !important;
     border: 1px solid var(--v2n-border) !important;
-    border-radius: 12px !important;
-    box-shadow: 0 1px 3px #0000000d;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+  }
+  #Main > .box {
+    margin-bottom: 12px;
     overflow: hidden;
   }
-
+  // 最新主题页的广告容器不带 .cell；同时隐藏外壳，避免保留 72px 空白。
+  #Main > .box > div:not(.cell):not([id]):has(> ins.adsbygoogle) {
+    display: none !important;
+  }
+  #Main > .sep20:not(:has(*)),
+  #Rightbar > .sep:not(:has(*)),
+  #Rightbar > .sep20:not(:has(*)) {
+    display: none;
+  }
+  #Rightbar > .sep20:has(*) {
+    height: auto !important;
+  }
   .cell,
   .inner,
   .header {
     border-color: var(--v2n-border) !important;
-    background-color: transparent !important;
   }
 
-  // 主标签栏与二级节点栏
   #Tabs {
-    padding: 8px 10px !important;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    // 宿主原本靠标签之间的空白文本分隔，而 flex 容器会丢弃纯空白节点，
-    // 所以这里必须显式给 gap，否则各分类会贴在一起
-    gap: 2px 6px;
-    background: transparent !important;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    min-height: 42px;
+    padding: 0 10px !important;
+    background: var(--v2n-card-bg) !important;
 
     a.tab,
     a.tab_current {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 8px !important;
       margin: 0 !important;
-      border-radius: 8px !important;
-      padding: 6px 10px !important;
-      white-space: nowrap;
-      border: none !important;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0 !important;
+      background: none !important;
       color: var(--color-font) !important;
-      background: transparent !important;
-      transition:
-        background-color 0.15s,
-        color 0.15s;
+      white-space: nowrap;
+      font-size: 12px;
+      box-sizing: border-box;
     }
-
-    a.tab:hover {
-      background: var(--color-third-bg) !important;
-      color: var(--color-font-pure) !important;
-    }
-
     a.tab_current {
-      background: var(--color-active) !important;
-      color: #fff !important;
+      color: var(--color-active) !important;
+      border-bottom-color: var(--color-active);
       font-weight: 600;
+    }
+    a:hover {
+      color: var(--color-active) !important;
+      text-decoration: none;
     }
   }
 
   #SecondaryTabs {
     padding: 8px 14px !important;
-    background: var(--v2n-card-alt) !important;
-
+    font-size: 12px;
+    background: var(--v2n-card-alt);
     a {
-      color: var(--color-font) !important;
-
-      &:hover {
-        color: var(--color-active) !important;
-      }
+      color: var(--color-font);
     }
   }
+  &.v2n-home #SecondaryTabs {
+    display: none;
+  }
 
-  // 主题列表
-  .cell.item {
-    padding: 14px 16px !important;
-    transition: background-color 0.15s;
+  #Main .cell.item {
+    padding: 10px 14px !important;
+    margin: 0;
+    border-radius: 0;
+    background: var(--v2n-card-bg);
+    border-bottom: 1px solid var(--v2n-border);
+    transition: background-color 150ms;
 
     &:hover {
       background: var(--v2n-card-hover) !important;
     }
-
-    &.item-pinned {
-      background: transparent !important;
-
-      &:hover {
-        background: var(--v2n-card-hover) !important;
-      }
+    table {
+      width: 100%;
+      table-layout: auto;
     }
-
+    .v2n-topic-avatar {
+      width: 32px;
+      vertical-align: middle;
+    }
+    .v2n-topic-gap {
+      width: 10px;
+    }
+    .v2n-topic-main {
+      min-width: 0;
+      vertical-align: middle;
+    }
+    .v2n-topic-count {
+      width: 52px;
+      vertical-align: middle;
+    }
     .avatar {
-      border-radius: 10px !important;
+      width: 32px !important;
+      height: 32px !important;
+      max-height: 32px !important;
+      border-radius: 6px !important;
     }
-
-    a.topic-link,
+    .item_title {
+      display: block;
+      line-height: 22px;
+    }
     .item_title a {
       color: var(--color-font-pure) !important;
-      font-size: 15px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 22px;
+      overflow-wrap: anywhere;
+    }
+    .item_title a:hover {
+      color: var(--color-active) !important;
+      text-decoration: none;
+    }
+    .item_title a:visited {
+      color: var(--color-font) !important;
+    }
+    .sep5 {
+      height: 3px;
+    }
+    .topic_info {
+      color: var(--color-font);
+      font-size: 11px;
+      line-height: 20px;
+    }
+    .topic_info strong {
       font-weight: 500;
-      line-height: 1.5;
-
+    }
+    .topic_info strong a {
+      color: var(--color-font);
+    }
+    .topic_info a.node {
+      padding: 2px 5px;
+      border-radius: 3px;
+      background: var(--v2n-card-alt);
+      color: var(--color-font);
+      font-size: 11px;
+    }
+    .topic_info a:hover {
+      color: var(--color-active);
+    }
+    .votes {
+      color: var(--color-font);
+      font-size: 11px;
+    }
+    .votes svg {
+      width: 13px;
+      height: 13px;
+      vertical-align: -2px;
+    }
+    a[class^='count_'] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 36px;
+      min-height: 26px;
+      padding: 0 5px;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--color-font);
+      font-size: 11px;
+      font-weight: 500;
+      box-sizing: border-box;
       &:hover {
-        color: var(--color-active) !important;
+        background: var(--color-active-soft);
+        color: var(--color-active);
         text-decoration: none;
       }
-
-      &:visited {
-        color: var(--color-font) !important;
+    }
+    .toggle {
+      top: auto;
+      bottom: -8px;
+      right: 0;
+      width: auto;
+      height: 20px;
+      padding: 0 5px;
+      border: 0;
+      border-radius: 4px;
+      background: var(--v2n-card-bg);
+      color: var(--color-active);
+      font: inherit;
+      font-size: 10px;
+      align-items: center;
+      justify-content: center;
+      &:focus-visible {
+        display: flex;
       }
     }
-
-    .topic_info {
-      color: var(--color-font) !important;
-      font-size: 12px;
-
-      strong a {
-        color: var(--color-font-8) !important;
-      }
-
-      // 节点标签每行都有，是静态元素不是当前状态，占用主色会让整页都在抢注意力。
-      // 用中性底色，主色留给 hover。
-      a.node {
-        background: var(--color-third-bg) !important;
-        color: var(--color-font) !important;
-        border-radius: 6px;
-        padding: 1px 8px;
-        font-size: 12px;
-        margin-right: 4px;
-        transition:
-          background-color 0.15s,
-          color 0.15s;
-
-        &:hover {
-          background: var(--color-active-soft) !important;
-          color: var(--color-active) !important;
-        }
-      }
-
-      .votes {
-        color: var(--color-font);
-      }
+    &.preview {
+      border: 0;
+      border-bottom: 1px solid var(--v2n-border);
     }
-
-    a[class^='count_'] {
-      min-width: 28px;
-      box-sizing: border-box;
-      border-radius: 999px !important;
-      padding: 2px 10px !important;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--color-third-bg) !important;
-      color: var(--color-font) !important;
-      transition:
-        background-color 0.15s,
-        color 0.15s;
-    }
-
-    // 宿主原生这里就是橙色。用暖色既保留“热门”的语义，又不和主色抢眼。
-    a.count_orange {
-      background: color-mix(in srgb, var(--v2n-warn) 18%, transparent) !important;
-      color: var(--v2n-warn) !important;
-    }
-
-    &:hover a[class^='count_']:not(.count_orange) {
-      background: var(--color-active-soft) !important;
-      color: var(--color-active) !important;
+    .post-content {
+      font-size: 14px;
+      line-height: 1.8;
     }
   }
 
-  // 右侧栏
   #Rightbar {
-    .cell {
-      background: transparent !important;
+    .box {
+      overflow: hidden;
     }
-
-    // 右侧栏几乎每行文字都是链接（用户名、统计数、最近查看、收藏节点……），
-    // 全部上主色会让整块蓝得刺眼。默认走正文色，主色只留给 hover。
+    .cell,
+    .inner {
+      padding: 12px 14px;
+      background: transparent;
+      font-size: 12px;
+      line-height: 1.65;
+    }
     .box a {
       color: var(--color-font-8);
-      transition: color 0.15s;
-
       &:hover {
         color: var(--color-active);
       }
     }
-
     .fade,
     .gray {
       color: var(--color-font) !important;
     }
-
-    a.super.button,
-    a.normal.button,
-    input[type='submit'].super {
-      border: none !important;
-      border-radius: 8px !important;
+    .avatar {
+      display: block;
+      width: 36px !important;
+      height: 36px !important;
+      max-width: 36px;
+      min-width: 0;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+    .box a.button,
+    .box a[href='/new'],
+    .box a[href='/write']:not(:has(img)) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 2px 12px;
+      border: none;
+      border-radius: 6px;
       background: var(--color-active) !important;
-      color: #fff !important;
-      box-shadow: none !important;
-      text-shadow: none !important;
-      transition: opacity 0.15s;
-
+      color: var(--color-on-active) !important;
+      box-shadow: none;
+      text-shadow: none;
+      font-weight: 550;
       &:hover {
-        opacity: 0.85;
+        filter: brightness(0.95);
+        text-decoration: none;
       }
     }
-
+    tr:has(a[href='/write']) {
+      td:first-child:has(img),
+      td:first-child:has(img) + td {
+        display: none;
+      }
+      a[href='/write']:not(:has(img)) {
+        display: flex;
+      }
+    }
     #TopicsHot .cell {
-      transition: background-color 0.15s;
+      padding-block: 10px;
+    }
+    #TopicsHot .avatar {
+      width: 24px !important;
+      height: 24px !important;
+      border-radius: 4px;
+    }
+    #TopicsHot a {
+      font-size: 12px;
+      line-height: 1.65;
+    }
+    .inner .item_node,
+    .inner .node {
+      display: inline-block;
+      padding: 2px 6px;
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+  }
 
+  .v2n-sidebar {
+    color: var(--color-font);
+    padding-top: 5px;
+    font-size: 13px;
+    text-align: left;
+    > a,
+    > button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 34px;
+      margin-bottom: 2px;
+      padding: 6px 12px;
+      border: 0;
+      border-radius: 6px;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      text-decoration: none;
+      box-sizing: border-box;
+      cursor: pointer;
       &:hover {
-        background: var(--v2n-card-hover) !important;
+        color: var(--color-active);
+        background: var(--color-active-soft);
+      }
+      &[aria-current='page'] {
+        color: var(--color-active);
+        background: var(--color-active-soft);
+        font-weight: 600;
+      }
+    }
+    svg {
+      width: 17px;
+      height: 17px;
+    }
+    .v2n-nav-caption {
+      margin: 0 12px 8px;
+      font-size: 11px;
+    }
+    .v2n-nav-section {
+      margin-top: 20px;
+    }
+    .v2n-node-link {
+      min-height: 32px;
+      gap: 12px;
+      overflow-wrap: anywhere;
+      i {
+        width: 6px;
+        height: 6px;
+        border-radius: 2px;
+        background: var(--color-input-border-hover);
+        flex: none;
+      }
+    }
+    .v2n-all-nodes {
+      width: 100%;
+      margin-top: 8px;
+      border-top: 1px solid var(--v2n-border);
+      border-radius: 0;
+      font-size: 11px;
+      justify-content: space-between;
+      svg {
+        width: 13px;
+      }
+    }
+    .v2n-sidebar-note {
+      margin: 28px 12px 0;
+      font-size: 10px;
+      line-height: 1.8;
+      strong {
+        font-weight: 550;
+        font-size: 11px;
+      }
+      p {
+        margin: 4px 0;
       }
     }
   }
 
-  // 分页
-  .page_current,
-  .page_normal {
-    border-radius: 8px !important;
+  [data-v2n-node-directory] {
+    display: none;
   }
 
+  .page_normal,
   .page_current {
-    background: var(--color-active) !important;
-    border-color: var(--color-active) !important;
-    color: #fff !important;
+    display: inline-flex;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0 8px !important;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--v2n-border);
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 12px;
+  }
+  .page_normal {
+    color: var(--color-font);
+    background: var(--v2n-card-bg);
+  }
+  .page_current {
+    color: var(--color-on-active) !important;
+    background: var(--color-active);
+    border-color: var(--color-active);
+  }
+
+  .v2n-node-dialog {
+    width: 780px;
+    max-width: calc(100vw - 80px);
+    max-height: calc(100vh - 100px);
+    padding: 0;
+    border: 1px solid var(--v2n-border);
+    border-radius: 12px;
+    background: var(--v2n-card-bg);
+    color: var(--color-font-pure);
+    box-shadow: 0 24px 80px #0004;
+    font-size: 13px;
+    &[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    &::backdrop {
+      background: #141b2bb3;
+    }
+    > header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--v2n-border);
+    }
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.5;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--color-font);
+    }
+    header button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 5px;
+      background: none;
+      color: var(--color-font);
+      cursor: pointer;
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+      &:hover {
+        background: var(--color-active-soft);
+        color: var(--color-active);
+      }
+    }
+    .v2n-node-groups {
+      padding: 0 22px;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    section {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--v2n-border);
+      &:last-child {
+        border: 0;
+      }
+    }
+    h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    section > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 2px 8px;
+      border: 1px solid var(--v2n-border);
+      border-radius: 4px;
+      color: var(--color-font);
+      font-size: 12px;
+      &:hover {
+        background: var(--color-active-soft);
+        border-color: var(--color-active);
+        color: var(--color-active);
+        text-decoration: none;
+      }
+    }
+    footer {
+      padding: 10px 20px;
+      border-top: 1px solid var(--v2n-border);
+      a {
+        border: 0;
+        gap: 6px;
+      }
+      svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

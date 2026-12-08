@@ -204,7 +204,6 @@ export function Toolbar({ children, onReply }: ToolbarProps) {
           <span>{post.collectCount + '人收藏'}</span>
         </div>
       )}
-      <span className={styles.spacer} />
       <div
         className={common.tool}
         onClick={(e) => {
@@ -239,6 +238,8 @@ export function Toolbar({ children, onReply }: ToolbarProps) {
         {loading3 ? <BaseLoading size="small" /> : <Icon icon="ph:warning" />}
         <span>{post.isReport ? '已报告' : '报告'}</span>
       </div>
+      <span className={styles.spacer} />
+      <span className={styles.views}>{post.clickCount.toLocaleString()} 次浏览</span>
     </div>
   );
 }

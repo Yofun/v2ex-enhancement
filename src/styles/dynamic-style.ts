@@ -14,6 +14,7 @@ html, body {
 
 :root{
   --box-border-radius:8px;
+  --v2n-custom-bg: ${config.customBgColor || 'transparent'};
 }
 
 .page_current, .page_normal {
@@ -163,6 +164,7 @@ ${
     ? `
 /* 只留标题和回复数：隐藏头像、节点、作者、时间 */
 .item table tr td:first-child{display:none;}
+.v2n-topic-gap{display:none;}
 .item table tr td .sep5{display:none;}
 .item table tr td .topic_info{display:none;}
 .avatar,#avatar{display:none;}

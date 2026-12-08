@@ -16,7 +16,7 @@
     word-break: break-all;
 
     .username {
-      font-size: 1.4rem;
+      font-size: 1.2rem;
       margin-right: 0.6rem;
     }
 
@@ -33,14 +33,25 @@
       display: flex;
 
       img {
-        width: 2.8rem;
-        height: 2.8rem;
+        width: 2.4rem;
+        height: 2.4rem;
         border-radius: 0.4rem;
       }
     }
 
     .texts {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.2rem 0.4rem;
+      min-height: 2.4rem;
       flex: 1;
+      min-width: 0;
+
+      :global(.ago) {
+        color: var(--color-font);
+        font-size: 1.1rem;
+      }
     }
 
     .owner {
@@ -87,16 +98,10 @@
     }
   }
 
-  &:hover .addTag {
-    display: inline-flex;
-  }
-
-  // 作者行是 flex 居中的，行里的用户名字号比按钮自带的行高大，用行高补偿会差几个像素，
-  // 这里直接相对整行垂直居中（.author 是定位祖先）
-  .addTag {
-    top: 50%;
-    margin-top: 0;
-    transform: translateY(-50%);
+  &:hover .addTag,
+  &:focus-within .addTag {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   // 工具栏由整行 hover 触发；focus-within 让键盘 Tab 进来时也能看见，

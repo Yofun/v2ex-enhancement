@@ -14,6 +14,14 @@ export function parsePagePostList(list: ArrayLike<Element>): void {
     const { href, id } = functions.parseA(a);
     item.id = String(Number(id));
     a.href = item.href = href;
+    const titleCell = a.closest('td');
+    titleCell?.classList.add('v2n-topic-main');
+    const avatarCell = itemDom.querySelector('.avatar')?.closest('td');
+    avatarCell?.classList.add('v2n-topic-avatar');
+    if (avatarCell?.nextElementSibling !== titleCell) {
+      avatarCell?.nextElementSibling?.classList.add('v2n-topic-gap');
+    }
+    itemDom.querySelector('a[class^="count_"]')?.closest('td')?.classList.add('v2n-topic-count');
     itemDom.classList.add(`id_${id}`);
     itemDom.dataset['href'] = href;
     const td =
@@ -21,7 +29,9 @@ export function parsePagePostList(list: ArrayLike<Element>): void {
       itemDom.querySelector<HTMLElement>('td:nth-child(2)');
     if (td) {
       td.style.position = 'relative';
-      const toggle = document.createElement('div');
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.setAttribute('aria-expanded', 'false');
       toggle.dataset['id'] = item.id;
       toggle.classList.add('toggle');
       toggle.textContent = '预览';

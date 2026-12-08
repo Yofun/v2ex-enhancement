@@ -1,12 +1,12 @@
 // 正文与回复内容的排版，以及引用、代码、表格在深色下的配色（内容是 V2EX 渲染的 HTML）。
 @mixin content {
   color: var(--color-font-8);
-  font-size: 1.45rem;
+  font-size: 1.4rem;
   line-height: 1.8;
   word-break: break-word;
 
   p {
-    margin: 0 0 0.8em;
+    margin: 0.85em 0;
   }
 
   a {
@@ -70,6 +70,8 @@
   }
 
   img {
+    max-width: 100%;
+    height: auto;
     border-radius: 0.6rem;
   }
 }

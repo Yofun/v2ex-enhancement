@@ -1,21 +1,30 @@
 .toolbar {
   border-top: 1px solid var(--color-line);
   // 项目数量和文案长度都会变（收藏数、"已报告"…），固定高度配合换行会溢出
-  min-height: 4.4rem;
-  padding: 0.4rem 0.8rem;
+  min-height: 5.4rem;
+  padding: 1rem 2.8rem 1.6rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   color: var(--color-gray);
-  font-size: 1.3rem;
-  gap: 0.2rem;
+  font-size: 1.2rem;
+  gap: 0.6rem;
   // 评论区的 .tool 读这几个变量；这里把操作栏改成胶囊按钮，评论里的按钮保持原样
-  --tool-radius: 999px;
-  --tool-height: 3.4rem;
-  --tool-pad-x: 1.2rem;
+  --tool-radius: 0.5rem;
+  --tool-height: 3rem;
+  --tool-pad-x: 0.8rem;
+
+  > [data-v2n-click] {
+    border: 1px solid var(--v2n-border);
+  }
 }
 
-// 把 Tweet / 忽略 / 报告 推到右侧，与感谢 / 回复 / 收藏 分开
+// 操作集中在左侧，浏览次数保持右对齐。
 .spacer {
   flex: 1;
+}
+.views {
+  color: var(--color-font);
+  font-size: 1.1rem;
+  white-space: nowrap;
 }

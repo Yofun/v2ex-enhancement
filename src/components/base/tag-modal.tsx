@@ -1,11 +1,13 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { CMD, eventBus } from '@/core/event-bus';
 import { useFade } from '@/hooks/use-fade';
+import { useModalFocus } from '@/hooks/use-modal-focus';
+import { usePageScrollLock } from '@/hooks/use-page-scroll-lock';
 import { parse } from '@/parsers';
-import { clickable } from '@/utils/a11y';
 import { functions } from '@/utils/functions';
 
+import { Icon } from './icon';
 import baseModal from './modal.module.scss';
 import styles from './tag-modal.module.scss';
 
@@ -20,33 +22,32 @@ export function TagModal({ tags, onUpdateTags }: TagModalProps) {
   const [tag, setTag] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [focusCount, setFocusCount] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const uid = useId();
   const inputId = `${uid}-tag`;
   const errorId = `${uid}-error`;
   const { mounted, className: fade } = useFade(show);
+  usePageScrollLock(mounted);
 
   useEffect(() => {
     const onAddTag = (username?: string) => {
-      setCurrentUsername(username ?? '');
+      if (!username) return;
+      setCurrentUsername(username);
+      setTag('');
       setError('');
       setShow(true);
-      setFocusCount((n) => n + 1);
     };
     eventBus.on(CMD.ADD_TAG, onAddTag);
     return () => eventBus.offOne(CMD.ADD_TAG, onAddTag);
   }, []);
 
-  useLayoutEffect(() => {
-    if (focusCount > 0 && mounted) inputRef.current?.focus();
-  }, [focusCount, mounted]);
-
   const close = () => {
+    if (saving) return;
     setShow(false);
     setTag('');
     setError('');
   };
+  useModalFocus(dialogRef, show, close);
 
   async function addTag() {
     if (saving) return;
@@ -89,9 +90,25 @@ export function TagModal({ tags, onUpdateTags }: TagModalProps) {
           close();
         }}
       />
-      <div className={styles.wrapper} role="dialog" aria-modal="true" aria-label="添加标签">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className={styles.wrapper}
+        role="dialog"
+        aria-modal="true"
+        aria-label="添加标签"
+      >
         <div className={styles.header}>
           <span className={styles.title}>添加标签</span>
+          <button
+            type="button"
+            className={styles.close}
+            aria-label="关闭添加标签"
+            disabled={saving}
+            onClick={close}
+          >
+            <Icon icon="ph:x" />
+          </button>
         </div>
         <div className={styles.body}>
           <div className={styles.card}>
@@ -107,7 +124,7 @@ export function TagModal({ tags, onUpdateTags }: TagModalProps) {
                 <input
                   id={inputId}
                   type="text"
-                  ref={inputRef}
+                  data-modal-autofocus
                   className={`${styles.input} ${error ? styles.invalid : ''}`}
                   placeholder="输入标签，按回车确认"
                   aria-invalid={!!error}
@@ -118,10 +135,10 @@ export function TagModal({ tags, onUpdateTags }: TagModalProps) {
                     setError('');
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') addTag();
-                    if (e.key === 'Escape') {
+                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
                       e.stopPropagation();
-                      close();
+                      void addTag();
                     }
                   }}
                 />
@@ -147,26 +164,28 @@ export function TagModal({ tags, onUpdateTags }: TagModalProps) {
           </div>
         </div>
         <div className={styles.footer}>
-          <div
+          <button
+            type="button"
             className={styles.btn}
+            disabled={saving}
             onClick={(e) => {
               e.stopPropagation();
               close();
             }}
-            {...clickable()}
           >
             取消
-          </div>
-          <div
+          </button>
+          <button
+            type="button"
             className={`${styles.btn} ${styles.primary} ${saving ? styles.disabled : ''}`}
+            disabled={saving}
             onClick={(e) => {
               e.stopPropagation();
               addTag();
             }}
-            {...clickable()}
           >
-            确定
-          </div>
+            {saving ? '保存中…' : '确定'}
+          </button>
         </div>
       </div>
     </div>

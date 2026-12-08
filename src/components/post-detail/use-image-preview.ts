@@ -6,6 +6,8 @@ import {
   useState,
 } from 'react';
 
+import { lockPageScroll } from '@/utils/scroll-lock';
+
 interface PreviewState {
   rect: DOMRect | null;
   resultWidth: number;
@@ -99,12 +101,15 @@ export function useImagePreview() {
   const stateRef = useRef<PreviewState>(initialState());
   const timers = useRef<number[]>([]);
   const openRef = useRef(false);
+  const releaseScrollRef = useRef<(() => void) | null>(null);
   const [scalePct, setScalePct] = useState(100);
 
   useEffect(() => {
     const pending = timers.current;
     return () => {
       pending.forEach((t) => window.clearTimeout(t));
+      shadowRef.current?.remove();
+      releaseScrollRef.current?.();
     };
   }, []);
 
@@ -118,7 +123,9 @@ export function useImagePreview() {
     const domRect = stateRef.current.rect;
     if (!s || !domRect || !openRef.current) return;
     openRef.current = false;
-    css(s, 'transition', 'all 0.3s');
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current.length = 0;
+    css(s, 'transition', 'transform 0.3s, width 0.3s, height 0.3s');
     css(s, 'width', domRect.width);
     css(s, 'height', domRect.height);
     setTransform(s, `translate3d(${domRect.x}px, ${domRect.y}px, 0) scale(1)`);
@@ -128,7 +135,8 @@ export function useImagePreview() {
       s.remove();
       if (shadowRef.current === s) shadowRef.current = null;
       css(previewModal, 'top', '-1000vh');
-      css(document.body, 'overflow', 'auto');
+      releaseScrollRef.current?.();
+      releaseScrollRef.current = null;
     }, 300);
   }, [later]);
 
@@ -139,12 +147,14 @@ export function useImagePreview() {
       e.nativeEvent.stopImmediatePropagation();
       const target = e.target as HTMLImageElement;
       if (target.tagName !== 'IMG') return;
+      if (shadowRef.current) return;
       const state = initialState();
       stateRef.current = state;
       e.preventDefault();
       const domRect = target.getBoundingClientRect();
       const previewModal = modalRef.current;
       if (!previewModal) return;
+      releaseScrollRef.current = lockPageScroll();
       css(previewModal, 'top', '0');
       const s = target.cloneNode() as HTMLImageElement;
       // 预览图挂在 body 下，宿主页面的 img / .embedded_image 等样式会作用到它（max-width、max-height、
@@ -179,6 +189,7 @@ export function useImagePreview() {
         s.addEventListener(
           'load',
           () => {
+            if (!openRef.current || shadowRef.current !== s) return;
             applySize();
             setTransform(s, `translate3d(${state.x}px, ${state.y}px, 0) scale(${state.scale})`);
             css(s, 'width', state.resultWidth);
@@ -204,7 +215,7 @@ export function useImagePreview() {
           state.x += current.x - lastPointermove.x;
           state.y += current.y - lastPointermove.y;
           lastPointermove = current;
-          css(s, 'transition', 'all 0.1s');
+          css(s, 'transition', 'none');
           setTransform(s, `translate3d(${state.x}px, ${state.y}px, 0) scale(${state.scale})`);
         }
         e3.preventDefault();
@@ -223,16 +234,14 @@ export function useImagePreview() {
       css(mask, 'transition', 'all 0s');
       css(mask, 'opacity', 0);
       later(() => {
-        css(s, 'transition', 'all .3s');
-        css(mask, 'transition', 'all .3s');
+        if (!openRef.current || shadowRef.current !== s) return;
+        css(s, 'transition', 'transform .3s, width .3s, height .3s');
+        css(mask, 'transition', 'opacity .3s');
         css(mask, 'opacity', 1);
         setTransform(s, `translate3d(${state.x}px, ${state.y}px, 0) scale(${state.scale})`);
         css(s, 'width', state.resultWidth);
         css(s, 'height', state.resultHeight);
       }, 0);
-      later(() => {
-        css(document.body, 'overflow', 'hidden');
-      }, 300);
     },
     [closePreviewModal, later],
   );
@@ -242,7 +251,8 @@ export function useImagePreview() {
     const s = shadowRef.current;
     if (!s) return;
     state.scale = Math.min(state.maxScale, Math.max(state.minScale, next));
-    css(s, 'transition', 'all 0.2s');
+    if (!openRef.current) return;
+    css(s, 'transition', 'transform 0.2s');
     setTransform(s, `translate3d(${state.x}px, ${state.y}px, 0) scale(${state.scale})`);
     setScalePct(Math.round(state.scale * 100));
   }, []);

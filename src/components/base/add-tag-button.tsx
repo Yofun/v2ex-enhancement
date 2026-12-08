@@ -1,5 +1,4 @@
 import { CMD, eventBus } from '@/core/event-bus';
-import { clickable } from '@/utils/a11y';
 
 import styles from './add-tag-button.module.scss';
 import { Icon } from './icon';
@@ -12,17 +11,18 @@ interface AddTagButtonProps {
 
 export function AddTagButton({ username, className }: AddTagButtonProps) {
   return (
-    <span
+    <button
+      type="button"
       className={[styles.btn, className].filter(Boolean).join(' ')}
       title="添加标签"
+      disabled={!username}
       onClick={(e) => {
         e.stopPropagation();
         eventBus.emit(CMD.ADD_TAG, username);
       }}
-      {...clickable()}
     >
       <Icon icon="ph:plus" />
       <span>添加标签</span>
-    </span>
+    </button>
   );
 }

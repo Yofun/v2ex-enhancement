@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useFade } from '@/hooks/use-fade';
+import { useModalFocus } from '@/hooks/use-modal-focus';
+import { usePageScrollLock } from '@/hooks/use-page-scroll-lock';
 
 import { BaseLoading } from './base-loading';
 import { Icon } from './icon';
@@ -36,8 +38,10 @@ export function NotificationModal({
   onUpdateModelValue,
 }: NotificationModalProps) {
   const [index, setIndex] = useState<FilterType>('all');
+  const dialogRef = useRef<HTMLDivElement>(null);
   const notifyWrapRef = useRef<HTMLDivElement>(null);
   const { mounted, className: fade } = useFade(!!modelValue);
+  usePageScrollLock(mounted);
 
   // 对应原 watch（非 immediate）：筛选或列表变化时回到顶部
   const scrollWatchReady = useRef(false);
@@ -55,15 +59,13 @@ export function NotificationModal({
       modelWatchReady.current = true;
       return;
     }
-    if (modelValue) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
+    if (!modelValue) {
       if (notifyWrapRef.current) notifyWrapRef.current.scrollTop = 0;
     }
   }, [modelValue]);
 
   const close = () => onUpdateModelValue?.(false);
+  useModalFocus(dialogRef, !!modelValue, close);
 
   if (!mounted) return null;
 
@@ -76,21 +78,37 @@ export function NotificationModal({
           close();
         }}
       />
-      <div className={styles.modalRoot}>
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className={styles.modalRoot}
+        role="dialog"
+        aria-modal="true"
+        aria-label="系统提醒"
+      >
         <div className={styles.modalHeader}>
-          <div className={`${baseModal.title} ${styles.title}`}> 提醒系统 </div>
-          <Icon icon="ph:x" onClick={close} />
+          <h2 className={styles.title}>
+            <Icon icon="ph:bell" />
+            系统提醒
+          </h2>
+          <button type="button" className={styles.close} aria-label="关闭系统提醒" onClick={close}>
+            <Icon icon="ph:x" />
+          </button>
         </div>
         <div className={styles.modalBody}>
-          <div className={styles.filter}>
+          <div className={styles.filter} role="tablist" aria-label="提醒类型">
             {FILTERS.map((f) => (
-              <div
+              <button
+                type="button"
+                role="tab"
+                aria-selected={index === f.type}
+                aria-controls="notifications"
                 key={f.type}
                 className={index === f.type ? styles.active : undefined}
                 onClick={() => setIndex(f.type)}
               >
                 {f.label}
-              </div>
+              </button>
             ))}
           </div>
           <div className={styles.listWrap}>
@@ -98,8 +116,17 @@ export function NotificationModal({
               <div
                 id="notifications"
                 className={styles[index]}
+                role="tabpanel"
+                aria-label={FILTERS.find((f) => f.type === index)?.label}
+                aria-busy={!!loading}
                 dangerouslySetInnerHTML={{ __html: list ?? '' }}
               />
+              {!loading && (
+                <div className={styles.empty} role="status">
+                  <Icon icon="ph:bell" />
+                  <span>{index === 'all' ? '暂无提醒' : '暂无这类提醒'}</span>
+                </div>
+              )}
             </div>
             {loading && (
               <div className={styles.loadingWrap}>
@@ -111,7 +138,7 @@ export function NotificationModal({
             <div className={styles.pages} dangerouslySetInnerHTML={{ __html: pages ?? '' }} />
             <div className={styles.total}>
               <span>总共收到提醒</span>
-              {total}
+              {total || 0}
             </div>
           </div>
         </div>

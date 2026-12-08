@@ -1,0 +1,48 @@
+@mixin surface {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--v2n-border);
+  border-radius: var(--v2n-radius);
+  background: var(--v2n-card-bg);
+  color: var(--color-font-8);
+  font-size: 1.4rem;
+  box-shadow: 0 16px 48px #0f172a24;
+}
+
+@mixin header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  flex: none;
+  padding: 1.2rem 2rem;
+  border-bottom: 1px solid var(--v2n-border);
+}
+
+@mixin close-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 3.2rem;
+  height: 3.2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--color-font);
+  font-size: 1.8rem;
+  cursor: pointer;
+  &:hover {
+    color: var(--color-active);
+    background: var(--color-active-soft);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-active);
+    outline-offset: 2px;
+  }
+}

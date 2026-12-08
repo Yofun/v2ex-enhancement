@@ -1,4 +1,12 @@
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { createPortal } from 'react-dom';
 
@@ -33,8 +41,6 @@ export interface PostDetailProps {
   onUpdateDisplayType?: (value: CommentDisplayType) => void;
   onRefresh?: () => void;
 }
-
-const NBSP3 = ' \u00a0 ';
 
 function isOlderThan(date: string, ms: number): boolean {
   return Date.now() - new Date(date).valueOf() > ms;
@@ -76,9 +82,8 @@ function VoteLink({
     [fn, postId],
   );
   return (
-    <a ref={setup} className="vote">
+    <a ref={setup} className="vote" aria-label={fn === 'upVoteTopic' ? '赞同主题' : '不赞同主题'}>
       <Icon icon={icon} />
-      {icon === 'ph:caret-up' ? NBSP3 : null}
     </a>
   );
 }
@@ -102,13 +107,27 @@ export function PostDetail({
   const [callStyle, setCallStyle] = useState<CSSProperties>({ top: 0, left: 0 });
   const [currentFloor, setCurrentFloor] = useState<string | number>('');
   // 详情区自带标题，顶部条的标题只在它滚出视野后才出现，避免同屏重复
-  const [titleScrolled, setTitleScrolled] = useState(false);
+  const titleRef = useRef<HTMLDivElement>(null);
 
   const detailRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
   const mainWrapperRef = useRef<HTMLDivElement>(null);
   const replyBoxRef = useRef<HTMLDivElement>(null);
   const topReplyRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!modelValue || !post.id) return;
+    const id = `topic_${post.id}_votes`;
+    // 原生首帖虽被隐藏，ID 仍存在；否则 V2EX 回调会把票数写到隐藏的旧按钮上。
+    const nativeVotes = [...document.querySelectorAll<HTMLElement>(`[id="${id}"]`)].filter(
+      (el) => !detailRef.current?.contains(el),
+    );
+    nativeVotes.forEach((el) => el.removeAttribute('id'));
+    return () =>
+      nativeVotes.forEach((el) => {
+        if (!el.id) el.id = id;
+      });
+  }, [modelValue, post.id]);
 
   const {
     modalRef,
@@ -181,6 +200,11 @@ export function PostDetail({
       }
     }
   }
+  useEffect(() => {
+    // 重新打开或切换主题时也同步标题；滚动不再触发整棵回复树的 React 更新。
+    titleRef.current?.classList.toggle(styles.shown, (mainRef.current?.scrollTop ?? 0) > 140);
+  }, [modelValue, post.id]);
+
   useEffect(() => {
     if (!isPost && modelValue) {
       const id = requestAnimationFrame(() => mainRef.current?.focus());
@@ -346,8 +370,11 @@ export function PostDetail({
   const jumpControls = (
     <>
       <div className={styles.jump} title="跳到指定楼层">
+        <span className={styles.jumpLabel}>楼层</span>
         <input
           type="text"
+          aria-label="跳转楼层"
+          placeholder="—"
           value={currentFloor}
           onChange={(e) => setCurrentFloor(e.target.value)}
           onClick={stop}
@@ -377,6 +404,13 @@ export function PostDetail({
   const headerHtml = post.headerTemplate || (post.jsonContent as string | undefined) || '';
   const showReplyHeader = post.replyList.length > 0 || loading;
   const showReplyList = replyList.length > 0 || loading;
+  const breadcrumb = (
+    <nav className={styles.breadcrumb} aria-label="帖子路径">
+      <a href="/">V2EX</a>
+      <span aria-hidden="true">›</span>
+      <a href={post.node.url}>{post.node.title}</a>
+    </nav>
+  );
 
   return (
     <PostDetailWidthContext.Provider value={postDetailWidth}>
@@ -389,11 +423,13 @@ export function PostDetail({
         }}
         onClick={() => close('space')}
       >
+        {!isPost && <div className={styles.backdrop} aria-hidden="true" />}
         <div className={`${styles.dialog} ${isSpecificArea ? styles.specificArea : ''}`}>
           {!isPost ? (
             <div className={styles.topbar} onClick={(e) => e.stopPropagation()}>
-              <div className={`${styles.where} ${titleScrolled ? styles.shown : ''}`}>
-                {post.title}
+              <div className={styles.where} ref={titleRef}>
+                {breadcrumb}
+                <span className={styles.previewTitle}>{post.title}</span>
               </div>
               {jumpControls}
               <span className={styles.barDivider} />
@@ -430,106 +466,101 @@ export function PostDetail({
             className={styles.main}
             tabIndex={1}
             onClick={stop}
-            onScroll={(e) => setTitleScrolled(e.currentTarget.scrollTop > 140)}
+            onScroll={(e) =>
+              titleRef.current?.classList.toggle(styles.shown, e.currentTarget.scrollTop > 140)
+            }
           >
             <div className={styles.mainWrapper} ref={mainWrapperRef}>
               <div className={`${styles.myBox} ${styles.postWrapper} post-wrapper`}>
-                <div className="header">
-                  <div className="fr">
-                    <a
-                      href={`/member/${post.member.username}`}
-                      style={{ width: '73px', height: '73px', display: 'inline-block' }}
-                    >
-                      {post.member.avatar_large ? (
+                <div className={`header ${styles.postHeader}`}>
+                  {isPost && breadcrumb}
+                  <h1 className={styles.postTitle}>{post.title}</h1>
+                  <div className={styles.postByline}>
+                    {config.viewType !== 'simple' && post.member.avatar_large ? (
+                      <a href={`/member/${post.member.username}`} className={styles.postAvatar}>
                         <img
                           src={post.member.avatar_large}
                           className="avatar"
-                          style={{ width: '73px', height: '73px' }}
                           alt={post.member.username}
                         />
+                      </a>
+                    ) : null}
+                    <small className={`gray ${styles.postMetadata}`}>
+                      <a href={`/member/${post.member.username}`}>{post.member.username}</a>
+                      {' · '}
+                      {post.member.createDate ? (
+                        <>
+                          <span className={post.member.isNew ? styles.danger : undefined}>
+                            {post.member.createDate}
+                          </span>
+                          {' · '}
+                        </>
                       ) : null}
-                    </a>
-                  </div>
-                  <a href="/">V2EX</a>
-                  <span className="chevron">{'\u00a0\u00a0›\u00a0\u00a0'}</span>
-                  <a href={post.node.url}>{post.node.title}</a>
-                  <div className="sep10" />
-                  <h1>{post.title}</h1>
-                  <div id={`topic_${post.id}_votes`} className="votes">
-                    <VoteLink fn="upVoteTopic" postId={post.id} icon="ph:caret-up" />
-                    {NBSP3}
-                    <VoteLink fn="downVoteTopic" postId={post.id} icon="ph:caret-down" />
-                  </div>
-                  {NBSP3}
-                  <small className="gray">
-                    <a href={`/member/${post.member.username}`}>{post.member.username}</a>
-                    {' · '}
-                    {post.member.createDate ? (
-                      <>
-                        <span className={post.member.isNew ? styles.danger : undefined}>
-                          {post.member.createDate}
-                        </span>
-                        {' · '}
-                      </>
-                    ) : null}
-                    {post.createDateAgo ? (
-                      <>
-                        <span title={post.createDate}>{post.createDateAgo}</span>
-                        {' · '}
-                      </>
-                    ) : null}
-                    {` ${post.clickCount} 次点击 `}
-                    {isMy ? (
-                      <>
-                        {'\u00a0\u00a0 '}
-                        <a href={`/t/${post.id}/info`}>
-                          <Icon icon="ph:info" />
-                        </a>
-                        {'\u00a0\u00a0 '}
-                        {canAppend ? (
-                          <a href={`/append/topic/${post.id}`} className="op">
-                            APPEND
+                      {post.createDateAgo ? (
+                        <>
+                          <span title={post.createDate}>{post.createDateAgo}</span>
+                        </>
+                      ) : null}
+                      {isMy ? (
+                        <>
+                          {'\u00a0\u00a0 '}
+                          <a href={`/t/${post.id}/info`}>
+                            <Icon icon="ph:info" />
                           </a>
-                        ) : null}
-                        {canEditMove ? (
-                          <>
-                            <a href={`/move/topic/${post.id}`} className="op">
-                              MOVE
+                          {'\u00a0\u00a0 '}
+                          {canAppend ? (
+                            <a href={`/append/topic/${post.id}`} className="op">
+                              APPEND
                             </a>
-                            {'\u00a0 '}
-                            <a href={`/edit/topic/${post.id}`} className="op">
-                              EDIT
-                            </a>
-                          </>
-                        ) : null}
+                          ) : null}
+                          {canEditMove ? (
+                            <>
+                              <a href={`/move/topic/${post.id}`} className="op">
+                                MOVE
+                              </a>
+                              {'\u00a0 '}
+                              <a href={`/edit/topic/${post.id}`} className="op">
+                                EDIT
+                              </a>
+                            </>
+                          ) : null}
+                        </>
+                      ) : null}
+                    </small>
+                    {isLogin && config.openTag ? (
+                      <>
+                        {myTags.map((tag) => (
+                          <span className={styles.myTag} key={tag}>
+                            <Icon icon="ph:tag" />
+                            <span>{tag}</span>
+                            <Icon
+                              icon="ph:trash"
+                              className={styles.remove}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                eventBus.emit(CMD.REMOVE_TAG, {
+                                  username: post.member.username,
+                                  tag,
+                                });
+                              }}
+                            />
+                          </span>
+                        ))}
+                        <AddTagButton username={post.member.username} className={styles.addTag} />
                       </>
                     ) : null}
-                  </small>
-                  {isLogin && config.openTag ? (
-                    <>
-                      {myTags.map((tag) => (
-                        <span className={styles.myTag} key={tag}>
-                          <Icon icon="ph:tag" />
-                          <span>{tag}</span>
-                          <Icon
-                            icon="ph:trash"
-                            className={styles.remove}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              eventBus.emit(CMD.REMOVE_TAG, {
-                                username: post.member.username,
-                                tag,
-                              });
-                            }}
-                          />
-                        </span>
-                      ))}
-                      <AddTagButton username={post.member.username} className={styles.addTag} />
-                    </>
-                  ) : null}
+                  </div>
                 </div>
                 <BaseHtmlRender html={headerHtml} />
                 <Toolbar onReply={() => setIsSticky((v) => !v)}>
+                  <div
+                    key={post.id}
+                    id={`topic_${post.id}_votes`}
+                    className={`votes ${styles.postVotes}`}
+                  >
+                    <VoteLink fn="upVoteTopic" postId={post.id} icon="ph:thumbs-up" />
+                    <VoteLink fn="downVoteTopic" postId={post.id} icon="ph:thumbs-down" />
+                  </div>
                   <Point
                     onAddThank={() =>
                       eventBus.emit(CMD.CHANGE_POST_THANK, { id: post.id, type: 'add' })

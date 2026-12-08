@@ -1,0 +1,78 @@
+// Web Component 的样式边界独立于页面，颜色通过现有主题变量继承。
+:host {
+  div.node {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 0; // 消除宿主链接间的 &nbsp;，统一由 gap 控制。
+    box-shadow: none;
+    transition: background-color 150ms;
+
+    &:hover,
+    &:focus-within {
+      background: var(--color-active-soft);
+      box-shadow: none;
+    }
+
+    a {
+      color: var(--color-font-8);
+      font-size: 13px;
+      line-height: 20px;
+      text-decoration: none;
+      &:hover {
+        color: var(--color-active);
+      }
+      &:focus-visible {
+        outline: 2px solid var(--color-active);
+        outline-offset: 2px;
+        border-radius: 3px;
+      }
+    }
+    #linkAvatar {
+      order: 1;
+      display: flex;
+      flex: none;
+    }
+    #linkTitle {
+      order: 2;
+      flex: 1;
+      min-width: 0;
+    }
+    .node_compose {
+      order: 3;
+      float: none;
+      margin: 0;
+      visibility: visible;
+      opacity: 0;
+      pointer-events: none;
+      a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border: 1px solid var(--v2n-border);
+        border-radius: 4px;
+        background: var(--v2n-card-bg);
+      }
+      img {
+        width: 16px;
+        height: auto;
+      }
+    }
+    &:hover .node_compose,
+    &:focus-within .node_compose {
+      float: none;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #avatar {
+      border-radius: 4px;
+    }
+  }
+}

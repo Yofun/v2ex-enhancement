@@ -18,18 +18,36 @@ const AD_CSS = `
  * 返回撤销函数（非 PC 页面时使用）。
  */
 export function earlyBoot(): () => void {
-  const root = document.documentElement;
   const style = injectStyle(homeThemeCss + AD_CSS);
   const isHome = location.pathname === '/';
   const homeOn = isHome && localStorage.getItem(HOME_THEME_KEY) !== '0';
+  const compactOn =
+    localStorage.getItem(HOME_THEME_KEY) !== '0' &&
+    (['/', '/recent', '/changes', '/v2hot'].includes(location.pathname) ||
+      /^\/(go|member|t)\//.test(location.pathname));
   const nightCached = localStorage.getItem(NIGHT_KEY) === '1';
   log.debug('提前注入样式', { homeOn, nightCached });
-  if (homeOn) root.classList.add('v2n-home');
-  if (nightCached) root.classList.add('dark');
+  const applyTheme = () => {
+    const root = document.documentElement;
+    if (!root) return false;
+    if (homeOn) root.classList.add('v2n-home');
+    if (compactOn) root.classList.add('v2n-compact');
+    if (nightCached) root.classList.add('dark');
+    return true;
+  };
+  let observer: MutationObserver | undefined;
+  if (!applyTheme()) {
+    observer = new MutationObserver(() => {
+      if (applyTheme()) observer?.disconnect();
+    });
+    observer.observe(document, { childList: true });
+  }
   return () => {
+    observer?.disconnect();
     log.debug('非 PC 页面，撤销提前注入的样式');
     style.remove();
-    root.classList.remove('v2n-home');
-    if (nightCached) root.classList.remove('dark');
+    document.documentElement?.classList.remove('v2n-home');
+    document.documentElement?.classList.remove('v2n-compact');
+    if (nightCached) document.documentElement?.classList.remove('dark');
   };
 }

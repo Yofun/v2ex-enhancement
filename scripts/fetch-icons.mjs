@@ -40,6 +40,8 @@ const ICONS = [
   'file-magnifying-glass',
   'heart',
   'heart-fill',
+  'thumbs-up',
+  'thumbs-down',
   'star',
   'star-fill',
   'share-network',

@@ -5,11 +5,16 @@
 .btn {
   @include tool.look;
 
+  border: 0;
+  background: transparent;
+  font: inherit;
   color: var(--color-gray);
   white-space: nowrap;
 
-  // 绝对定位的元素顶边贴着文字行的起点，按钮比文字行高，不补偿就会整体偏下。
-  // 上移“行高与按钮高度之差的一半”，让它和同一行的文字垂直居中（不支持 lh 单位时退回固定值）
-  margin-top: -0.5rem;
-  margin-top: calc((1lh - var(--tool-height, 2.8rem)) / 2);
+  flex: none;
+  margin: 0;
+  &:focus-visible {
+    outline: 2px solid var(--color-active);
+    outline-offset: 2px;
+  }
 }

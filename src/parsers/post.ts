@@ -76,6 +76,10 @@ export async function parsePostContent(
     if (avatarEl) {
       post.member.avatar_large = avatarEl.src;
     }
+    const clicks = wrapper
+      .querySelector('.header small.gray')
+      ?.textContent?.match(/([\d,]+)\s*次点击/);
+    if (clicks) post.clickCount = Number(clicks[1].replaceAll(',', ''));
   }
 
   const topicButtons = body.querySelector('.topic_buttons');

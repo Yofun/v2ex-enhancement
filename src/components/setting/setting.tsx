@@ -11,6 +11,7 @@ import { Icon } from '@/components/base/icon';
 import { DefaultVal } from '@/core/constants';
 import { CMD, eventBus } from '@/core/event-bus';
 import type { Config, NoticeConfig, ViewType } from '@/core/types';
+import { usePageScrollLock } from '@/hooks/use-page-scroll-lock';
 import { functions } from '@/utils/functions';
 
 import styles from './setting.module.scss';
@@ -103,6 +104,7 @@ export function Setting({ show, onUpdateShow }: SettingProps) {
 
   // 原 watch: show（非 immediate，仅在变化时触发）
   const prevShow = useRef(show);
+  usePageScrollLock(phase !== 'hidden');
   useEffect(() => {
     if (prevShow.current === show) return;
     prevShow.current = show;
@@ -110,9 +112,6 @@ export function Setting({ show, onUpdateShow }: SettingProps) {
       if (config.version < DefaultVal.currentVersion) {
         document.querySelectorAll('.v2next-new').forEach((el) => el.remove());
       }
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
     }
   }, [show, config.version]);
 
@@ -344,10 +343,10 @@ export function Setting({ show, onUpdateShow }: SettingProps) {
                     </div>
                   </div>
                   <div className={styles.border}>
-                    {switchRow('优化首页样式', config.homeTheme, (v) => update({ homeTheme: v }))}
+                    {switchRow('紧凑 A 主题', config.homeTheme, (v) => update({ homeTheme: v }))}
                     <div className={styles.desc}>
                       {' '}
-                      调整首页的顶栏、标签、主题列表和右侧栏的配色与卡片样式，仅对首页生效{' '}
+                      统一首页、最新主题和节点页的导航、紧凑列表与侧栏样式，帖子使用相同的阅读配色。{' '}
                     </div>
                   </div>
                   <div className={styles.border}>
