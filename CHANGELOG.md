@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.1](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.0...v0.4.1) (2026-12-08)
+
+### Features
+
+* apply compact A theme and stabilize modal scrolling ([2d1daa3](https://github.com/Yofun/v2ex-enhancement/commit/2d1daa39af1d73669fdbf8099690819b01316d5f))
+
 ## [0.4.0](https://github.com/Yofun/v2ex-enhancement/compare/v0.3.0...v0.4.0) (2026-11-13)
 
 ### Features
