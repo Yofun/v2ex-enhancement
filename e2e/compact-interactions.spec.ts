@@ -173,7 +173,7 @@ test('帖子预览上下贴满视口，保持原有正文宽度', async ({ brows
   }
 });
 
-test('添加标签按作者行对齐，支持校验、保存和 Escape 返回外层帖子', async ({ browser }) => {
+test('标签气泡贴近按钮，支持校验、保存和 Escape 返回外层帖子', async ({ browser }) => {
   const s = await openSession(browser, {
     kind: 'full',
     siteStyles: true,
@@ -199,6 +199,13 @@ test('添加标签按作者行对齐，支持校验、保存和 Escape 返回外
     const dialog = s.page.getByRole('dialog', { name: '添加标签', exact: true });
     const input = dialog.getByRole('textbox');
     await expect(input).toBeFocused();
+    await expect(dialog).toHaveAttribute('aria-modal', 'false');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const anchor = (await trigger.boundingBox())!;
+    const bubble = (await dialog.boundingBox())!;
+    expect(bubble.width).toBe(300);
+    expect(bubble.height).toBeLessThan(180);
+    expect(bubble.y - anchor.y - anchor.height).toBeCloseTo(8, 0);
     await input.press('Enter');
     await expect(dialog.getByRole('alert')).toHaveText('请输入标签');
     await input.fill('测试标签');
@@ -213,11 +220,12 @@ test('添加标签按作者行对齐，支持校验、保存和 Escape 返回外
     await input.fill('测试标签');
     await input.press('Enter');
     await expect(dialog.getByRole('alert')).toHaveText('标签已存在');
-    await expect(dialog.locator('..')).toHaveCSS('opacity', '1');
     await s.page.screenshot({ path: `${screenshots}/compact-a-tag.png` });
     await dialog.getByRole('button', { name: '关闭添加标签' }).focus();
     await s.page.keyboard.press('Shift+Tab');
-    await expect(dialog.getByRole('button', { name: '确定', exact: true })).toBeFocused();
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
     await s.page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -226,6 +234,100 @@ test('添加标签按作者行对齐，支持校验、保存和 Escape 返回外
     await s.page.keyboard.press('Escape');
     await expect(s.page.locator('.post-detail')).toBeHidden();
     expect(await s.page.evaluate(() => document.body.style.overflow)).toBe('');
+    expect(s.errors).toEqual([]);
+  } finally {
+    await s.close();
+  }
+});
+
+test('标签气泡在视口边缘向上避让，外部点击与滚动可收起且不增加滚动锁', async ({ browser }) => {
+  const s = await openSession(browser, {
+    kind: 'full',
+    siteStyles: true,
+    configUser: 'tester',
+    config: { autoSignin: false, openTag: true },
+    notes: [{ id: 'aaaaa', title: '--用户标签--' }],
+    noteContent: { aaaaa: '--用户标签--{}' },
+  });
+  try {
+    await s.goto('/t/1252074', asLoggedIn(fixture('topic_1252074.html')));
+    const trigger = s.page
+      .locator('.post-detail .post-wrapper .header')
+      .getByRole('button', { name: '添加标签', exact: true });
+    // 把真实入口放到桌面视口的右下边缘，复现长回复列表中的边界情况。
+    await trigger.evaluate((el) => {
+      Object.assign(el.style, {
+        position: 'fixed',
+        right: '12px',
+        bottom: '12px',
+        zIndex: '1005',
+        opacity: '1',
+        pointerEvents: 'auto',
+      });
+    });
+    const dialog = s.page.getByRole('dialog', { name: '添加标签', exact: true });
+    await trigger.click();
+    await expect(dialog).toHaveAttribute('data-placement', 'top');
+    const anchor = (await trigger.boundingBox())!;
+    const bubble = (await dialog.boundingBox())!;
+    expect(anchor.y - bubble.y - bubble.height).toBeCloseTo(8, 0);
+    expect(bubble.x + bubble.width).toBeLessThanOrEqual(s.page.viewportSize()!.width - 12);
+    expect(await s.page.evaluate(() => document.body.style.overflow)).toBe('');
+    await s.page.locator('.post-detail h1').click();
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await trigger.click();
+    await dialog.getByRole('textbox').press('Tab');
+    await dialog.getByRole('button', { name: '添加', exact: true }).press('Tab');
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await s.page.mouse.move(500, 400);
+    await s.page.mouse.wheel(0, 300);
+    await expect(dialog).toBeHidden();
+    expect(await s.page.evaluate(() => document.body.style.overflow)).toBe('');
+    expect(s.errors).toEqual([]);
+  } finally {
+    await s.close();
+  }
+});
+
+test('标签保存失败保留输入并可重试，夜间气泡沿用主题色', async ({ browser }) => {
+  const s = await openSession(browser, {
+    kind: 'full',
+    siteStyles: true,
+    configUser: 'tester',
+    config: { autoSignin: false, openTag: true },
+    notes: [{ id: 'aaaaa', title: '--用户标签--' }],
+    noteContent: { aaaaa: '--用户标签--{}' },
+  });
+  try {
+    await s.goto('/', asLoggedIn(fixture('home.html')));
+    await s.page.locator('a[href*="/t/1252074"]').first().click();
+    const header = s.page.locator('.post-detail .post-wrapper .header');
+    await header.hover();
+    await header.getByRole('button', { name: '添加标签', exact: true }).click();
+    const dialog = s.page.getByRole('dialog', { name: '添加标签', exact: true });
+    let fail = true;
+    await s.context.route('**/notes/edit/aaaaa', async (route) => {
+      if (route.request().method() === 'POST' && fail) {
+        fail = false;
+        await route.fulfill({ status: 200, body: '未保存' });
+      } else await route.fallback();
+    });
+    const input = dialog.getByRole('textbox', { name: '标签', exact: true });
+    await input.fill('可重试标签');
+    await input.press('Enter');
+    await expect(dialog.getByRole('alert')).toHaveText('保存失败，请稍后重试');
+    await expect(input).toHaveValue('可重试标签');
+    await expect(header).not.toContainText('可重试标签');
+    await s.page.evaluate(() => document.documentElement.classList.add('dark'));
+    await expect(dialog.locator('form')).toHaveCSS('background-color', 'rgb(23, 26, 33)');
+    await expect(input).toHaveCSS('color', 'rgb(243, 244, 246)');
+    await s.page.screenshot({ path: `${screenshots}/compact-a-tag-night.png` });
+    await dialog.getByRole('button', { name: '添加', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(header).toContainText('可重试标签');
     expect(s.errors).toEqual([]);
   } finally {
     await s.close();

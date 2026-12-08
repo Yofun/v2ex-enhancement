@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { CommentDisplayType } from '@/core/types';
+import { clickable } from '@/utils/a11y';
 
 import styles from './base-select.module.scss';
 import { Icon } from './icon';
@@ -24,6 +25,34 @@ const OPTIONS: { type: CommentDisplayType; label: string }[] = [
 export function BaseSelect({ displayType, onUpdateDisplayType }: BaseSelectProps) {
   const [showChangeDisplayType, setShowChangeDisplayType] = useState(false);
   const [lastDisplayType, setLastDisplayType] = useState<CommentDisplayType | null>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
+  const optionsId = useId();
+
+  useEffect(() => {
+    if (!showChangeDisplayType) return;
+    const outside = (event: Event) => {
+      if (!event.composedPath().includes(dropdownRef.current!)) {
+        setShowChangeDisplayType(false);
+      }
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setShowChangeDisplayType(false);
+      triggerRef.current?.focus({ preventScroll: true });
+    };
+    // 捕获阶段处理，避免帖子内部的 stopPropagation 阻止外部点击收起。
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('focusin', outside, true);
+    document.addEventListener('keydown', escape, true);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('focusin', outside, true);
+      document.removeEventListener('keydown', escape, true);
+    };
+  }, [showChangeDisplayType]);
 
   const changeOption = (item: CommentDisplayType) => {
     if (!isNewOrLike(displayType)) {
@@ -31,6 +60,7 @@ export function BaseSelect({ displayType, onUpdateDisplayType }: BaseSelectProps
     }
     onUpdateDisplayType?.(item);
     setShowChangeDisplayType(false);
+    if (showChangeDisplayType) triggerRef.current?.focus({ preventScroll: true });
   };
 
   const clickDisplayType = () => {
@@ -46,19 +76,25 @@ export function BaseSelect({ displayType, onUpdateDisplayType }: BaseSelectProps
   return (
     <div className={styles.displayType}>
       <div
+        {...clickable()}
         className={`${styles.type} ${displayType === CommentDisplayType.New ? styles.active : ''}`}
         onClick={() => changeOption(CommentDisplayType.New)}
       >
         最新{' '}
       </div>
       <div
+        {...clickable()}
         className={`${styles.type} ${displayType === CommentDisplayType.Like ? styles.active : ''}`}
         onClick={() => changeOption(CommentDisplayType.Like)}
       >
         最热{' '}
       </div>
-      <div style={{ position: 'relative' }}>
+      <div ref={dropdownRef} style={{ position: 'relative' }}>
         <div
+          ref={triggerRef}
+          {...clickable('回复显示方式')}
+          aria-expanded={showChangeDisplayType}
+          aria-controls={showChangeDisplayType ? optionsId : undefined}
           className={`${styles.type} ${!isNewOrLike(displayType) ? styles.active : ''}`}
           onClick={clickDisplayType}
         >
@@ -66,10 +102,11 @@ export function BaseSelect({ displayType, onUpdateDisplayType }: BaseSelectProps
           <Icon icon="ph:caret-down" />
         </div>
         {showChangeDisplayType && (
-          <div className={styles.typeList}>
+          <div id={optionsId} className={styles.typeList}>
             {OPTIONS.map((o) => (
               <div
                 key={o.type}
+                {...clickable()}
                 className={`${styles.item} ${displayType === o.type ? styles.active : ''}`}
                 onClick={(e) => {
                   e.stopPropagation();

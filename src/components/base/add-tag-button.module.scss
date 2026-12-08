@@ -13,6 +13,12 @@
 
   flex: none;
   margin: 0;
+  &[aria-expanded='true'] {
+    opacity: 1;
+    pointer-events: auto;
+    color: var(--color-active);
+    background: var(--color-active-soft);
+  }
   &.iconOnly {
     width: var(--tool-height, 2.8rem);
     padding: 0;

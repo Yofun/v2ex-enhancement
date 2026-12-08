@@ -10,7 +10,6 @@ import { Base64Tooltip } from '@/components/base/base64-tooltip';
 import { Icon } from '@/components/base/icon';
 import { MsgModal } from '@/components/base/msg-modal';
 import { NotificationModal } from '@/components/base/notification-modal';
-import { TagModal } from '@/components/base/tag-modal';
 import { PostDetail } from '@/components/post-detail/post-detail';
 import { Setting } from '@/components/setting/setting';
 import { DefaultVal, getDefaultPost } from '@/core/constants';
@@ -815,7 +814,6 @@ export function App() {
     <AppContext.Provider value={contextValue}>
       <CompactShell />
       <Setting show={configModalShow} onUpdateShow={setConfigModalShow} />
-      <TagModal tags={tags} onUpdateTags={setTags} />
       <PostDetail
         modelValue={show}
         onUpdateModelValue={setShow}
