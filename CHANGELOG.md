@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.2](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.1...v0.4.2) (2026-12-08)
+
+### Bug Fixes
+
+* tighten post detail spacing and align reply interactions ([82f3816](https://github.com/Yofun/v2ex-enhancement/commit/82f38161f3a2f5ab315f156a729ebc2813124d6e))
+
 ## [0.4.1](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.0...v0.4.1) (2026-12-08)
 
 ### Features
