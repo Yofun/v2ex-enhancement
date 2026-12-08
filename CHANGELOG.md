@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.3](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.2...v0.4.3) (2026-12-08)
+
+### Bug Fixes
+
+* lighten tag editing and dismiss dropdowns on outside interactions ([37b340a](https://github.com/Yofun/v2ex-enhancement/commit/37b340a6a77b6e8d3e34f7b7b403f4e51d85c378))
+
 ## [0.4.2](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.1...v0.4.2) (2026-12-08)
 
 ### Bug Fixes
