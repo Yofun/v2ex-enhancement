@@ -1,3 +1,12 @@
+.prefixedContent {
+  display: inline;
+  > :global(.markdown_body),
+  > :global(.markdown_body) > p:first-child,
+  > p:first-child {
+    display: inline;
+  }
+}
+
 .htmlWrapper {
   position: relative;
 

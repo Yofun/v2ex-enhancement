@@ -37,87 +37,92 @@ export function ReplyActions({ comment, type, onReply, onHide }: ReplyActionsPro
   }, [open]);
 
   return (
-    <div className={styles.actions}>
-      <Point
-        item={comment}
-        apiUrl={`reply/${comment.id}`}
-        variant="reply"
-        onAddThank={() => eventBus.emit(CMD.CHANGE_COMMENT_THANK, { id: comment.id, type: 'add' })}
-        onRecallThank={() =>
-          eventBus.emit(CMD.CHANGE_COMMENT_THANK, { id: comment.id, type: 'recall' })
-        }
-      />
-      <button
-        type="button"
-        className={common.tool}
-        onClick={(e) => {
-          e.stopPropagation();
-          if (isLogin) onReply();
-          else eventBus.emit(CMD.SHOW_MSG, { type: 'warning', text: '请先登录！' });
-        }}
-      >
-        <Icon icon="ph:chat-circle" />
-        <span>回复</span>
-      </button>
-      {(isLogin || type === 'top') && (
-        <div
-          ref={menuRef}
-          className={styles.more}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape' && open) {
-              e.preventDefault();
-              e.stopPropagation();
-              setOpen(false);
-              triggerRef.current?.focus({ preventScroll: true });
-            }
+    <div className={styles.footer} data-reply-footer>
+      <span className={`ago ${styles.date}`}>{comment.date}</span>
+      <div className={styles.actions}>
+        <Point
+          item={comment}
+          apiUrl={`reply/${comment.id}`}
+          variant="reply"
+          onAddThank={() =>
+            eventBus.emit(CMD.CHANGE_COMMENT_THANK, { id: comment.id, type: 'add' })
+          }
+          onRecallThank={() =>
+            eventBus.emit(CMD.CHANGE_COMMENT_THANK, { id: comment.id, type: 'recall' })
+          }
+        />
+        <button
+          type="button"
+          className={common.tool}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (isLogin) onReply();
+            else eventBus.emit(CMD.SHOW_MSG, { type: 'warning', text: '请先登录！' });
           }}
         >
-          <button
-            ref={triggerRef}
-            type="button"
-            className={`${common.tool} ${styles.moreButton}`}
-            aria-label="更多回复操作"
-            aria-expanded={open}
-            aria-controls={open ? menuId : undefined}
-            onClick={(e) => {
-              e.stopPropagation();
-              setOpen((v) => !v);
+          <Icon icon="ph:chat-circle" />
+          <span>回复</span>
+        </button>
+        {(isLogin || type === 'top') && (
+          <div
+            ref={menuRef}
+            className={styles.more}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && open) {
+                e.preventDefault();
+                e.stopPropagation();
+                setOpen(false);
+                triggerRef.current?.focus({ preventScroll: true });
+              }
             }}
           >
-            <Icon icon="ph:dots-three" />
-          </button>
-          <div id={menuId} className={styles.menu} hidden={!open}>
-            {type === 'top' && (
-              <button
-                type="button"
-                className={common.tool}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setOpen(false);
-                  eventBus.emit(CMD.JUMP, comment.floor);
-                }}
-              >
-                <Icon icon="ph:arrow-line-down" />
-                跳转到原楼层
-              </button>
-            )}
-            {isLogin && (
-              <PopConfirm
-                title="确认隐藏这条回复?"
-                onConfirm={() => {
-                  setOpen(false);
-                  onHide();
-                }}
-              >
-                <div className={common.tool}>
-                  <Icon icon="ph:eye-slash" />
-                  <span>隐藏</span>
-                </div>
-              </PopConfirm>
-            )}
+            <button
+              ref={triggerRef}
+              type="button"
+              className={`${common.tool} ${styles.moreButton}`}
+              aria-label="更多回复操作"
+              aria-expanded={open}
+              aria-controls={open ? menuId : undefined}
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpen((v) => !v);
+              }}
+            >
+              <Icon icon="ph:dots-three" />
+            </button>
+            <div id={menuId} className={styles.menu} hidden={!open}>
+              {type === 'top' && (
+                <button
+                  type="button"
+                  className={common.tool}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setOpen(false);
+                    eventBus.emit(CMD.JUMP, comment.floor);
+                  }}
+                >
+                  <Icon icon="ph:arrow-line-down" />
+                  跳转到原楼层
+                </button>
+              )}
+              {isLogin && (
+                <PopConfirm
+                  title="确认隐藏这条回复?"
+                  onConfirm={() => {
+                    setOpen(false);
+                    onHide();
+                  }}
+                >
+                  <div className={common.tool}>
+                    <Icon icon="ph:eye-slash" />
+                    <span>隐藏</span>
+                  </div>
+                </PopConfirm>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

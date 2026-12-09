@@ -29,7 +29,6 @@ export function Comment({ modelValue, type = 'list', depth = 0, parentReply }: C
   const [expand, setExpand] = useState(true);
   const [expandWrong, setExpandWrong] = useState(false);
   const commentRef = useRef<HTMLDivElement>(null);
-  const foldRef = useRef<HTMLButtonElement>(null);
   const childrenId = useId();
   const floor = modelValue.floor;
   const hasChildren = modelValue.children.length > 0;
@@ -68,6 +67,7 @@ export function Comment({ modelValue, type = 'list', depth = 0, parentReply }: C
     styles.comment,
     depth === 0 && styles.isLevelOne,
     depth >= MAX_INDENT_LEVEL && styles.deep,
+    hasChildren && expand && styles.expanded,
     modelValue.isOp && 'isOp',
     config.viewType === 'simple' && styles.isSimple,
     type !== 'top' && `c_${floor}`,
@@ -78,32 +78,17 @@ export function Comment({ modelValue, type = 'list', depth = 0, parentReply }: C
     [CommentDisplayType.Like, CommentDisplayType.FloorInFloorNoCallUser].includes(
       config.commentDisplayType,
     ) && type !== 'top';
+  const showReplyPrefix =
+    parentReply &&
+    !modelValue.isWrong &&
+    modelValue.replyUsers.length === 1 &&
+    modelValue.replyUsers[0] === parentReply.username &&
+    modelValue.hideCallUserReplyContent !== modelValue.reply_content;
 
   return (
     <div className={className} ref={commentRef} data-floor={floor}>
       <div className={styles.entry} data-reply-entry>
-        <Author
-          comment={modelValue}
-          parentReply={parentReply}
-          foldControl={
-            hasChildren && (
-              <button
-                ref={foldRef}
-                type="button"
-                className={styles.foldButton}
-                aria-label={`${expand ? '收起' : '展开'}第 ${floor} 楼的 ${modelValue.replyCount} 条子回复`}
-                aria-expanded={expand}
-                aria-controls={childrenId}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setExpand((value) => !value);
-                }}
-              >
-                <span className={styles.foldSymbol} aria-hidden="true" />
-              </button>
-            )
-          }
-        />
+        <Author comment={modelValue} parentReply={showReplyPrefix ? undefined : parentReply} />
         <div className={styles.w} data-reply-body>
           {modelValue.isWrong && (
             <div className={styles.wrongWrapper}>
@@ -131,11 +116,30 @@ export function Comment({ modelValue, type = 'list', depth = 0, parentReply }: C
             </div>
           )}
           <BaseHtmlRender
+            prefix={
+              showReplyPrefix && (
+                <>
+                  <span className={styles.replyLabel}>回复 </span>
+                  <button
+                    type="button"
+                    className={styles.replyTo}
+                    aria-label={`跳转到 ${parentReply.username} 的第 ${parentReply.floor} 楼回复`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      eventBus.emit(CMD.JUMP, parentReply.floor);
+                    }}
+                  >
+                    @{parentReply.username}
+                  </button>
+                  ：
+                </>
+              )
+            }
             className={
               type === 'top' && depth > 0 ? 'top-reply_content reply_content' : 'reply_content'
             }
             html={
-              hideCallUser || (type === 'top' && depth > 0)
+              showReplyPrefix || hideCallUser || (type === 'top' && depth > 0)
                 ? modelValue.hideCallUserReplyContent
                 : modelValue.reply_content
             }
@@ -169,22 +173,20 @@ export function Comment({ modelValue, type = 'list', depth = 0, parentReply }: C
               />
             ))}
           </div>
-          {!expand && (
-            <button
-              type="button"
-              className={styles.collapsed}
-              aria-expanded={false}
-              aria-controls={childrenId}
-              onClick={(e) => {
-                e.stopPropagation();
-                foldRef.current?.focus({ preventScroll: true });
-                setExpand(true);
-              }}
-            >
-              <span>{modelValue.replyCount} 条回复已收起，点击重新展开</span>
-              <Icon icon="ph:caret-down" />
-            </button>
-          )}
+          <button
+            type="button"
+            className={styles.foldButton}
+            aria-label={`${expand ? '收起' : '展开'}第 ${floor} 楼的 ${modelValue.replyCount} 条子回复`}
+            aria-expanded={expand}
+            aria-controls={childrenId}
+            onClick={(e) => {
+              e.stopPropagation();
+              setExpand((value) => !value);
+            }}
+          >
+            <Icon icon={expand ? 'ph:caret-up' : 'ph:caret-down'} />
+            <span>{`${expand ? '收起' : '展开'} ${modelValue.replyCount} 条回复`}</span>
+          </button>
         </>
       )}
     </div>

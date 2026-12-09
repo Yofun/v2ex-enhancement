@@ -1,13 +1,26 @@
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 2.7rem;
+  margin-top: 0.5rem;
+}
+.date {
+  min-width: 0;
+  color: var(--color-gray);
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
 .actions {
-  --tool-height: 2.4rem;
+  --tool-height: 2.7rem;
   --tool-pad-x: 0.6rem;
   --tool-radius: 0.4rem;
   --tool-icon-size: 1.5rem;
   display: flex;
   align-items: center;
-  gap: 1.2rem;
-  min-height: 2.4rem;
-  margin: 0.6rem -0.6rem 0;
+  flex: none;
+  gap: 0.5rem;
   color: var(--color-gray);
   font-size: 1.2rem;
 
@@ -24,7 +37,6 @@
 }
 .more {
   position: relative;
-  margin-left: auto;
 }
 .moreButton {
   justify-content: center;

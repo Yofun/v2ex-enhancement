@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 import { useApp } from '@/app/app-context';
 import { AddTagButton } from '@/components/base/add-tag-button';
 import { Icon } from '@/components/base/icon';
@@ -13,15 +11,13 @@ import common from './common.module.scss';
 interface AuthorProps {
   comment: Reply;
   parentReply?: Pick<Reply, 'username' | 'floor'>;
-  foldControl?: ReactNode;
 }
 
-export function Author({ comment, parentReply, foldControl }: AuthorProps) {
+export function Author({ comment, parentReply }: AuthorProps) {
   const { isLogin, tags, config } = useApp();
   const myTags = tags[comment.username] ?? [];
   return (
     <div className={styles.author} data-reply-author>
-      {foldControl}
       <div className={styles.authorLeft}>
         {config.viewType !== 'simple' && (
           <a className={`avatar ${styles.avatar}`} href={`/member/${comment.username}`}>
@@ -38,9 +34,9 @@ export function Author({ comment, parentReply, foldControl }: AuthorProps) {
                 {comment.username}
               </a>
             </strong>
-            {comment.isOp && <span className={common.owner}>OP</span>}
+            {comment.isOp && <span className={`${common.owner} ${styles.badge}`}>OP</span>}
             {comment.isDup && <span className={styles.dup}>DUP</span>}
-            {comment.isMod && <span className={common.mod}>MOD</span>}
+            {comment.isMod && <span className={`${common.mod} ${styles.badge}`}>MOD</span>}
             {parentReply && (
               <button
                 type="button"
@@ -78,7 +74,6 @@ export function Author({ comment, parentReply, foldControl }: AuthorProps) {
               </>
             )}
           </div>
-          <span className={`ago ${styles.date}`}>{comment.date}</span>
         </div>
       </div>
       <span className={styles.floor} data-reply-floor>

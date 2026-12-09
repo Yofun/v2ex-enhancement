@@ -91,14 +91,11 @@ export function Point({
           {item.isThanked ? (
             <Icon color="var(--v2n-danger)" icon="ph:heart-fill" />
           ) : (
-            <Icon
-              color={item.thankCount ? 'var(--v2n-danger)' : undefined}
-              icon={variant === 'reply' ? 'ph:hand-heart' : 'ph:heart'}
-            />
+            <Icon color={item.thankCount ? 'var(--v2n-danger)' : undefined} icon="ph:heart" />
           )}
           {variant === 'reply' ? (
             <span className={item.thankCount ? common.linkNum : undefined}>
-              {item.thankCount ?? 0}
+              {item.thankCount || '感谢'}
             </span>
           ) : item.thankCount ? (
             <span className={common.linkNum}>{item.thankCount}</span>

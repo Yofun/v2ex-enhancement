@@ -1,16 +1,22 @@
 .comment {
-  --reply-indent: 2.4rem;
-  --reply-avatar-size: 2.8rem;
+  --reply-indent: 4.2rem;
+  --reply-avatar-size: 3.2rem;
+  --reply-content-inset: calc(var(--reply-avatar-size) + 1rem);
+  --reply-rail-x: 1.5rem;
+  --reply-rail-color: color-mix(in srgb, var(--color-active) 24%, var(--color-line));
   position: relative;
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
   &.isLevelOne {
-    padding: 1rem var(--reply-row-inset, 0.8rem);
+    padding: 1.4rem var(--reply-row-inset, 0.8rem);
     border-bottom: 1px solid var(--color-line);
   }
   &.isSimple {
-    --reply-indent: 1.6rem;
+    --reply-avatar-size: 2rem;
+    --reply-indent: 2.4rem;
+    --reply-content-inset: 1.2rem;
+    --reply-rail-x: 0.4rem;
   }
   // 五层之后保持阅读宽度，仍用“回复对象”区分关系。
   &.deep {
@@ -22,22 +28,37 @@
   z-index: 1;
   isolation: isolate;
   min-width: 0;
+  padding-left: var(--reply-content-inset);
   &::before {
     content: '';
     position: absolute;
     inset: -0.4rem -0.6rem;
     z-index: -1;
     pointer-events: none;
-    border-left: 2px solid var(--color-active);
+    border-left: 2px solid transparent;
     border-radius: 0.6rem;
-    background: var(--color-active-soft);
+    background: var(--v2n-card-hover);
     opacity: 0;
     transition: opacity 180ms;
   }
+  &:hover::before {
+    opacity: 1;
+  }
+}
+.expanded:not(.deep) > .entry::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  left: var(--reply-rail-x);
+  top: calc(var(--reply-avatar-size) + 0.6rem);
+  bottom: -1rem;
+  border-left: 1px solid var(--reply-rail-color);
 }
 .comment:global(.ding) > .entry {
   &::before {
     opacity: 1;
+    border-color: var(--color-active);
+    background: var(--color-active-soft);
   }
   [data-reply-floor] {
     color: var(--color-active);
@@ -50,35 +71,52 @@
   }
 }
 .w {
-  margin-top: 0.5rem;
+  margin-top: 0.4rem;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.entry > .w > :global(.reply_content) {
+  color: var(--color-font-pure);
+  line-height: 1.7;
 }
 .editor {
   margin-top: 0.8rem;
 }
 .children {
+  --reply-branch-left: calc(var(--reply-rail-x) - var(--reply-indent));
   position: relative;
   margin-top: 1rem;
   padding-left: var(--reply-indent);
   > .comment {
-    --reply-avatar-size: 2.4rem;
-    margin-top: 1.2rem;
-  }
-  > .comment:first-child {
-    margin-top: 0;
+    --reply-avatar-size: 2.8rem;
+    --reply-content-inset: calc(var(--reply-avatar-size) + 0.9rem);
+    --reply-rail-x: 1.3rem;
+    --reply-indent: 3.8rem;
+    padding-bottom: 1.4rem;
+    &.isSimple {
+      --reply-avatar-size: 2rem;
+      --reply-content-inset: 1.2rem;
+      --reply-rail-x: 0.4rem;
+      --reply-indent: 2.4rem;
+    }
+    &:last-child {
+      padding-bottom: 0;
+    }
+    > .entry > .w > :global(.reply_content) {
+      font-size: 1.3rem;
+    }
   }
   > .comment::before {
     content: '';
     position: absolute;
     pointer-events: none;
-    top: -1.2rem;
-    height: 2.8rem;
-    width: 1.2rem;
+    top: 0;
+    height: calc(var(--reply-avatar-size) / 2);
+    width: calc(-1 * var(--reply-branch-left) - 0.7rem);
     box-sizing: border-box;
-    left: -1.6rem;
-    border-left: 1px solid color-mix(in srgb, var(--color-active) 24%, var(--color-line));
-    border-bottom: 1px solid color-mix(in srgb, var(--color-active) 24%, var(--color-line));
+    left: var(--reply-branch-left);
+    border-left: 1px solid var(--reply-rail-color);
+    border-bottom: 1px solid var(--reply-rail-color);
   }
   > .comment:last-child::before {
     border-bottom-left-radius: 0.6rem;
@@ -87,10 +125,10 @@
     content: '';
     position: absolute;
     pointer-events: none;
-    left: -1.6rem;
-    top: 1.6rem;
+    left: var(--reply-branch-left);
+    top: calc(var(--reply-avatar-size) / 2);
     bottom: 0;
-    border-left: 1px solid color-mix(in srgb, var(--color-active) 24%, var(--color-line));
+    border-left: 1px solid var(--reply-rail-color);
   }
   &[hidden] {
     display: none;
@@ -104,21 +142,23 @@
   }
 }
 .foldButton {
-  position: absolute;
-  top: 0.4rem;
-  left: -1.9rem;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 1.8rem;
-  height: 2.4rem;
-  padding: 0;
+  gap: 0.5rem;
+  min-height: 2.4rem;
+  margin: 0.8rem 0 0 var(--reply-content-inset);
+  padding: 0.2rem 0.5rem;
   border: 0;
   border-radius: 0.4rem;
-  background: var(--v2n-card-bg);
+  background: transparent;
   color: var(--color-active);
+  font: inherit;
+  font-size: 1.1rem;
   cursor: pointer;
-  z-index: 1;
+  svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
   &:hover {
     background: var(--color-active-soft);
   }
@@ -126,64 +166,27 @@
     outline: 2px solid var(--color-active);
     outline-offset: 1px;
   }
-  &[aria-expanded='false'] .foldSymbol::after {
-    content: '';
-    position: absolute;
-    top: 0.3rem;
-    bottom: 0.3rem;
-    left: 50%;
-    border-left: 1px solid currentColor;
-  }
 }
-.foldSymbol {
-  position: relative;
-  display: block;
-  width: 1.2rem;
-  height: 1.2rem;
-  box-sizing: border-box;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0.2rem;
-    right: 0.2rem;
-    top: 50%;
-    border-top: 1px solid currentColor;
-  }
+.replyLabel {
+  color: var(--color-gray);
+  font-size: 1.2rem;
 }
-.collapsed {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.8rem;
-  width: 100%;
-  margin-top: 0.8rem;
-  padding: 0.6rem 0;
+.replyTo {
+  display: inline;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--color-active);
   font: inherit;
-  font-size: 1.2rem;
+  overflow-wrap: anywhere;
   cursor: pointer;
-  &::before,
-  &::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--color-line);
-  }
-  svg {
-    width: 1.2rem;
-    height: 1.2rem;
-  }
   &:hover {
-    color: var(--color-font-pure);
+    text-decoration: underline;
   }
   &:focus-visible {
     outline: 2px solid var(--color-active);
     outline-offset: 2px;
-    border-radius: 0.4rem;
+    border-radius: 0.3rem;
   }
 }
 .wrongWrapper {

@@ -1,9 +1,9 @@
 .author {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
+  align-items: center;
   gap: 1.2rem;
-  min-height: 3.2rem;
+  min-height: 2rem;
   position: relative;
   font-size: 1.2rem;
 }
@@ -14,11 +14,14 @@
   gap: 0.8rem;
 }
 .avatar {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--reply-content-inset));
   display: flex;
   flex: none;
   img {
-    width: var(--reply-avatar-size, 2.8rem);
-    height: var(--reply-avatar-size, 2.8rem);
+    width: var(--reply-avatar-size, 3.2rem);
+    height: var(--reply-avatar-size, 3.2rem);
     border-radius: 0.5rem;
     object-fit: cover;
   }
@@ -32,7 +35,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.2rem 0.6rem;
-  min-height: 1.8rem;
+  min-height: 2rem;
   overflow-wrap: anywhere;
 }
 .identity strong {
@@ -44,14 +47,7 @@
   color: var(--color-font-pure);
   font-weight: 600;
 }
-.date {
-  display: block;
-  color: var(--color-gray);
-  font-size: 1.1rem;
-  line-height: 1.4;
-}
 .floor {
-  padding-top: 0.2rem;
   color: var(--color-gray);
   font-size: 1.1rem;
   line-height: 1.6;
@@ -103,6 +99,13 @@
   width: 1rem;
   height: 1rem;
   cursor: pointer;
+}
+.identity .badge {
+  margin-right: 0;
+  padding: 0 0.5rem;
+  border-radius: 0.3rem;
+  font-size: 1rem;
+  line-height: 1.7;
 }
 .author .addTag {
   --tool-height: 1.8rem;

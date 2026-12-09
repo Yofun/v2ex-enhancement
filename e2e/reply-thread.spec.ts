@@ -41,8 +41,8 @@ for (const viewType of ['table', 'simple'] as const) {
       const root = s.page.locator(`.comment-wrapper .c_${branch!.root}`);
       const child = root.locator(`.c_${branch!.child}`);
       const grand = child.locator(`.c_${branch!.grand}`);
-      const rootFold = root.locator(':scope > [data-reply-entry] > [data-reply-author] > button');
-      const childFold = child.locator(':scope > [data-reply-entry] > [data-reply-author] > button');
+      const rootFold = root.locator(':scope > button[aria-controls]');
+      const childFold = child.locator(':scope > button[aria-controls]');
       const rootBody = root.locator(
         ':scope > [data-reply-entry] > [data-reply-body] > .reply_content',
       );
@@ -56,7 +56,7 @@ for (const viewType of ['table', 'simple'] as const) {
       await expect(child).toBeHidden();
       await expect(rootBody).toBeVisible();
       const summary = root.locator(':scope > button');
-      await expect(summary).toHaveText(`${branch!.count} 条回复已收起，点击重新展开`);
+      await expect(summary).toHaveText(`展开 ${branch!.count} 条回复`);
       await s.page.screenshot({ path: `${screenshots}/reply-thread-collapsed-${viewType}.png` });
       await summary.click();
       await expect(child).toBeVisible();
@@ -69,10 +69,10 @@ for (const viewType of ['table', 'simple'] as const) {
       if (viewType === 'table') {
         await expect(
           root.locator(':scope > [data-reply-entry] > [data-reply-author] .avatar img'),
-        ).toHaveCSS('width', '28px');
+        ).toHaveCSS('width', '32px');
         await expect(
           child.locator(':scope > [data-reply-entry] > [data-reply-author] .avatar img'),
-        ).toHaveCSS('width', '24px');
+        ).toHaveCSS('width', '28px');
       }
       await childFold.click();
       await rootFold.click();

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { MouseEvent } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 
 import { useApp } from '@/app/app-context';
 import { CMD, eventBus } from '@/core/event-bus';
@@ -15,9 +15,10 @@ interface BaseHtmlRenderProps {
   html?: string;
   /** 对应原版透传到根节点的 class */
   className?: string;
+  prefix?: ReactNode;
 }
 
-export function BaseHtmlRender({ html, className }: BaseHtmlRenderProps) {
+export function BaseHtmlRender({ html, className, prefix }: BaseHtmlRenderProps) {
   const { config } = useApp();
   const contentRef = useRef<HTMLDivElement>(null);
   const [mask, setMask] = useState(false);
@@ -67,12 +68,18 @@ export function BaseHtmlRender({ html, className }: BaseHtmlRenderProps) {
     setMask(false);
   };
 
-  if (!html) return null;
+  if (!html && !prefix) return null;
 
   return (
     <div className={[styles.htmlWrapper, className].filter(Boolean).join(' ')}>
       <div className={mask ? styles.mask : undefined}>
-        <div ref={contentRef} dangerouslySetInnerHTML={{ __html: html }} onMouseUp={mouseup} />
+        <div ref={contentRef} onMouseUp={mouseup}>
+          {prefix}
+          <div
+            className={prefix ? styles.prefixedContent : undefined}
+            dangerouslySetInnerHTML={{ __html: html ?? '' }}
+          />
+        </div>
       </div>
       {mask && (
         <div className={styles.expand} onClick={expandAll} {...clickable()}>
