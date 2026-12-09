@@ -6,7 +6,7 @@
 | ------ | --------------------------------------------------------- | -------------------------------------- |
 | GitHub | GitHub Light / Dark Dimmed，中性灰与蓝色强调              | [github.json](./github.json)           |
 | Nord   | 雾灰 / 极地深灰，冰蓝强调                                 | [nord.json](./nord.json)               |
-| 纸间   | 参考 [Z/YUNT](https://zyunt.cn/)，暖纸 / 深褐色，衬线标题 | [zyunt-paper.json](./zyunt-paper.json) |
+| 纸间   | 参考 [Z/YUNT](https://zyunt.cn/)，暖纸 / 深褐色，统一宋体 | [zyunt-paper.json](./zyunt-paper.json) |
 
 以上三套主题的 JSON 托管在 [theme-configs 分支](https://github.com/Yofun/v2ex-enhancement/tree/theme-configs)，选择主题时按需加载；「紧凑 A」作为本地默认外观，无需下载。
 
@@ -45,6 +45,7 @@ yarn themes:publish
 - `appearance.texture`：`paper`（纸张纹理）、`waves`（原有波浪）或 `none`。
 - `appearance.radius`：0～16，卡片圆角，单位 px。
 - `appearance.headingFont`：`serif`（本地可用的思源宋体、宋体或衬线字体）或 `sans`（系统无衬线字体）。不下载网络字体。
+- `appearance.bodyFont`：可选，`serif` 或 `sans`，统一正文、回复、导航、表单与其他界面文字。纸间与标题共用宋体字体栈，代码块、行内代码和代码输入区保留等宽字体；旧版纸间缓存会自动迁移。
 - `light` / `dark`：必须提供完整的两套配色。由 V2EX 原生夜间模式决定使用哪一套。
 
 所有颜色使用 `#RRGGBB`。完整字段见示例文件：

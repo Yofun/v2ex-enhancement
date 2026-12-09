@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "zyunt-paper",
   "name": "纸间",
-  "description": "参考 Z/YUNT 的暖纸底色、棕橙强调与衬线标题。",
+  "description": "参考 Z/YUNT 的暖纸底色、棕橙强调与统一宋体。",
   "reference": "https://zyunt.cn/",
-  "appearance": { "texture": "paper", "radius": 8, "headingFont": "serif" },
+  "appearance": { "texture": "paper", "radius": 8, "headingFont": "serif", "bodyFont": "serif" },
   "light": {
     "background": "#f4ecd8",
     "surface": "#fdfaf3",
