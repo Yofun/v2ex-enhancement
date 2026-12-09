@@ -6,8 +6,8 @@ import { watchDom } from '@/utils/watch-dom';
 
 const log = createLogger('imgur');
 
-// 帖子正文 / 回复在 #app 里，列表预览在 .post-content 里
-const SELECTOR = '#app a, .post-content a';
+// 仅处理帖子正文和回复中的链接。
+const SELECTOR = '#app a';
 
 // imgur.com/a/<id>、imgur.com/gallery/<id>，带标题的相册形如 /a/Some-Title-<id>
 const ALBUM_RE =

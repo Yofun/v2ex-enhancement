@@ -1,6 +1,7 @@
 // Web Component 的样式边界独立于页面，颜色通过现有主题变量继承。
 :host {
   div.node {
+    font-family: var(--v2n-font-family, inherit);
     display: flex;
     align-items: center;
     gap: 8px;

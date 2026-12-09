@@ -1,3 +1,4 @@
+import { applyTheme, restoreTheme } from '@/features/themes/theme';
 import homeThemeCss from '@/styles/home-theme.scss?inline';
 import { createLogger } from '@/utils/logger';
 import { injectStyle } from '@/utils/style';
@@ -26,19 +27,24 @@ export function earlyBoot(): () => void {
     (['/', '/recent', '/changes', '/v2hot'].includes(location.pathname) ||
       /^\/(go|member|t)\//.test(location.pathname));
   const nightCached = localStorage.getItem(NIGHT_KEY) === '1';
+  let addedDark = false;
   log.debug('提前注入样式', { homeOn, nightCached });
-  const applyTheme = () => {
+  const applyEarlyFlags = () => {
     const root = document.documentElement;
     if (!root) return false;
     if (homeOn) root.classList.add('v2n-home');
     if (compactOn) root.classList.add('v2n-compact');
-    if (nightCached) root.classList.add('dark');
+    if (nightCached || root.classList.contains('Night')) {
+      addedDark = !root.classList.contains('dark');
+      root.classList.add('dark');
+    }
+    restoreTheme();
     return true;
   };
   let observer: MutationObserver | undefined;
-  if (!applyTheme()) {
+  if (!applyEarlyFlags()) {
     observer = new MutationObserver(() => {
-      if (applyTheme()) observer?.disconnect();
+      if (applyEarlyFlags()) observer?.disconnect();
     });
     observer.observe(document, { childList: true });
   }
@@ -46,8 +52,9 @@ export function earlyBoot(): () => void {
     observer?.disconnect();
     log.debug('非 PC 页面，撤销提前注入的样式');
     style.remove();
+    applyTheme(null);
     document.documentElement?.classList.remove('v2n-home');
     document.documentElement?.classList.remove('v2n-compact');
-    if (nightCached) document.documentElement?.classList.remove('dark');
+    if (addedDark) document.documentElement?.classList.remove('dark');
   };
 }

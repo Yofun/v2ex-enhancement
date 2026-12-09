@@ -238,28 +238,6 @@ export const functions = {
     }
   },
 
-  appendPostContent(res: Pick<Post, 'href' | 'content_rendered'>, el: Element): void {
-    const a = document.createElement('a');
-    a.href = res.href;
-    a.classList.add('post-content');
-    const div = document.createElement('div');
-    div.innerHTML = res.content_rendered;
-    a.append(div);
-    el.append(a);
-    if (div.clientHeight < 300) {
-      a.classList.add('show-all');
-    } else {
-      const showMore = document.createElement('div');
-      showMore.classList.add('show-more');
-      showMore.innerHTML = '显示更多/收起';
-      showMore.onclick = function (e) {
-        e.stopPropagation();
-        a.classList.toggle('show-all');
-      };
-      a.parentNode?.append(showMore);
-    }
-  },
-
   /** 从 localStorage 读取当前用户的配置并合并到 session.config，同时回写 */
   initConfig(): void {
     const configStr = localStorage.getItem('v2ex-config');

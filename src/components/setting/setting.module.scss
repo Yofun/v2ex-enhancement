@@ -62,17 +62,12 @@
 
   .active {
     background: var(--color-active);
-    color: #fff;
+    color: var(--color-on-active);
     font-weight: 600;
 
     &:hover {
-      color: #fff;
+      color: var(--color-on-active);
     }
-  }
-
-  :global(html.dark) & .active,
-  :global(html.dark) & .active:hover {
-    color: #0b0d12;
   }
 }
 

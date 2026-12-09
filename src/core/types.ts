@@ -18,6 +18,7 @@ export enum CommentDisplayType {
 }
 
 export type ViewType = 'table' | 'simple';
+export type ThemePreset = 'default' | 'zyunt-paper' | 'github-classic' | 'nord' | 'github';
 
 export interface Member {
   id?: number;
@@ -127,6 +128,8 @@ export interface Config {
   version: number;
   collectBrowserNotice: boolean;
   homeTheme: boolean;
+  themePreset: ThemePreset;
+  githubThemeUrl: string;
   notice: NoticeConfig;
   parseImgur: boolean;
   topicCard: boolean;

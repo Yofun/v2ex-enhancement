@@ -25,6 +25,7 @@ async function getNoteItemContent<T>(
 
 /** 从 V2EX 记事本读取 用户标签 / 配置 条目（不存在则创建），完成后通知 App */
 export async function initNoteData(): Promise<void> {
+  const initialConfig = functions.clone(session.config);
   log.debug('读取记事本');
   const body = await fetchBody(`${location.origin}/notes`);
   const items = Array.from(
@@ -54,7 +55,18 @@ export async function initNoteData(): Promise<void> {
       user.configNoteId,
       user.configPrefix,
     );
-    session.config = functions.deepAssign(session.config, remote);
+    // 请求期间用户可能已经切换主题或修改设置；云端只覆盖尚未编辑的项目。
+    const localChanges = Object.fromEntries(
+      Object.entries(session.config).filter(
+        ([key, value]) =>
+          JSON.stringify(value) !==
+          JSON.stringify(initialConfig[key as keyof typeof initialConfig]),
+      ),
+    );
+    session.config = Object.assign(
+      functions.deepAssign(functions.clone(session.config), remote),
+      localChanges,
+    );
     log.info('已读取云端配置');
   } else {
     const id = await parse.createNoteItem(user.configPrefix);

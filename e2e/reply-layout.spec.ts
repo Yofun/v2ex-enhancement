@@ -31,8 +31,8 @@ for (const mode of ['standalone', 'preview'] as const) {
         const child = root.locator('[data-floor]').first();
         await expect(child).toBeVisible();
         for (const [row, avatarSize] of [
-          [root, 32],
-          [child, 28],
+          [root, 28],
+          [child, 24],
         ] as const) {
           const entry = row.locator(':scope > [data-reply-entry]');
           const geometry = await entry.evaluate((el) => {
@@ -48,6 +48,10 @@ for (const mode of ['standalone', 'preview'] as const) {
               aligned: Math.abs(name.left - body.left) < 1 && Math.abs(date.left - body.left) < 1,
               avatarLeft: avatar.right < name.left,
               avatarSize: { width: avatar.width, height: avatar.height },
+              avatarCentered:
+                Math.abs(avatar.top + avatar.height / 2 - name.top - name.height / 2) < 1,
+              nameToBody: body.top - author.bottom,
+              bodyToFooter: footer.top - body.bottom,
               bodyBelowName: body.top >= author.bottom,
               footerBelowBody: footer.top >= body.bottom,
               actionsRight: reply.left > footer.left + footer.width / 2,
@@ -62,6 +66,9 @@ for (const mode of ['standalone', 'preview'] as const) {
             aligned: true,
             avatarLeft: true,
             avatarSize: { width: avatarSize, height: avatarSize },
+            avatarCentered: true,
+            nameToBody: 1,
+            bodyToFooter: 2,
             bodyBelowName: true,
             footerBelowBody: true,
             actionsRight: true,
@@ -84,7 +91,7 @@ for (const mode of ['standalone', 'preview'] as const) {
         });
         await contextLink.click();
         await expect(root).toHaveClass(/ding/);
-        const fold = root.locator(':scope > button[aria-controls]');
+        const fold = root.locator(':scope > [data-reply-entry] [data-reply-fold]');
         await fold.click();
         await expect(child).toBeHidden();
         await expect(root.locator(':scope > [data-reply-entry] .reply_content')).toBeVisible();

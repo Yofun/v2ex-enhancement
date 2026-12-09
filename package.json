@@ -2,7 +2,7 @@
   "name": "v2ex-enhancement",
   "version": "0.4.5",
   "private": true,
-  "description": "V2EX 增强脚本：列表预览、楼中楼评论、标签、签到等（基于 V2Next 还原为 React + TypeScript）",
+  "description": "V2EX 增强脚本：帖子详情浮层、楼中楼评论、标签、签到等（基于 V2Next 还原为 React + TypeScript）",
   "type": "module",
   "packageManager": "yarn@4.9.2",
   "scripts": {
@@ -19,7 +19,8 @@
     "release": "release-it",
     "release:dry": "release-it --dry-run",
     "postinstall": "husky",
-    "icons": "node scripts/fetch-icons.mjs"
+    "icons": "node scripts/fetch-icons.mjs",
+    "themes:publish": "yarn exec vitest run src/features/themes/theme.test.ts && node scripts/publish-themes.mjs"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

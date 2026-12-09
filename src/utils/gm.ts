@@ -45,7 +45,10 @@ export function gmPostJson(url: string, data: unknown): void {
 }
 
 /** 跨域 GET 文本：有 GM_xmlhttpRequest 时走它（不受 CORS 限制），否则退回 fetch */
-export function gmGetText(url: string): Promise<string> {
+export function gmGetText(
+  url: string,
+  options: { timeout?: number; anonymous?: boolean } = {},
+): Promise<string> {
   if (typeof GM_xmlhttpRequest !== 'function') {
     // 没有 GM_xmlhttpRequest 时只剩 fetch，而它受 CORS 限制，跨域请求必然失败。
     // 与其发一个注定失败的请求、只留下一条 "Failed to fetch"，不如直接说清原因。
@@ -56,7 +59,10 @@ export function gmGetText(url: string): Promise<string> {
         ),
       );
     }
-    return fetch(url).then((res) => {
+    return fetch(
+      url,
+      options.timeout ? { signal: AbortSignal.timeout(options.timeout) } : undefined,
+    ).then((res) => {
       if (!res.ok) throw new Error(`请求失败 ${res.status}`);
       return res.text();
     });
@@ -66,6 +72,7 @@ export function gmGetText(url: string): Promise<string> {
     GM_xmlhttpRequest({
       method: 'GET',
       url,
+      ...options,
       onload: (res) =>
         res.status >= 200 && res.status < 300
           ? resolve(res.responseText)

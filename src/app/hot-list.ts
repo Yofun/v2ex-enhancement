@@ -41,9 +41,8 @@ function hotItemHtml(v: HotItem): string {
             <strong><a href="/member/${v.lastReplyUsername}">${v.lastReplyUsername}</a></strong>
           </span>
         </td>
-        <td width="70" align="right" valign="middle" style="position: relative;">
+        <td width="70" align="right" valign="middle">
           <a href="/t/${v.id}#reply${v.replyCount}" class="count_livid">${v.replyCount}</a>
-          <div data-id="${v.id}" class="toggle">预览</div>
         </td>
       </tr>
       </tbody>

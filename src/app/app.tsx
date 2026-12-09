@@ -17,6 +17,7 @@ import { CMD, eventBus } from '@/core/event-bus';
 import { type HostMessage, setHostHandler } from '@/core/host-bus';
 import { session } from '@/core/session';
 import { type Config, PageType, type Post } from '@/core/types';
+import { useTheme } from '@/features/themes/use-theme';
 import { useSyncState, useUpdateEffect } from '@/hooks/state';
 import { useFade } from '@/hooks/use-fade';
 import { useLatest } from '@/hooks/use-latest';
@@ -123,6 +124,8 @@ export function App() {
     [setConfig],
   );
 
+  const theme = useTheme(config, updateConfig);
+
   const contextValue = useMemo<AppContextValue>(
     () => ({
       isLogin,
@@ -132,6 +135,7 @@ export function App() {
       show,
       post: current,
       config,
+      theme,
       allReplyUsers,
       showConfig,
       setConfig: updateConfig,
@@ -145,6 +149,7 @@ export function App() {
       show,
       current,
       config,
+      theme,
       allReplyUsers,
       showConfig,
       updateConfig,
@@ -454,62 +459,6 @@ export function App() {
     }
   };
 
-  /** 对应原 $(document).on('click', '.post-item', ...) */
-  const clickPostItem = (e: MouseEvent, item: HTMLElement) => {
-    if (item.getAttribute('script')) return;
-    if (stopMeRef.current) return;
-    if (!item.classList.contains('preview')) return;
-    const target = e.target as HTMLElement;
-    if (
-      target.tagName !== 'A' &&
-      target.tagName !== 'IMG' &&
-      !target.classList.contains('toggle')
-    ) {
-      const id = item.dataset['id'];
-      const href = item.dataset['href'];
-      if (id) {
-        clickPost(e, id, href ?? '');
-      } else if (href) {
-        location.href = href;
-      }
-    }
-  };
-
-  /** 对应原 $(document).on('click', '.toggle', ...) */
-  const clickToggle = (toggle: HTMLElement) => {
-    if (stopMeRef.current) return;
-    const id = toggle.dataset['id'];
-    const itemDom = document.querySelector<HTMLElement>(`.id_${id}`);
-    if (!itemDom) return;
-    if (itemDom.classList.contains('preview')) {
-      toggle.innerText = '预览';
-      toggle.setAttribute('aria-expanded', 'false');
-      itemDom.classList.remove('preview');
-    } else {
-      const index = listRef.current.findIndex((v) => v.id == id);
-      if (index > -1) {
-        toggle.innerText = '收起';
-        toggle.setAttribute('aria-expanded', 'true');
-        itemDom.classList.add('preview');
-      } else {
-        toggle.innerText = '加载中';
-        void functions.getPostDetailByApi(id ?? '').then((res) => {
-          if (res?.content_rendered) {
-            const href = itemDom.dataset['href'] ?? '';
-            listRef.current.push(getDefaultPost({ ...res, id: String(res.id), href }));
-            itemDom.classList.add('preview');
-            toggle.innerText = '收起';
-            toggle.setAttribute('aria-expanded', 'true');
-            functions.appendPostContent({ content_rendered: res.content_rendered, href }, itemDom);
-          } else {
-            toggle.innerText = '预览';
-            eventBus.emit(CMD.SHOW_MSG, { type: 'warning', text: '主题暂无正文！' });
-          }
-        });
-      }
-    }
-  };
-
   /** 对应原 winCb（解析层 -> App 的消息） */
   const winCb = async (message: HostMessage) => {
     const { type } = message;
@@ -564,8 +513,6 @@ export function App() {
     winCb,
     getNotice,
     clickA,
-    clickPostItem,
-    clickToggle,
     regenerateReplyList,
     getPostDetail,
   });
@@ -696,10 +643,6 @@ export function App() {
       let el: Element | null = e.target instanceof Element ? e.target : null;
       while (el) {
         if (el.matches('a')) latest.current.clickA(e, el as HTMLAnchorElement);
-        if (e.cancelBubble) break;
-        if (el.matches('.post-item')) latest.current.clickPostItem(e, el as HTMLElement);
-        if (e.cancelBubble) break;
-        if (el.matches('.toggle')) latest.current.clickToggle(el as HTMLElement);
         if (e.cancelBubble) break;
         el = el.parentElement;
       }

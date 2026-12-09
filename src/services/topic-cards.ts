@@ -7,8 +7,8 @@ import { watchDom } from '@/utils/watch-dom';
 
 const log = createLogger('topic-card');
 
-// 帖子正文 / 回复在 #app 里，列表预览在 .post-content 里
-const SELECTOR = '#app a, .post-content a';
+// 仅处理帖子正文和回复中的链接。
+const SELECTOR = '#app a';
 
 /** 摘要只取正文开头这么多字，卡片里再由 CSS 截成几行 */
 const MAX_SNIPPET = 200;

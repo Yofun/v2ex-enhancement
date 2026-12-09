@@ -1,8 +1,10 @@
 @use './variables';
+@use './appearance-theme';
 
 // 紧凑 A：宿主使用 px；组件仍使用 10px 基准的 rem。只接管脚本支持的桌面页面。
 html.v2n-compact {
   --v2n-shell-width: 1280px;
+  --v2n-panel-gap: 12px;
   color-scheme: light;
   scroll-padding-top: 80px;
 
@@ -16,7 +18,7 @@ html.v2n-compact {
     min-width: 1040px;
     margin: 0;
     color: var(--color-font-8);
-    background: var(--color-main-bg) !important;
+    background: var(--v2n-page-background, var(--color-main-bg)) !important;
     font-size: 14px;
 
     // 固定的三层波浪始终位于内容背后，避免随卡片高度变化产生背景接缝。
@@ -26,6 +28,7 @@ html.v2n-compact {
       inset: 64px 0 0;
       z-index: -1;
       pointer-events: none;
+      opacity: var(--v2n-wave-opacity, 1);
       background: var(--v2n-wave-color);
       mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201600%201000%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.28%22%20d%3D%22M0%20250C420%2080%20920%20670%201600%20200V1000H0Z%22%2F%3E%3Cpath%20opacity%3D%22.4%22%20d%3D%22M0%20500C600%20250%201000%201000%201600%20480V1000H0Z%22%2F%3E%3Cpath%20opacity%3D%22.6%22%20d%3D%22M0%20780C720%20560%201160%201200%201600%20760V1000H0Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E')
         center / 100% 100% no-repeat;
@@ -290,7 +293,7 @@ html.v2n-compact {
     grid-area: right;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--v2n-panel-gap);
   }
 
   // 独立页将导航和阅读区作为整体居中，避免在主栏里再次居中造成双重留白。
@@ -309,7 +312,7 @@ html.v2n-compact {
     box-shadow: none !important;
   }
   #Main > .box {
-    margin-bottom: 12px;
+    margin-bottom: var(--v2n-panel-gap);
     overflow: hidden;
   }
   // 最新主题页的广告容器不带 .cell；同时隐藏外壳，避免保留 72px 空白。
@@ -323,6 +326,16 @@ html.v2n-compact {
   }
   #Rightbar > .sep20:has(*) {
     height: auto !important;
+  }
+  // 异步“最近查看”和日历外壳也可能携带原站分隔块，避免与 flex gap 叠加。
+  #Rightbar > :not(.box) > :is(.sep, .sep20):not(:has(*)),
+  #Rightbar > .sep20 > div > :is(.sep, .sep20):not(:has(*)) {
+    display: none;
+  }
+  #Rightbar > :not(.box):has(> .box) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--v2n-panel-gap);
   }
   .cell,
   .inner,
@@ -485,38 +498,86 @@ html.v2n-compact {
         text-decoration: none;
       }
     }
-    .toggle {
-      top: auto;
-      bottom: -8px;
-      right: 0;
-      width: auto;
-      height: 20px;
-      padding: 0 5px;
-      border: 0;
-      border-radius: 4px;
-      background: var(--v2n-card-bg);
-      color: var(--color-active);
-      font: inherit;
-      font-size: 10px;
-      align-items: center;
-      justify-content: center;
-      &:focus-visible {
-        display: flex;
-      }
-    }
-    &.preview {
-      border: 0;
-      border-bottom: 1px solid var(--v2n-border);
-    }
-    .post-content {
-      font-size: 14px;
-      line-height: 1.8;
-    }
   }
 
   #Rightbar {
     .box {
       overflow: hidden;
+      margin: 0;
+    }
+    .box:has(> #member-activity) {
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+
+      > .cell {
+        box-sizing: border-box;
+        min-width: 0;
+        border-bottom: 0;
+      }
+      > .cell:first-child {
+        padding-bottom: 6px;
+
+        > table:first-of-type {
+          td:first-child {
+            width: 36px;
+          }
+          td {
+            vertical-align: middle;
+          }
+        }
+        > table:nth-of-type(2) {
+          table-layout: fixed;
+          td {
+            border: 0 !important;
+          }
+          .bigger {
+            font-size: 16px;
+            font-weight: 600;
+          }
+          .fade {
+            font-size: 11px;
+          }
+        }
+      }
+      > .cell:last-child {
+        padding: 6px 14px 10px !important;
+        gap: 8px;
+        font-size: 11px;
+        .balance_area {
+          padding: 3px 8px;
+        }
+      }
+    }
+    #member-activity {
+      order: 1;
+      padding: 0 14px 12px;
+      width: auto;
+      min-width: 0;
+      border: 0;
+      .member-activity-bar {
+        width: 100%;
+        max-width: 100%;
+        height: 3px;
+        box-sizing: border-box;
+        overflow: hidden;
+        border-radius: 3px;
+        background: var(--v2n-card-alt);
+        > div {
+          max-width: 100%;
+          height: 100%;
+          border-radius: inherit;
+        }
+      }
+      :is(.member-activity-half, .member-activity-fourth) {
+        background: color-mix(in srgb, var(--v2n-success) 65%, var(--v2n-card-alt));
+      }
+      .member-activity-done {
+        background: var(--color-active);
+      }
+      .member-activity-almost {
+        background: var(--v2n-warn);
+      }
     }
     .cell,
     .inner {
@@ -527,6 +588,7 @@ html.v2n-compact {
     }
     .box a {
       color: var(--color-font-8);
+      text-shadow: none;
       &:hover {
         color: var(--color-active);
       }

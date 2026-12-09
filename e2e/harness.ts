@@ -78,7 +78,15 @@ window.GM_addStyle = function (css) {
 };
 window.GM_openInTab = function (url, opt) { window.__gm.calls.push({ fn: 'GM_openInTab', url: url, opt: opt }); };
 window.GM_registerMenuCommand = function (name, cb) { window.__gm.menu.push({ name: name, cb: cb }); };
-window.GM_xmlhttpRequest = function (d) { window.__gm.calls.push({ fn: 'GM_xmlhttpRequest', url: d && d.url, data: d && d.data }); };
+window.GM_xmlhttpRequest = function (d) {
+  window.__gm.calls.push({ fn: 'GM_xmlhttpRequest', url: d && d.url, data: d && d.data });
+  // 主题 GET 使用独立的匿名请求；由 context.route 提供离线数据。
+  if (d && d.method === 'GET' && d.anonymous) {
+    fetch(d.url, { credentials: 'omit', signal: AbortSignal.timeout(d.timeout || 10000) })
+      .then(async function (res) { d.onload({ status: res.status, responseText: await res.text() }); })
+      .catch(function (error) { if (error.name === 'TimeoutError') d.ontimeout(); else d.onerror(); });
+  }
+};
 // route.fulfill 的 302 后续跳转可能绕过拦截器。用显式标记模拟最终响应，避免测试访问真实站点。
 var nativeFetch = window.fetch;
 window.fetch = async function () {
@@ -179,7 +187,7 @@ function route(
     const id = url.searchParams.get('id');
     const name = `api_topic_${id}.json`;
     if (existsSync(resolve(fixturesDir, name))) return ok(fixture(name), 'application/json');
-    // 其它主题：以 1252074 的响应为模板合成，正文唯一，便于比对预览内容
+    // 其它主题：以 1252074 的响应为模板合成，正文带主题 ID，便于比对内容。
     const [tpl] = JSON.parse(fixture('api_topic_1252074.json')) as Record<string, unknown>[];
     return ok(
       JSON.stringify([
@@ -307,6 +315,20 @@ export async function openSession(browser: Browser, opt: SessionOptions): Promis
   (context as BrowserContext & { __html?: Map<string, string> }).__html = htmlOverrides;
 
   const page = await context.newPage();
+  await context.route(
+    'https://raw.githubusercontent.com/Yofun/v2ex-enhancement/theme-configs/*.json',
+    (r) => {
+      const file = new URL(r.request().url()).pathname.split('/').pop()!;
+      if (!['github.json', 'nord.json', 'zyunt-paper.json'].includes(file)) return r.abort();
+      requests.push({ method: 'GET', url: r.request().url(), body: null });
+      return r.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: read(resolve(root, 'themes', file)),
+      });
+    },
+  );
   let inflight = 0;
   page.on('request', () => inflight++);
   page.on('requestfinished', () => inflight--);

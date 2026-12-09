@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 
 import type { Config, PageType, Post } from '@/core/types';
+import type { ThemeController } from '@/features/themes/use-theme';
 
 /** 对应原脚本 App.vue 的 provide() */
 export interface AppContextValue {
@@ -13,6 +14,7 @@ export interface AppContextValue {
   /** 当前打开的主题 */
   post: Post;
   config: Config;
+  theme: ThemeController;
   allReplyUsers: string[];
   showConfig: () => void;
   setConfig: (updater: Partial<Config> | ((prev: Config) => Config)) => void;

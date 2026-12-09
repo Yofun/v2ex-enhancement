@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { useApp } from '@/app/app-context';
 import { AddTagButton } from '@/components/base/add-tag-button';
 import { Icon } from '@/components/base/icon';
@@ -11,9 +13,10 @@ import common from './common.module.scss';
 interface AuthorProps {
   comment: Reply;
   parentReply?: Pick<Reply, 'username' | 'floor'>;
+  actions?: ReactNode;
 }
 
-export function Author({ comment, parentReply }: AuthorProps) {
+export function Author({ comment, parentReply, actions }: AuthorProps) {
   const { isLogin, tags, config } = useApp();
   const myTags = tags[comment.username] ?? [];
   return (
@@ -76,9 +79,12 @@ export function Author({ comment, parentReply }: AuthorProps) {
           </div>
         </div>
       </div>
-      <span className={styles.floor} data-reply-floor>
-        #{comment.floor}
-      </span>
+      <div className={styles.authorRight}>
+        {actions}
+        <span className={styles.floor} data-reply-floor>
+          #{comment.floor}
+        </span>
+      </div>
     </div>
   );
 }

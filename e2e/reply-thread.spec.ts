@@ -41,8 +41,15 @@ for (const viewType of ['table', 'simple'] as const) {
       const root = s.page.locator(`.comment-wrapper .c_${branch!.root}`);
       const child = root.locator(`.c_${branch!.child}`);
       const grand = child.locator(`.c_${branch!.grand}`);
-      const rootFold = root.locator(':scope > button[aria-controls]');
-      const childFold = child.locator(':scope > button[aria-controls]');
+      const rootFold = root.locator(':scope > [data-reply-entry] [data-reply-fold]');
+      const childFold = child.locator(':scope > [data-reply-entry] [data-reply-fold]');
+      await expect(root.locator(':scope > button')).toHaveCount(0);
+      await expect(rootFold).toHaveCSS('border-width', '0px');
+      await rootFold.scrollIntoViewIfNeeded();
+      const headBeforeHover = await rootFold.boundingBox();
+      await rootFold.hover();
+      await expect(rootFold).toHaveCSS('background-color', 'rgb(237, 242, 255)');
+      expect(await rootFold.boundingBox()).toEqual(headBeforeHover);
       const rootBody = root.locator(
         ':scope > [data-reply-entry] > [data-reply-body] > .reply_content',
       );
@@ -55,13 +62,13 @@ for (const viewType of ['table', 'simple'] as const) {
       await rootFold.click();
       await expect(child).toBeHidden();
       await expect(rootBody).toBeVisible();
-      const summary = root.locator(':scope > button');
-      await expect(summary).toHaveText(`展开 ${branch!.count} 条回复`);
+      const summary = rootFold;
+      await expect(summary).toHaveText(`展开 ${branch!.count}`);
       await s.page.screenshot({ path: `${screenshots}/reply-thread-collapsed-${viewType}.png` });
       await summary.click();
       await expect(child).toBeVisible();
       await expect(grand).toBeHidden();
-      await child.locator(':scope > button').click();
+      await childFold.click();
       await expect(grand).toBeVisible();
       await expect(
         child.getByRole('button', { name: /跳转到 .+ 的第 .+ 楼回复/ }).first(),
@@ -69,18 +76,34 @@ for (const viewType of ['table', 'simple'] as const) {
       if (viewType === 'table') {
         await expect(
           root.locator(':scope > [data-reply-entry] > [data-reply-author] .avatar img'),
-        ).toHaveCSS('width', '32px');
+        ).toHaveCSS('width', '28px');
         await expect(
           child.locator(':scope > [data-reply-entry] > [data-reply-author] .avatar img'),
-        ).toHaveCSS('width', '28px');
+        ).toHaveCSS('width', '24px');
       }
+      const grandBody = grand.locator(':scope > [data-reply-entry] > [data-reply-body]');
+      await grandBody.getByRole('button', { name: '回复', exact: true }).click();
+      const draft = grandBody.getByRole('textbox', { name: '回复内容', exact: true });
+      await draft.fill('折叠后保留这份草稿');
+      const childRail = child.locator(':scope > [id] > button[aria-controls]');
+      await childRail.focus();
+      await childRail.press('Enter');
+      await expect(grand).toBeHidden();
+      await expect(childFold).toBeFocused();
+      await expect(childBody).toBeVisible();
       await childFold.click();
+      await expect(draft).toHaveValue('折叠后保留这份草稿');
+      await grandBody.getByText('关闭', { exact: true }).click();
+      await childRail.click();
       await rootFold.click();
       await s.page.getByRole('textbox', { name: '跳转楼层' }).fill(branch!.grand);
       await s.page.getByRole('button', { name: '跳到该楼层', exact: true }).click();
       await expect(grand).toBeVisible();
       await expect(rootFold).toHaveAttribute('aria-expanded', 'true');
       await expect(childFold).toHaveAttribute('aria-expanded', 'true');
+      expect(s.requests.some((r) => r.method === 'POST' && r.url.endsWith('/t/1252074'))).toBe(
+        false,
+      );
       expect(s.errors).toEqual([]);
     } finally {
       await s.close();

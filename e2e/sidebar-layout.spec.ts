@@ -1,0 +1,129 @@
+import { resolve } from 'node:path';
+
+import { expect, test } from '@playwright/test';
+
+import { asLoggedIn, fixture, openSession } from './harness';
+
+const screenshots = resolve(import.meta.dirname, '../output/playwright');
+const longTitle =
+  '较长的主题标题仍然可以完整读取，卡片内只显示两行摘要，避免单个条目占据过多空间。';
+
+// 复现原站 250px 活跃度条和异步最近浏览组件中的 sep20。
+function sidebarFixture() {
+  return asLoggedIn(fixture('home.html')).replace(
+    '<div id="Rightbar">',
+    `<div id="Rightbar">
+    <div class="box" id="qa-profile">
+      <div class="cell">
+        <table width="100%"><tr><td width="48"><img class="avatar" src="/static/avatar.png" alt="tester"></td><td width="10"></td><td><a href="/member/tester">tester</a></td></tr></table>
+        <div class="sep10"></div>
+        <table width="100%"><tr><td width="33%">3<br>节点收藏</td><td width="34%">11<br>主题收藏</td><td width="33%">0<br>特别关注</td></tr></table>
+      </div>
+      <div class="cell" id="member-activity"><div class="member-activity-bar"><div class="member-activity-fourth" style="width:100%"></div></div></div>
+      <div class="cell flex-one-row" style="padding:7px 10px"><a href="/notifications">0 未读提醒</a><a class="balance_area" href="/balance">98</a></div>
+    </div>
+    <div class="sep20">\n</div>
+    <div id="my-recent-topics"><div class="box" id="qa-recent">
+      <div class="cell">最近查看过的主题</div>
+      <div class="cell"><table width="100%"><tr><td width="24"><img src="/static/avatar.png" alt="tester"></td><td width="10"></td><td><span class="item_hot_topic_title"><a href="/t/1252074">${longTitle}</a></span></td></tr></table></div>
+    </div><div class="sep20">\n</div></div>
+    <div class="box" id="qa-next"><div class="inner">我收藏的节点</div></div>
+    <div class="sep20">\n</div>`,
+  );
+}
+
+for (const variant of ['default', 'paper-light', 'paper-dark'] as const) {
+  test(`个人卡片进度条自适应且内嵌间距一致，异步面板不重复留白：${variant}`, async ({
+    browser,
+  }) => {
+    const paper = variant !== 'default';
+    const s = await openSession(browser, {
+      kind: 'full',
+      siteStyles: true,
+      configUser: 'tester',
+      config: { autoSignin: false, themePreset: paper ? 'zyunt-paper' : 'default' },
+    });
+    try {
+      let html = sidebarFixture();
+      if (variant === 'paper-dark')
+        html = html.replace('<html lang="zh-CN">', '<html lang="zh-CN" class="Night">');
+      await s.goto('/', html);
+      await expect(s.page.locator('.v2n-sidebar')).toBeVisible();
+      if (paper)
+        await expect(s.page.locator('html')).toHaveAttribute('data-v2n-theme-texture', 'paper');
+      const progress = s.page.locator('#member-activity');
+      for (const width of [252, 200]) {
+        await s.page.locator('#Wrapper > .content').evaluate((el, width) => {
+          (el as HTMLElement).style.setProperty(
+            'grid-template-columns',
+            `156px minmax(0,1fr) ${width}px`,
+            'important',
+          );
+        }, width);
+        const geometry = await progress.evaluate((el) => {
+          const card = el.parentElement!;
+          const parent = card.getBoundingClientRect();
+          const bar = el.querySelector('.member-activity-bar')!;
+          const fill = bar.firstElementChild!.getBoundingClientRect();
+          const track = bar.getBoundingClientRect();
+          const footer = card.lastElementChild!.getBoundingClientRect();
+          return {
+            left: track.left - parent.left,
+            right: parent.right - track.right,
+            fillFits: fill.left >= track.left && fill.right <= track.right + 1,
+            noOverflow: card.scrollWidth <= card.clientWidth && el.scrollWidth <= el.clientWidth,
+            belowFooter: track.top >= footer.bottom,
+          };
+        });
+        expect(geometry).toEqual({
+          left: 15,
+          right: 15,
+          fillFits: true,
+          noOverflow: true,
+          belowFooter: true,
+        });
+        const gaps = await s.page.evaluate(() => {
+          const profile = document.querySelector('#qa-profile')!.getBoundingClientRect();
+          const recent = document.querySelector('#qa-recent')!.getBoundingClientRect();
+          const next = document.querySelector('#qa-next')!.getBoundingClientRect();
+          return [recent.top - profile.bottom, next.top - recent.bottom];
+        });
+        expect(gaps).toEqual([12, 12]);
+      }
+      const fill = progress.locator('.member-activity-fourth');
+      await fill.evaluate((el) => ((el as HTMLElement).style.width = '37%'));
+      const portion = await fill.evaluate(
+        (el) => el.getBoundingClientRect().width / el.parentElement!.getBoundingClientRect().width,
+      );
+      expect(portion).toBeCloseTo(0.37, 2);
+      await fill.evaluate((el) => ((el as HTMLElement).style.width = '150%'));
+      expect(
+        await fill.evaluate(
+          (el) =>
+            el.getBoundingClientRect().width <= el.parentElement!.getBoundingClientRect().width,
+        ),
+      ).toBe(true);
+      await s.page
+        .locator('#Wrapper > .content')
+        .evaluate((el) => (el as HTMLElement).style.removeProperty('grid-template-columns'));
+      await fill.evaluate((el) => ((el as HTMLElement).style.width = '100%'));
+      if (paper) {
+        const title = s.page.locator('#qa-recent .item_hot_topic_title');
+        const height = await title.evaluate((el) => ({
+          actual: el.getBoundingClientRect().height,
+          max: parseFloat(getComputedStyle(el).lineHeight) * 2,
+        }));
+        expect(height.actual).toBeLessThanOrEqual(height.max + 1);
+        await expect(s.page.getByRole('link', { name: longTitle, exact: true })).toBeVisible();
+        await expect(s.page.getByRole('link', { name: longTitle, exact: true })).toHaveCSS(
+          'text-shadow',
+          'none',
+        );
+      }
+      await s.page.screenshot({ path: `${screenshots}/sidebar-refined-${variant}.png` });
+      expect(s.errors).toEqual([]);
+    } finally {
+      await s.close();
+    }
+  });
+}

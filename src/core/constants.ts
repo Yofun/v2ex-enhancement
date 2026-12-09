@@ -115,6 +115,8 @@ export function getDefaultConfig(val: Partial<Config> = {}): Config {
       version: DefaultVal.currentVersion,
       collectBrowserNotice: false,
       homeTheme: true,
+      themePreset: 'default',
+      githubThemeUrl: '',
       notice: {
         uid: '',
         text: '',

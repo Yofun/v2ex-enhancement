@@ -3,7 +3,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 1.2rem;
-  min-height: 2rem;
+  min-height: max(var(--reply-avatar-size, 2.4rem), 2.4rem);
   position: relative;
   font-size: 1.2rem;
 }
@@ -15,7 +15,8 @@
 }
 .avatar {
   position: absolute;
-  top: 0;
+  top: 50%;
+  transform: translateY(-50%);
   left: calc(-1 * var(--reply-content-inset));
   display: flex;
   flex: none;
@@ -52,6 +53,11 @@
   font-size: 1.1rem;
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
+}
+.authorRight {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
 }
 .replyTo {
   display: inline-flex;

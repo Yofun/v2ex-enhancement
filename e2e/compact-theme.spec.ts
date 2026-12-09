@@ -73,7 +73,7 @@ test('紧凑关注列表为空时仍挂载导航和设置，保留原站空态',
     ).toHaveAttribute('aria-current', 'page');
     await expect(s.page.getByText('尚无关注主题')).toBeVisible();
     await s.page.getByRole('link', { name: '脚本设置', exact: true }).click();
-    await expect(s.page.getByText('紧凑 A 主题', { exact: true })).toBeVisible();
+    await expect(s.page.getByText('紧凑布局', { exact: true })).toBeVisible();
     // V2EX 会记住分类：返回不带 tab 的首页，仍可能显示关注内容。
     const remembered = html.replace(
       'href="/?tab=tech" class="tab_current">技术',
@@ -246,7 +246,7 @@ test('设置中关闭再启用主题，原生节点目录和紧凑导航能正�
     await s.goto('/');
     await s.page.getByRole('link', { name: '脚本设置', exact: true }).click();
     const toggle = s.page
-      .getByText('紧凑 A 主题', { exact: true })
+      .getByText('紧凑布局', { exact: true })
       .locator('..')
       .locator('[class*="_switch_"]');
     await toggle.click();

@@ -23,10 +23,7 @@ describe('parsePagePostList', () => {
       expect(el.classList.contains('post-item')).toBe(true);
       expect(el.classList.contains(`id_${id}`)).toBe(true);
       expect((el as HTMLElement).dataset['href']).toBe(link.href);
-      const toggle = el.querySelector<HTMLElement>('.toggle')!;
-      expect(toggle.textContent).toBe('预览');
-      expect(toggle.dataset['id']).toBe(id);
-      expect(toggle.parentElement!.style.position).toBe('relative');
+      expect(el.querySelector('.toggle')).toBeNull();
     });
     return items.length;
   };

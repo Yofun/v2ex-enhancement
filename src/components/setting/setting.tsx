@@ -11,6 +11,7 @@ import { Icon } from '@/components/base/icon';
 import { DefaultVal } from '@/core/constants';
 import { CMD, eventBus } from '@/core/event-bus';
 import type { Config, NoticeConfig, ViewType } from '@/core/types';
+import { ThemePicker } from '@/features/themes/theme-picker';
 import { usePageScrollLock } from '@/hooks/use-page-scroll-lock';
 import { functions } from '@/utils/functions';
 
@@ -327,6 +328,7 @@ export function Setting({ show, onUpdateShow }: SettingProps) {
             <div className={styles.scroll}>
               {tabIndex === 0 && (
                 <div className={styles.card}>
+                  <ThemePicker key={config.githubThemeUrl} />
                   <div className={styles.border}>
                     <div className={styles.row}>
                       <label className={styles['item-title']}>列表展示方式</label>
@@ -343,7 +345,7 @@ export function Setting({ show, onUpdateShow }: SettingProps) {
                     </div>
                   </div>
                   <div className={styles.border}>
-                    {switchRow('紧凑 A 主题', config.homeTheme, (v) => update({ homeTheme: v }))}
+                    {switchRow('紧凑布局', config.homeTheme, (v) => update({ homeTheme: v }))}
                     <div className={styles.desc}>
                       {' '}
                       统一首页、最新主题和节点页的导航、紧凑列表与侧栏样式，帖子使用相同的阅读配色。{' '}

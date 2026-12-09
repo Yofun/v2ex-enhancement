@@ -7,7 +7,7 @@ import { asLoggedIn, fixture, openSession } from './harness';
 const screenshots = resolve(import.meta.dirname, '../output/playwright');
 
 for (const viewType of ['table', 'simple'] as const) {
-  test(`详情弹框统一内容边距，回复正文与头像齐平、操作栏位于正文下方：${viewType}`, async ({
+  test(`详情弹框统一内容边距，回复正文与作者名齐平、操作栏位于正文下方：${viewType}`, async ({
     browser,
   }) => {
     const s = await openSession(browser, {
@@ -38,13 +38,14 @@ for (const viewType of ['table', 'simple'] as const) {
             const author = comment
               .querySelector('[class*="_authorLeft_"]')!
               .getBoundingClientRect();
+            const entry = comment.querySelector('[data-reply-entry]')!.getBoundingClientRect();
             const actions = comment.querySelector('[class*="_actions_"]')!.getBoundingClientRect();
             return [
               {
                 offset: Math.abs(author.left - body.getBoundingClientRect().left),
                 overlap: body.getBoundingClientRect().bottom > actions.top,
                 root: comment.parentElement?.className.includes('_comments_'),
-                left: author.left,
+                left: entry.left,
               },
             ];
           },
@@ -451,7 +452,7 @@ test('收藏节点的封闭 Shadow DOM 使用扁平 hover，保留创作链接�
     expect(await node.boundingBox()).toEqual(before);
     await s.page.getByRole('link', { name: '脚本设置', exact: true }).click();
     await s.page
-      .getByText('紧凑 A 主题', { exact: true })
+      .getByText('紧凑布局', { exact: true })
       .locator('..')
       .locator('[class*="_switch_"]')
       .click();
