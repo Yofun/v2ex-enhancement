@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.6](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.5...v0.4.6) (2026-12-09)
+
+### Features
+
+* add remote themes and refine compact reading layout ([599f141](https://github.com/Yofun/v2ex-enhancement/commit/599f1416dad8b40f69e4ff7a364e80940fed31c8))
+
 ## [0.4.5](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.4...v0.4.5) (2026-12-09)
 
 ### Bug Fixes
