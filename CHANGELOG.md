@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.5](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.4...v0.4.5) (2026-12-09)
+
+### Bug Fixes
+
+* align reply layout with compact threaded design ([3200b05](https://github.com/Yofun/v2ex-enhancement/commit/3200b0595db13f539ac24905eaceb2406dfc35a6))
+
 ## [0.4.4](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.3...v0.4.4) (2026-12-09)
 
 ### Bug Fixes
