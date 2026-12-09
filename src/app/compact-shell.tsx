@@ -206,10 +206,6 @@ export function CompactShell() {
               浏览全部节点
               <Icon icon="ph:caret-right" />
             </button>
-            <div className="v2n-sidebar-note">
-              <strong>想法，在这里相遇。</strong>
-              <p>一个关于分享和探索的地方。</p>
-            </div>
           </nav>,
           hosts.left,
         )}

@@ -36,6 +36,8 @@ const ICONS = [
   'arrow-clockwise',
   // 评论区操作
   'chat-circle',
+  'dots-three',
+  'hand-heart',
   'eye-slash',
   'file-magnifying-glass',
   'heart',

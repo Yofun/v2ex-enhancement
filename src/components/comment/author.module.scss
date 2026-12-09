@@ -1,154 +1,115 @@
 .author {
-  --tool-height: 2.4rem;
-  --tool-pad-x: 0.6rem;
-  --tool-radius: 0.4rem;
-  --tool-icon-size: 1.4rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.8rem;
-  font-size: 1.2rem;
+  align-items: start;
+  gap: 1.2rem;
+  min-height: 3.2rem;
   position: relative;
-
-  &.expand {
-    margin-bottom: 0;
+  font-size: 1.2rem;
+}
+.authorLeft {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0.8rem;
+}
+.avatar {
+  display: flex;
+  flex: none;
+  img {
+    width: var(--reply-avatar-size, 2.8rem);
+    height: var(--reply-avatar-size, 2.8rem);
+    border-radius: 0.5rem;
+    object-fit: cover;
   }
-
-  .authorLeft {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-
-    .username {
-      font-size: 1.2rem;
-      margin-right: 0;
-    }
-
-    .expandIcon {
-      cursor: pointer;
-      margin-right: 0.6rem;
-      width: 2rem;
-      height: 2rem;
-      transform: rotate(90deg);
-    }
-
-    .avatar {
-      flex: none;
-      margin-right: 0.8rem;
-      display: flex;
-
-      img {
-        width: 2.4rem;
-        height: 2.4rem;
-        border-radius: 0.4rem;
-      }
-    }
-
-    .texts {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.2rem 0.6rem;
-      min-height: 2.4rem;
-      flex: 1;
-      min-width: 0;
-      overflow-wrap: anywhere;
-
-      strong {
-        min-width: 0;
-      }
-
-      :global(.ago) {
-        white-space: nowrap;
-        color: var(--color-font);
-        font-size: 1.1rem;
-      }
-    }
-
-    .owner {
-      display: inline-block;
-      border-radius: 999px;
-      padding: 0.1rem 0.7rem;
-      cursor: default;
-      border: none;
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-right: 0;
-      background-color: var(--color-active-soft);
-      color: var(--color-active);
-    }
-
-    .dup {
-      display: inline-block;
-      border-radius: 999px;
-      padding: 0.1rem 0.7rem;
-      cursor: default;
-      border: none;
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-right: 0;
-      background-color: color-mix(in srgb, var(--v2n-danger) 14%, transparent);
-      color: var(--v2n-danger);
-    }
-
-    .mod {
-      display: inline-block;
-      border-radius: 999px;
-      padding: 0.1rem 0.7rem;
-      cursor: default;
-      border: none;
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-right: 0;
-      background: var(--color-active);
-      color: #fff;
-
-      :global(html.dark) & {
-        color: #0b0d12;
-      }
-    }
-  }
-
-  &:hover .addTag,
-  &:focus-within .addTag {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .addTag {
-    --tool-height: 2.4rem;
-    font-size: 1.1rem;
-  }
-
-  // 工具栏由整行 hover 触发；focus-within 让键盘 Tab 进来时也能看见，
-  // 没有 hover 的设备（触屏）则常驻显示。
-  // 选择器必须带上 .authorRight：隐藏规则是 .author .authorRight .toolbar，
-  // 少写一层就是同权重且排在它前面，opacity: 0 会一直赢，按钮永远不显形。
-  &:hover .authorRight .toolbar,
-  &:focus-within .authorRight .toolbar {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .authorRight {
-    display: flex;
-    align-items: center;
-
-    .toolbar {
-      display: flex;
-      align-items: center;
-      color: var(--color-gray);
-      opacity: 0;
-      pointer-events: none;
-      gap: 0.4rem;
-      transition: opacity 0.2s;
-    }
-  }
-
-  @media (hover: none) {
-    .authorRight .toolbar {
-      opacity: 1;
-      pointer-events: auto;
-    }
-  }
+}
+.texts {
+  flex: 1;
+  min-width: 0;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+  min-height: 1.8rem;
+  overflow-wrap: anywhere;
+}
+.identity strong {
+  min-width: 0;
+}
+.identity .username {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--color-font-pure);
+  font-weight: 600;
+}
+.date {
+  display: block;
+  color: var(--color-gray);
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+.floor {
+  padding-top: 0.2rem;
+  color: var(--color-gray);
+  font-size: 1.1rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.replyTo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  max-width: 18rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-gray);
+  font: inherit;
+  cursor: pointer;
+}
+.replyTo span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.replyTo svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.replyTo:hover {
+  color: var(--color-active);
+}
+.replyTo:focus-visible {
+  outline: 2px solid var(--color-active);
+  outline-offset: 2px;
+  border-radius: 0.3rem;
+}
+.dup,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.4rem;
+  color: var(--color-gray);
+  background: var(--v2n-card-alt);
+  font-size: 1rem;
+}
+.tag svg {
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+}
+.author .addTag {
+  --tool-height: 1.8rem;
+  --tool-icon-size: 1.2rem;
+}
+.author:hover .addTag,
+.author:focus-within .addTag {
+  opacity: 1;
+  pointer-events: auto;
 }

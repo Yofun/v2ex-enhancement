@@ -167,7 +167,10 @@
 
   // 帖子页内嵌展示（pageType === Post）
   &.isPostPage {
-    position: unset !important;
+    position: relative !important;
+    z-index: auto;
+    display: block;
+    min-width: 0;
     background: transparent !important;
     overflow: unset !important;
 
@@ -182,6 +185,26 @@
     // 帖子页内嵌展示没有弹框外壳，工具条退回到视口右侧
     .dialog {
       display: contents;
+    }
+
+    .main .mainWrapper {
+      width: 100%;
+      align-items: stretch;
+    }
+
+    .postHeader {
+      padding-top: 1.8rem;
+      .postTitle {
+        margin-top: 0;
+      }
+    }
+
+    :global(.topic_content) {
+      font-size: 1.5rem;
+      line-height: 1.9;
+    }
+    :global([data-floor]) {
+      scroll-margin-top: 13.6rem;
     }
   }
 
@@ -300,6 +323,51 @@
     border-bottom: 1px solid var(--color-line);
     border-radius: 0;
     background: var(--v2n-card-bg);
+  }
+
+  .pageBar {
+    position: sticky;
+    top: 1.2rem;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 4.4rem;
+    box-sizing: border-box;
+    margin-bottom: 1rem;
+    padding: 0.6rem 1.6rem;
+    border: 1px solid var(--v2n-border);
+    border-radius: 0.8rem;
+    background: var(--v2n-card-bg);
+    :global(html.v2n-compact) & {
+      top: 7.6rem;
+    }
+  }
+
+  .discussButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    gap: 0.5rem;
+    height: 2.8rem;
+    padding: 0 1rem;
+    border: 1px solid var(--color-active);
+    border-radius: 0.5rem;
+    background: var(--color-active);
+    color: var(--color-on-active);
+    font: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
+    svg {
+      width: 1.4rem;
+      height: 1.4rem;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--color-active);
+      outline-offset: 2px;
+    }
   }
 
   .where {
@@ -529,11 +597,6 @@
     cursor: pointer;
     font-size: 2rem;
     display: flex;
-  }
-
-  // 评论被 jump() 定位后的高亮（原样式在 Comment 里，但 class 由这里加到 DOM 上）
-  :global(.ding) {
-    background: rgba(255, 255, 0, 0.3) !important;
   }
 }
 

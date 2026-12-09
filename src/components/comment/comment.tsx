@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-
-import type { CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { useApp } from '@/app/app-context';
 import { Icon } from '@/components/base/icon';
@@ -9,92 +7,73 @@ import { CMD, eventBus } from '@/core/event-bus';
 import type { Reply } from '@/core/types';
 import { CommentDisplayType } from '@/core/types';
 import { postForText } from '@/services/request';
-import { clickable } from '@/utils/a11y';
 
 import { Author } from './author';
 import { BaseHtmlRender } from './base-html-render';
 import styles from './comment.module.scss';
-import { usePostDetailWidth } from './post-detail-width-context';
 import { PostEditor } from './post-editor';
-import { TopSubComment } from './top-sub-comment';
+import { ReplyActions } from './reply-actions';
 
-/** 超过这个层级就不再加缩进，只保留层级线 */
 const MAX_INDENT_LEVEL = 5;
 
 interface CommentProps {
   modelValue: Reply;
   type?: 'list' | 'top';
+  depth?: number;
+  parentReply?: Pick<Reply, 'username' | 'floor'>;
 }
 
-export function Comment({ modelValue, type = 'list' }: CommentProps) {
+export function Comment({ modelValue, type = 'list', depth = 0, parentReply }: CommentProps) {
   const { post, show, config } = useApp();
-  const postDetailWidth = usePostDetailWidth();
-
   const [edit, setEdit] = useState(false);
   const [expand, setExpand] = useState(true);
-  const [expandTopReply, setExpandTopReply] = useState(true);
   const [expandWrong, setExpandWrong] = useState(false);
-  const [cssStyle, setCssStyle] = useState<CSSProperties | null>(null);
-
   const commentRef = useRef<HTMLDivElement>(null);
+  const foldRef = useRef<HTMLButtonElement>(null);
+  const childrenId = useId();
   const floor = modelValue.floor;
-
+  const hasChildren = modelValue.children.length > 0;
   const [prevShow, setPrevShow] = useState(show);
   if (show !== prevShow) {
     setPrevShow(show);
     if (show) setEdit(false);
   }
 
-  // 对应原版 mounted + watch postDetailWidth
+  // 子树保留挂载，重新展开时保留后代的折叠状态；跳楼时展开目标的所有祖先。
   useEffect(() => {
-    if (postDetailWidth === 0) return;
-    const el = commentRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const ban = postDetailWidth * 0.6;
-    if (ban < rect.width && rect.width < ban + 25 && modelValue.children.length) {
-      setExpand(false);
-      const padding = 2;
-      setCssStyle({
-        padding: '1rem 0',
-        width: `calc(${postDetailWidth}px - ${padding}rem)`,
-        transform: `translateX(calc(${rect.width - postDetailWidth}px + ${padding}rem))`,
-        background: 'var(--color-second-bg)',
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [postDetailWidth]);
+    if (expand) return;
+    const reveal = (target: number) => {
+      if (commentRef.current?.querySelector(`[data-floor="${target}"]`)) setExpand(true);
+    };
+    eventBus.on(CMD.REVEAL_REPLY, reveal);
+    return () => eventBus.offOne(CMD.REVEAL_REPLY, reveal);
+  }, [expand]);
 
   const hide = () => {
     const url = `${location.origin}/ignore/reply/${modelValue.id}?once=${post.once}`;
-    eventBus.emit(CMD.REMOVE, modelValue.floor);
+    eventBus.emit(CMD.REMOVE, floor);
     postForText(url).then(
       () => {
         eventBus.emit(CMD.REFRESH_ONCE);
         eventBus.emit(CMD.SHOW_MSG, { type: 'success', text: '隐藏成功' });
       },
-      () => {
+      () =>
         eventBus.emit(CMD.SHOW_MSG, {
           type: 'warning',
           text: '隐藏成功,仅本次有效（接口调用失败！）',
-        });
-      },
+        }),
     );
   };
-
-  const toggleExpand = () => setExpand((v) => !v);
-
   const className = [
     styles.comment,
-    modelValue.level >= MAX_INDENT_LEVEL && styles.deep,
+    depth === 0 && styles.isLevelOne,
+    depth >= MAX_INDENT_LEVEL && styles.deep,
     modelValue.isOp && 'isOp',
     config.viewType === 'simple' && styles.isSimple,
-    (type === 'top' ? true : modelValue.level === 0) && styles.isLevelOne,
-    type !== 'top' && 'c_' + floor,
+    type !== 'top' && `c_${floor}`,
   ]
     .filter(Boolean)
     .join(' ');
-
   const hideCallUser =
     [CommentDisplayType.Like, CommentDisplayType.FloorInFloorNoCallUser].includes(
       config.commentDisplayType,
@@ -102,113 +81,111 @@ export function Comment({ modelValue, type = 'list' }: CommentProps) {
 
   return (
     <div className={className} ref={commentRef} data-floor={floor}>
-      <Author
-        modelValue={expand}
-        onUpdateModelValue={setExpand}
-        comment={modelValue}
-        onReply={() => setEdit((v) => !v)}
-        type={type}
-        onHide={hide}
-      />
-      {cssStyle && !expand && (
-        <div className={`more ago ${styles.more}`} onClick={toggleExpand} {...clickable()}>
-          由于嵌套回复层级太深，自动将后续回复隐藏
-        </div>
-      )}
-      {expand && (
-        <div className={styles.commentContentW} style={cssStyle ?? undefined}>
-          {cssStyle && (
-            <div className={`more ago ${styles.more}`} onClick={toggleExpand} {...clickable()}>
-              由于嵌套回复层级太深，自动将以下回复移至可见范围
+      <div className={styles.entry} data-reply-entry>
+        <Author
+          comment={modelValue}
+          parentReply={parentReply}
+          foldControl={
+            hasChildren && (
+              <button
+                ref={foldRef}
+                type="button"
+                className={styles.foldButton}
+                aria-label={`${expand ? '收起' : '展开'}第 ${floor} 楼的 ${modelValue.replyCount} 条子回复`}
+                aria-expanded={expand}
+                aria-controls={childrenId}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setExpand((value) => !value);
+                }}
+              >
+                <span className={styles.foldSymbol} aria-hidden="true" />
+              </button>
+            )
+          }
+        />
+        <div className={styles.w} data-reply-body>
+          {modelValue.isWrong && (
+            <div className={styles.wrongWrapper}>
+              <button
+                type="button"
+                className={styles.wrongButton}
+                onClick={() => setExpandWrong((v) => !v)}
+                aria-expanded={expandWrong}
+              >
+                <span>
+                  @{modelValue.replyUsers[0]} <del>#{modelValue.replyFloor}</del>
+                </span>
+                <Icon icon="ph:question" />
+              </button>
+              {expandWrong && (
+                <div className={styles.warning}>
+                  这条回复指定的楼层号与 @
+                  的用户不一致。可能是屏蔽、忽略回复导致楼层变化，或作者指定了错误楼层。若解析有误，可在{' '}
+                  <a href={DefaultVal.issue} target="_blank" rel="noreferrer">
+                    这里反馈
+                  </a>
+                  。
+                </div>
+              )}
             </div>
           )}
-          <div className={styles.commentContent}>
-            <div
-              className={styles.expandLine}
-              onClick={toggleExpand}
-              {...clickable('折叠这条回复的子回复')}
+          <BaseHtmlRender
+            className={
+              type === 'top' && depth > 0 ? 'top-reply_content reply_content' : 'reply_content'
+            }
+            html={
+              hideCallUser || (type === 'top' && depth > 0)
+                ? modelValue.hideCallUserReplyContent
+                : modelValue.reply_content
+            }
+          />
+          <ReplyActions
+            comment={modelValue}
+            type={type}
+            onReply={() => setEdit((value) => !value)}
+            onHide={hide}
+          />
+          {edit && (
+            <PostEditor
+              className={styles.editor}
+              onClose={() => setEdit(false)}
+              replyUser={modelValue.username}
+              replyFloor={floor}
             />
-            <div className={styles.right}>
-              <div className={styles.w}>
-                {modelValue.isWrong && (
-                  <div className={styles.wrongWrapper}>
-                    <span onClick={() => setExpandWrong((v) => !v)} title="点击楼层号查看提示">
-                      <a href={'/member/' + modelValue.replyUsers[0]}>
-                        {'@' + modelValue.replyUsers[0] + '\u00a0\u00a0'}
-                      </a>
-                      <span className={styles.delLine}>{'#' + modelValue.replyFloor}</span>
-                      <Icon icon="ph:question" className={styles.wrongIcon} />
-                    </span>
-                    {expandWrong && (
-                      <div className={styles.warning}>
-                        这条回复似乎有点问题，指定的楼层号与@的人对应不上
-                        <br />
-                        原因可能有下面几种：
-                        <br />
-                        一、屏蔽用户导致楼层塌陷：你屏蔽了A，自A以后的回复的楼层号都会减1
-                        <br />
-                        二、忽略回复导致楼层塌陷：原理同上
-                        <br />
-                        三、层主回复时指定错了楼层号（同一，层主屏蔽了别人，导致楼层塌陷）
-                        <br />
-                        四、脚本解析错误，请在{' '}
-                        <a href={DefaultVal.issue} target="_blank">
-                          这里
-                        </a>
-                        反馈
-                      </div>
-                    )}
-                  </div>
-                )}
-                <BaseHtmlRender
-                  className="reply_content"
-                  html={
-                    hideCallUser ? modelValue.hideCallUserReplyContent : modelValue.reply_content
-                  }
-                />
-                {edit && (
-                  <PostEditor
-                    className={styles.editor}
-                    onClose={() => setEdit(false)}
-                    replyUser={modelValue.username}
-                    replyFloor={modelValue.floor}
-                  />
-                )}
-                {type === 'top' && modelValue.replyCount > 0 && (
-                  <div
-                    className={styles.replyCount}
-                    onClick={() => setExpandTopReply((v) => !v)}
-                    {...clickable()}
-                  >
-                    <div className={styles.gang} />
-                    <span> 共有{modelValue.replyCount} 条回复 </span>
-                    <Icon icon={expandTopReply ? 'ph:caret-up-bold' : 'ph:caret-down-bold'} />
-                  </div>
-                )}
-              </div>
-              {/* 子回复容器；缩进由 .expandLine 那一列提供，这里不需要样式 */}
-              <div>
-                {type === 'top'
-                  ? expandTopReply &&
-                    modelValue.replyCount > 0 && (
-                      <div className={styles.topReplyWrap}>
-                        {modelValue.children.map((item, index) => (
-                          <TopSubComment key={index} level={1} modelValue={item} />
-                        ))}
-                      </div>
-                    )
-                  : modelValue.children.map((item, index) => (
-                      <Comment key={index} modelValue={item} />
-                    ))}
-              </div>
-            </div>
-          </div>
-          {cssStyle && (
-            <div className={`more ago ${styles.more}`} onClick={toggleExpand} {...clickable()}>
-              由于嵌套回复层级太深，自动将以上回复移至可见范围
-            </div>
           )}
         </div>
+      </div>
+      {hasChildren && (
+        <>
+          <div id={childrenId} className={styles.children} hidden={!expand}>
+            {modelValue.children.map((item) => (
+              <Comment
+                key={item.floor}
+                modelValue={item}
+                type={type}
+                depth={depth + 1}
+                parentReply={modelValue}
+              />
+            ))}
+          </div>
+          {!expand && (
+            <button
+              type="button"
+              className={styles.collapsed}
+              aria-expanded={false}
+              aria-controls={childrenId}
+              onClick={(e) => {
+                e.stopPropagation();
+                foldRef.current?.focus({ preventScroll: true });
+                setExpand(true);
+              }}
+            >
+              <span>{modelValue.replyCount} 条回复已收起，点击重新展开</span>
+              <Icon icon="ph:caret-down" />
+            </button>
+          )}
+        </>
       )}
     </div>
   );

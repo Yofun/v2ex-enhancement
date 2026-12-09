@@ -6,13 +6,20 @@ import { CMD, eventBus } from '@/core/event-bus';
 import { clickable } from '@/utils/a11y';
 
 interface PopConfirmProps {
+  label?: string;
   title?: string;
   disabled?: boolean;
   onConfirm?: () => void;
   children?: ReactNode;
 }
 
-export function PopConfirm({ title = '', disabled = false, onConfirm, children }: PopConfirmProps) {
+export function PopConfirm({
+  label,
+  title = '',
+  disabled = false,
+  onConfirm,
+  children,
+}: PopConfirmProps) {
   const idRef = useRef<number | ''>('');
   const onConfirmRef = useRef(onConfirm);
   useEffect(() => {
@@ -42,7 +49,7 @@ export function PopConfirm({ title = '', disabled = false, onConfirm, children }
 
   return (
     <span
-      {...clickable()}
+      {...clickable(label)}
       onClick={(e) => {
         e.stopPropagation();
         showPop(e.target as Element);

@@ -1,0 +1,48 @@
+.actions {
+  --tool-height: 2.4rem;
+  --tool-pad-x: 0.6rem;
+  --tool-radius: 0.4rem;
+  --tool-icon-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  min-height: 2.4rem;
+  margin: 0.6rem -0.6rem 0;
+  color: var(--color-gray);
+  font-size: 1.2rem;
+
+  button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    &:focus-visible {
+      outline: 2px solid var(--color-active);
+      outline-offset: 2px;
+    }
+  }
+}
+.more {
+  position: relative;
+  margin-left: auto;
+}
+.moreButton {
+  justify-content: center;
+  min-width: 2.8rem;
+}
+.menu {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 0.4rem);
+  right: 0;
+  min-width: 12rem;
+  padding: 0.4rem;
+  border: 1px solid var(--v2n-border);
+  border-radius: 0.6rem;
+  background: var(--v2n-card-bg);
+  box-shadow: 0 4px 16px #0f172a1f;
+  white-space: nowrap;
+  button {
+    width: 100%;
+  }
+}

@@ -19,7 +19,6 @@ import { Tooltip } from '@/components/base/tooltip';
 import { BaseHtmlRender } from '@/components/comment/base-html-render';
 import { Comment } from '@/components/comment/comment';
 import { Point } from '@/components/comment/point';
-import { PostDetailWidthContext } from '@/components/comment/post-detail-width-context';
 import { PostEditor } from '@/components/comment/post-editor';
 import { Toolbar } from '@/components/comment/toolbar';
 import { CMD, eventBus } from '@/core/event-bus';
@@ -101,7 +100,6 @@ export function PostDetail({
 
   const [isSticky, setIsSticky] = useState(false);
   const [selectCallIndex, setSelectCallIndex] = useState(0);
-  const [postDetailWidth, setPostDetailWidth] = useState(0);
   const [showCallList, setShowCallList] = useState(false);
   const [replyText, setReplyText] = useState('');
   const [callStyle, setCallStyle] = useState<CSSProperties>({ top: 0, left: 0 });
@@ -212,19 +210,48 @@ export function PostDetail({
     }
   }, [modelValue, isPost]);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setPostDetailWidth(mainWrapperRef.current?.getBoundingClientRect().width || 0);
-    }, 500);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = mainWrapperRef.current;
     if (!el) return;
     if (config.postWidth) el.style.setProperty('width', config.postWidth, 'important');
     else el.style.removeProperty('width');
-  }, [config.postWidth]);
+    if (!isPost) return;
+    const root = document.documentElement;
+    const previousWidth = root.style.getPropertyValue('--v2n-post-width');
+    if (config.postWidth) root.style.setProperty('--v2n-post-width', config.postWidth);
+    else root.style.removeProperty('--v2n-post-width');
+    return () => {
+      if (previousWidth) root.style.setProperty('--v2n-post-width', previousWidth);
+      else root.style.removeProperty('--v2n-post-width');
+    };
+  }, [config.postWidth, isPost]);
+
+  // 独立页监听文档滚动，只切换摘要样式，避免滚动触发整棵回复树重渲染。
+  useEffect(() => {
+    if (!isPost || !modelValue) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const title = detailRef.current?.querySelector('h1');
+      const bar = titleRef.current?.parentElement;
+      if (title && bar)
+        titleRef.current?.classList.toggle(
+          styles.shown,
+          title.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom,
+        );
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [isPost, modelValue, post.id, post.title]);
 
   useEffect(() => {
     const el = replyBoxRef.current;
@@ -315,9 +342,16 @@ export function PostDetail({
         eventBus.emit(CMD.SHOW_MSG, { type: 'error', text: '没有找到对应回复！' });
         return;
       }
-      comments[0].scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
-      comments.forEach((c) => c.classList.add('ding'));
-      setCurrentFloor(floor + 1);
+      eventBus.emit(CMD.REVEAL_REPLY, floor);
+      requestAnimationFrame(() => {
+        (comments[0].querySelector('[data-reply-author]') ?? comments[0]).scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+          inline: 'center',
+        });
+        comments.forEach((c) => c.classList.add('ding'));
+      });
+      setCurrentFloor(floor);
       window.setTimeout(() => comments.forEach((c) => c.classList.remove('ding')), 2000);
     },
     [replyList, post.replyList],
@@ -354,6 +388,12 @@ export function PostDetail({
         el?.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
       }
     });
+  };
+
+  const focusReply = () => {
+    setIsSticky(false);
+    replyBoxRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    replyBoxRef.current?.querySelector('textarea')?.focus({ preventScroll: true });
   };
 
   const rootClass = [
@@ -413,7 +453,7 @@ export function PostDetail({
   );
 
   return (
-    <PostDetailWidthContext.Provider value={postDetailWidth}>
+    <>
       <div
         className={rootClass}
         ref={detailRef}
@@ -471,9 +511,31 @@ export function PostDetail({
             }
           >
             <div className={styles.mainWrapper} ref={mainWrapperRef}>
+              {isPost && (
+                <div
+                  className={styles.pageBar}
+                  role="toolbar"
+                  aria-label="帖子阅读工具"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className={styles.where} ref={titleRef}>
+                    {breadcrumb}
+                    <span className={styles.previewTitle}>{post.title}</span>
+                  </div>
+                  {jumpControls}
+                  {isLogin && (
+                    <>
+                      <span className={styles.barDivider} />
+                      <button type="button" className={styles.discussButton} onClick={focusReply}>
+                        <Icon icon="ph:chat-circle" />
+                        参与讨论
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
               <div className={`${styles.myBox} ${styles.postWrapper} post-wrapper`}>
                 <div className={`header ${styles.postHeader}`}>
-                  {isPost && breadcrumb}
                   <h1 className={styles.postTitle}>{post.title}</h1>
                   <div className={styles.postByline}>
                     {config.viewType !== 'simple' && post.member.avatar_large ? (
@@ -728,6 +790,6 @@ export function PostDetail({
           document.body,
         )}
       </div>
-    </PostDetailWidthContext.Provider>
+    </>
   );
 }

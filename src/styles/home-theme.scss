@@ -293,10 +293,13 @@ html.v2n-compact {
     gap: 12px;
   }
 
-  // 独立帖子页保留原来的宽正文布局；自定义主题宽度仍由现有组件控制。
+  // 独立页将导航和阅读区作为整体居中，避免在主栏里再次居中造成双重留白。
   &.v2n-post-page #Wrapper > .content {
+    display: grid !important;
+    gap: 18px !important;
     grid-template-columns: 156px minmax(0, 1fr);
     grid-template-areas: 'left main';
+    max-width: min(var(--v2n-shell-width), calc(var(--v2n-post-width, 900px) + 214px)) !important;
   }
 
   .box {
@@ -657,18 +660,6 @@ html.v2n-compact {
       justify-content: space-between;
       svg {
         width: 13px;
-      }
-    }
-    .v2n-sidebar-note {
-      margin: 28px 12px 0;
-      font-size: 10px;
-      line-height: 1.8;
-      strong {
-        font-weight: 550;
-        font-size: 11px;
-      }
-      p {
-        margin: 4px 0;
       }
     }
   }

@@ -7,7 +7,7 @@ import { asLoggedIn, fixture, openSession } from './harness';
 const screenshots = resolve(import.meta.dirname, '../output/playwright');
 
 for (const viewType of ['table', 'simple'] as const) {
-  test(`详情弹框统一内容边距，回复正文跟随用户名对齐且操作区不重叠：${viewType}`, async ({
+  test(`详情弹框统一内容边距，回复正文与头像齐平、操作栏位于正文下方：${viewType}`, async ({
     browser,
   }) => {
     const s = await openSession(browser, {
@@ -24,7 +24,7 @@ for (const viewType of ['table', 'simple'] as const) {
         const root = document.querySelector('.post-detail')!;
         const title = root.querySelector('h1')!.getBoundingClientRect();
         const vote = root.querySelector('a[aria-label="赞同主题"]')!.getBoundingClientRect();
-        const editor = root.querySelector('textarea')!.getBoundingClientRect();
+        const editor = root.querySelector('textarea')!.parentElement!.getBoundingClientRect();
         const headings = [...root.querySelectorAll<HTMLElement>('[class*="_myCell_"]')].map(
           (el) => el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft),
         );
@@ -38,15 +38,11 @@ for (const viewType of ['table', 'simple'] as const) {
             const author = comment
               .querySelector('[class*="_authorLeft_"]')!
               .getBoundingClientRect();
-            const actions = comment
-              .querySelector('[class*="_authorRight_"]')!
-              .getBoundingClientRect();
+            const actions = comment.querySelector('[class*="_actions_"]')!.getBoundingClientRect();
             return [
               {
-                offset: Math.abs(
-                  name.getBoundingClientRect().left - body.getBoundingClientRect().left,
-                ),
-                overlap: author.right > actions.left,
+                offset: Math.abs(author.left - body.getBoundingClientRect().left),
+                overlap: body.getBoundingClientRect().bottom > actions.top,
                 root: comment.parentElement?.className.includes('_comments_'),
                 left: author.left,
               },
@@ -103,11 +99,11 @@ test('详情操作栏紧凑，附言内嵌，hover 只强调按钮并保留内�
     await expect(appendix).toHaveCSS('background-color', 'rgb(245, 247, 251)');
     await expect(appendix).toHaveCSS('border-left-width', '1px');
     const row = root.locator('.comment-wrapper [data-floor]').first();
-    const author = row.locator(':scope > div[class*="_author_"]');
+    const author = row.locator(':scope > [data-reply-entry] > [data-reply-author]');
     await author.scrollIntoViewIfNeeded();
     const before = await row.boundingBox();
     await author.hover();
-    await expect(author.locator('[class*="_toolbar_"]')).toHaveCSS('opacity', '1');
+    await expect(row.locator('[class*="_actions_"]').first()).toBeVisible();
     await expect(row).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     const padding = await row.evaluate((el) => ({
       x: parseFloat(getComputedStyle(el).paddingLeft),
@@ -119,7 +115,7 @@ test('详情操作栏紧凑，附言内嵌，hover 只强调按钮并保留内�
     await expect(addTag).toHaveText('');
     const tagRect = (await addTag.boundingBox())!;
     expect(tagRect.width).toBe(tagRect.height);
-    const reply = author.getByRole('button', { name: '回复', exact: true });
+    const reply = row.getByRole('button', { name: '回复', exact: true }).first();
     await reply.hover();
     await expect(reply).toHaveCSS('background-color', 'rgb(237, 242, 255)');
     expect(await row.boundingBox()).toEqual(before);
