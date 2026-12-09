@@ -2,13 +2,15 @@
 
 在「脚本设置 → 外观 → 界面主题」中切换。主题共用紧凑布局、回复连接线、右栏间距与阅读功能。
 
-| 主题   | 浅色 / 深色风格                                           | 配置                                   |
-| ------ | --------------------------------------------------------- | -------------------------------------- |
-| GitHub | GitHub Light / Dark Dimmed，中性灰与蓝色强调              | [github.json](./github.json)           |
-| Nord   | 雾灰 / 极地深灰，冰蓝强调                                 | [nord.json](./nord.json)               |
-| 纸间   | 参考 [Z/YUNT](https://zyunt.cn/)，暖纸 / 深褐色，统一宋体 | [zyunt-paper.json](./zyunt-paper.json) |
+| 主题   | 浅色 / 深色风格                                            | 配置                                   |
+| ------ | ---------------------------------------------------------- | -------------------------------------- |
+| GitHub | 中性灰 / Dark Dimmed，淡蓝光晕与工程点阵                   | [github.json](./github.json)           |
+| Nord   | 雾灰 / 极地深灰，冰蓝极光与远山轮廓                        | [nord.json](./nord.json)               |
+| 纸间   | 参考 [Z/YUNT](https://zyunt.cn/)，暖纸纹理、柔光与统一宋体 | [zyunt-paper.json](./zyunt-paper.json) |
 
 以上三套主题的 JSON 托管在 [theme-configs 分支](https://github.com/Yofun/v2ex-enhancement/tree/theme-configs)，选择主题时按需加载；「紧凑 A」作为本地默认外观，无需下载。
+
+每套主题的背景独立于内容，固定在视口中，长页面和弹框首次滚动时保持稳定。卡片维持实色背景。所有纹理都由本地 CSS / 内嵌 SVG 绘制，无外部图片请求、无持续动画；设置中的缩略图也展示对应背景。「紧凑 A」沿用原有的靛蓝层叠波浪。
 
 ## 从 GitHub 加载
 
@@ -43,6 +45,7 @@ yarn themes:publish
 - `description`：最多 160 个字符。
 - `reference`：可选，设计参考网站的 HTTPS 地址。
 - `appearance.texture`：`paper`（纸张纹理）、`waves`（原有波浪）或 `none`。
+- `appearance.background`：可选，`paper`（纸纹暖光）、`grid`（蓝光点阵）、`aurora`（极光远山）、`waves`（波浪）或 `none`（纯色）。优先于 `texture`；未配置时沿用 `texture`，旧 GitHub / Nord 缓存分别迁移为 `grid` / `aurora`。新字段不影响旧版脚本读取配置，但新增背景需要新版脚本支持。
 - `appearance.radius`：0～16，卡片圆角，单位 px。
 - `appearance.headingFont`：`serif`（本地可用的思源宋体、宋体或衬线字体）或 `sans`（系统无衬线字体）。不下载网络字体。
 - `appearance.bodyFont`：可选，`serif` 或 `sans`，统一正文、回复、导航、表单与其他界面文字。纸间与标题共用宋体字体栈，代码块、行内代码和代码输入区保留等宽字体；旧版纸间缓存会自动迁移。
@@ -58,7 +61,7 @@ yarn themes:publish
 | `border`                                  | 分隔线和边框                         |
 | `accent` / `onAccent` / `accentSoft`      | 强调色 / 主按钮文字 / 轻量选中背景   |
 | `danger` / `success` / `warning`          | 语义状态色                           |
-| `wave`                                    | 波浪背景颜色（texture 为 waves 时）  |
+| `wave`                                    | 背景的辅助色（波浪、光晕和纸面阴影） |
 
 建议分别检查深浅主题的文字对比度（正文至少 4.5:1）。Nord 浅色模式的强调色经过适当加深，以确保链接与按钮文字清晰可读。主题作用于首页、列表、独立帖子页、预览弹框、回复、设置和通知等共用样式。主题不改变页面结构和帖子宽度；已有「自定义背景」仍按原配置处理。
 

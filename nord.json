@@ -4,7 +4,7 @@
   "name": "Nord",
   "description": "参考 Nord，雾灰底色与冰蓝强调，适合长时间阅读。",
   "reference": "https://www.nordtheme.com/",
-  "appearance": { "texture": "none", "radius": 8, "headingFont": "sans" },
+  "appearance": { "texture": "none", "background": "aurora", "radius": 8, "headingFont": "sans" },
   "light": {
     "background": "#eceff4",
     "surface": "#ffffff",
