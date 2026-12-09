@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.4](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.3...v0.4.4) (2026-12-09)
+
+### Bug Fixes
+
+* refine threaded replies, reply editor and standalone reading ([06eb7cf](https://github.com/Yofun/v2ex-enhancement/commit/06eb7cfa19355d4052975ecce7b079b41d6be811))
+
 ## [0.4.3](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.2...v0.4.3) (2026-12-08)
 
 ### Bug Fixes
