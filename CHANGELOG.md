@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.7](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.6...v0.4.7) (2026-12-10)
+
+### Bug Fixes
+
+* refine toast and topic cards and minify production build ([14b8f38](https://github.com/Yofun/v2ex-enhancement/commit/14b8f385e985639f12181b98e31ffe7a1db78c4b))
+* sync color mode and improve theme readability ([93496a7](https://github.com/Yofun/v2ex-enhancement/commit/93496a75d621fd414e9492bc1d5ee3a7d8105ee9))
+
 ## [0.4.6](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.5...v0.4.6) (2026-12-09)
 
 ### Features
