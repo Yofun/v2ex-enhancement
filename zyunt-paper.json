@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "zyunt-paper",
   "name": "纸间",
-  "description": "参考 Z/YUNT 的暖纸底色、棕橙强调与统一宋体。",
+  "description": "暖宣纸底色、层叠山峦与流云水纹，搭配棕橙强调和统一宋体。",
   "reference": "https://zyunt.cn/",
   "appearance": {
     "texture": "paper",

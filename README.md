@@ -2,11 +2,11 @@
 
 在「脚本设置 → 外观 → 界面主题」中切换。主题共用紧凑布局、回复连接线、右栏间距与阅读功能。
 
-| 主题   | 浅色 / 深色风格                                            | 配置                                   |
-| ------ | ---------------------------------------------------------- | -------------------------------------- |
-| GitHub | 中性灰 / Dark Dimmed，淡蓝光晕与工程点阵                   | [github.json](./github.json)           |
-| Nord   | 雾灰 / 极地深灰，冰蓝极光与远山轮廓                        | [nord.json](./nord.json)               |
-| 纸间   | 参考 [Z/YUNT](https://zyunt.cn/)，暖纸纹理、柔光与统一宋体 | [zyunt-paper.json](./zyunt-paper.json) |
+| 主题   | 浅色 / 深色风格                            | 配置                                   |
+| ------ | ------------------------------------------ | -------------------------------------- |
+| GitHub | 中性灰 / Dark Dimmed，淡蓝光晕与工程点阵   | [github.json](./github.json)           |
+| Nord   | 雾灰 / 极地深灰，冰蓝极光与远山轮廓        | [nord.json](./nord.json)               |
+| 纸间   | 宣纸底色、层叠山峦与流云水纹，搭配统一宋体 | [zyunt-paper.json](./zyunt-paper.json) |
 
 以上三套主题的 JSON 托管在 [theme-configs 分支](https://github.com/Yofun/v2ex-enhancement/tree/theme-configs)，选择主题时按需加载；「紧凑 A」作为本地默认外观，无需下载。
 
@@ -45,7 +45,7 @@ yarn themes:publish
 - `description`：最多 160 个字符。
 - `reference`：可选，设计参考网站的 HTTPS 地址。
 - `appearance.texture`：`paper`（纸张纹理）、`waves`（原有波浪）或 `none`。
-- `appearance.background`：可选，`paper`（纸纹暖光）、`grid`（蓝光点阵）、`aurora`（极光远山）、`waves`（波浪）或 `none`（纯色）。优先于 `texture`；未配置时沿用 `texture`，旧 GitHub / Nord 缓存分别迁移为 `grid` / `aurora`。新字段不影响旧版脚本读取配置，但新增背景需要新版脚本支持。
+- `appearance.background`：可选，`paper`（宣纸山水）、`grid`（蓝光点阵）、`aurora`（极光远山）、`waves`（波浪）或 `none`（纯色）。优先于 `texture`；未配置时沿用 `texture`，旧 GitHub / Nord 缓存分别迁移为 `grid` / `aurora`。新字段不影响旧版脚本读取配置，但新增背景需要新版脚本支持。
 - `appearance.radius`：0～16，卡片圆角，单位 px。
 - `appearance.headingFont`：`serif`（本地可用的思源宋体、宋体或衬线字体）或 `sans`（系统无衬线字体）。不下载网络字体。
 - `appearance.bodyFont`：可选，`serif` 或 `sans`，统一正文、回复、导航、表单与其他界面文字。纸间与标题共用宋体字体栈，代码块、行内代码和代码输入区保留等宽字体；旧版纸间缓存会自动迁移。
