@@ -1,64 +1,45 @@
 @keyframes msg-in {
   from {
     opacity: 0;
-    transform: translateX(3rem);
+    transform: translateY(-0.8rem);
   }
 
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0);
   }
 }
 
 @keyframes msg-out {
-  from {
-    opacity: 1;
-    transform: translateX(0);
-    max-height: 12rem;
-    margin-bottom: 1rem;
-  }
-
-  60% {
-    opacity: 0;
-    transform: translateX(3rem);
-    max-height: 12rem;
-    margin-bottom: 1rem;
-  }
-
   to {
     opacity: 0;
-    transform: translateX(3rem);
-    max-height: 0;
-    margin-bottom: 0;
-    padding-top: 0;
-    padding-bottom: 0;
+    transform: translateY(-0.6rem);
   }
 }
 
 .msg {
   --msg-color: var(--color-active);
 
+  position: relative;
   pointer-events: auto;
   cursor: default;
   box-sizing: border-box;
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 2.8rem minmax(0, 1fr) 2.4rem;
+  align-items: start;
   gap: 1rem;
   width: 100%;
-  margin-bottom: 1rem;
-  padding: 1.2rem 1.2rem 1.2rem 1.4rem;
+  padding: 1.2rem 1.2rem 1.9rem;
   overflow: hidden;
-  font-size: 1.4rem;
-  line-height: 1.5;
+  font-family: inherit;
   border-radius: 1rem;
-  border: 1px solid var(--color-line);
-  border-left: 4px solid var(--msg-color);
+  border: 1px solid var(--v2n-border);
   color: var(--color-font-pure);
-  background: var(--color-second-bg);
+  background: var(--v2n-card-bg);
   box-shadow:
-    0 8px 24px #00000026,
-    0 2px 6px #0000001a;
-  animation: msg-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    0 6px 24px #00000014,
+    0 1px 3px #00000009;
+  animation: msg-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 
   &.success {
     --msg-color: var(--v2n-success);
@@ -74,34 +55,104 @@
 
   &.leaving {
     pointer-events: none;
-    animation: msg-out 0.26s ease-in forwards;
+    animation: msg-out 0.16s ease-in forwards;
   }
 
-  .dot {
-    flex-shrink: 0;
-    width: 0.8rem;
-    height: 0.8rem;
-    margin-top: 0.6rem;
-    border-radius: 50%;
-    background: var(--msg-color);
+  .statusIcon {
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 0.8rem;
+    font-size: 1.7rem;
+    color: var(--msg-color);
+    background: color-mix(in srgb, var(--msg-color) 10%, var(--v2n-card-bg));
+  }
+
+  .content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .title {
+    font-size: 1.4rem;
+    line-height: 2rem;
+    font-weight: 600;
   }
 
   .text {
-    flex: 1;
-    min-width: 0;
-    word-break: break-word;
+    margin-top: 0.2rem;
+    color: var(--color-font);
+    font-size: 1.2rem;
+    line-height: 1.8rem;
+    white-space: pre-line;
   }
 
   .close {
-    flex-shrink: 0;
-    margin-top: 0.1rem;
-    font-size: 1.8rem;
+    appearance: none;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    box-shadow: none;
+    background: transparent;
+    font-size: 1.4rem;
+    line-height: 1;
     cursor: pointer;
     color: var(--color-font);
-    transition: color 0.2s;
+    transition:
+      color 0.15s,
+      background-color 0.15s;
 
     &:hover {
       color: var(--color-font-pure);
+      background: var(--v2n-card-alt);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-active);
+      outline-offset: 2px;
+    }
+  }
+
+  .progressTrack {
+    position: absolute;
+    right: 1.2rem;
+    bottom: 0.7rem;
+    left: 1.2rem;
+    height: 2px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--msg-color) 12%, var(--v2n-card-bg));
+  }
+
+  .progress {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--msg-color);
+    transform-origin: left center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes msg-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes msg-out {
+    to {
+      opacity: 0;
     }
   }
 }

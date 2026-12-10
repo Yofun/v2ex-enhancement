@@ -1,3 +1,4 @@
+import { iconsData } from '@/components/base/icons-data';
 import { session } from '@/core/session';
 import { getInnerText } from '@/utils/dom';
 import type { ApiTopic } from '@/utils/functions';
@@ -69,6 +70,16 @@ function span(className: string, text: string): HTMLSpanElement {
   return el;
 }
 
+function icon(name: string, className: string): SVGSVGElement {
+  const data = iconsData[name]!;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', className);
+  svg.setAttribute('viewBox', `0 0 ${data.width} ${data.height}`);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = data.body;
+  return svg;
+}
+
 async function expand(a: HTMLAnchorElement, id: string): Promise<void> {
   const topic = await resolveTopic(id);
   if (!topic || !a.isConnected) return;
@@ -80,27 +91,34 @@ async function expand(a: HTMLAnchorElement, id: string): Promise<void> {
   a.setAttribute('script', '1');
   a.target = '_blank';
   a.rel = 'noopener';
+  a.setAttribute('aria-label', `${topic.title}（在新标签页打开）`);
   a.addEventListener('click', (e) => e.stopPropagation());
 
-  // 仿 Atlassian 的链接预览：头像 + 标题 / 摘要 / 底部元信息
+  // 标题和摘要作为主体；作者、节点和回复数集中在底部，避免头像打断标题。
   const head = span('v2n-topic-card-head', '');
+  head.append(
+    span('v2n-topic-card-title', topic.title),
+    icon('ph:arrow-square-out', 'v2n-topic-card-open'),
+  );
+  a.append(head);
+  if (snippet) a.append(span('v2n-topic-card-body', snippet));
+
+  const foot = span('v2n-topic-card-foot', '');
+  const meta = span('v2n-topic-card-meta', '');
   const avatar = topic.member?.avatar_normal;
   if (avatar) {
     const img = document.createElement('img');
     img.className = 'v2n-topic-card-avatar';
     img.alt = '';
     img.src = avatar;
-    head.append(img);
+    img.loading = 'lazy';
+    meta.append(img);
   }
-  head.append(span('v2n-topic-card-title', topic.title));
-  a.append(head);
-  if (snippet) a.append(span('v2n-topic-card-body', snippet));
-
-  const foot = span('v2n-topic-card-foot', '');
-  if (topic.node?.title) foot.append(span('v2n-topic-card-node', topic.node.title));
-  foot.append(
-    span('', [topic.member?.username, `${topic.replies} 回复`].filter(Boolean).join(' · ')),
-  );
+  if (topic.member?.username) meta.append(span('v2n-topic-card-author', topic.member.username));
+  if (topic.node?.title) meta.append(span('v2n-topic-card-node', topic.node.title));
+  const replies = span('v2n-topic-card-replies', '');
+  replies.append(icon('ph:chat-circle', ''), span('', `${topic.replies} 回复`));
+  foot.append(meta, replies);
   a.append(foot);
   log.info(`主题 ${id} 已展开为卡片`);
 }

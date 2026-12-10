@@ -1,0 +1,130 @@
+// 由 services/topic-cards.ts 生成；单独约束链接样式，避免继承正文的下划线和图片尺寸。
+#app a.v2n-topic-card {
+  display: block;
+  box-sizing: border-box;
+  width: min(100%, 600px);
+  margin: 8px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--v2n-border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--v2n-card-alt) 55%, var(--v2n-card-bg));
+  box-shadow: none;
+  color: var(--color-font-pure);
+  font-family: inherit;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+
+  &:hover {
+    background: var(--v2n-card-alt);
+    border-color: color-mix(in srgb, var(--color-active) 40%, var(--v2n-border));
+    text-decoration: none;
+
+    .v2n-topic-card-title,
+    .v2n-topic-card-open {
+      color: var(--color-active);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-active);
+    outline-offset: 3px;
+  }
+
+  .v2n-topic-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .v2n-topic-card-title {
+    display: -webkit-box;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 21px;
+    color: var(--color-font-pure);
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .v2n-topic-card-open {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 3px;
+    color: var(--color-gray);
+  }
+
+  .v2n-topic-card-body {
+    display: -webkit-box;
+    margin-top: 5px;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--color-font);
+    line-height: 20px;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .v2n-topic-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 9px;
+    color: var(--color-gray);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+  }
+
+  .v2n-topic-card-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .v2n-topic-card-avatar {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 0;
+    border-radius: 3px;
+    object-fit: cover;
+  }
+
+  .v2n-topic-card-node {
+    padding: 0 5px;
+    border-radius: 3px;
+    background: var(--v2n-card-bg);
+  }
+
+  .v2n-topic-card-replies {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app a.v2n-topic-card {
+    transition: none;
+  }
+}

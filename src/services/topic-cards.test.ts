@@ -80,7 +80,8 @@ describe('processTopicLinks', () => {
     expect(a.target).toBe('_blank');
     expect(a.getAttribute('script')).toBe('1');
     expect(a.querySelector('.v2n-topic-card-node')?.textContent).toBe('生活');
-    expect(a.querySelector('.v2n-topic-card-foot')?.textContent).toBe('生活Orris · 12 回复');
+    expect(a.querySelector('.v2n-topic-card-meta')?.textContent).toBe('Orris生活');
+    expect(a.querySelector('.v2n-topic-card-replies')?.textContent).toBe('12 回复');
     expect(a.querySelector('.v2n-topic-card-title')?.textContent).toBe('第一次相亲结束了');
     expect(a.querySelector('.v2n-topic-card-body')?.textContent).toBe(
       '上次发了帖子后，我尝试了聊天',

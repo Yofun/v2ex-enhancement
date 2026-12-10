@@ -10,6 +10,8 @@ const ICONS = [
   // 通用
   'x',
   'info',
+  'check-circle',
+  'x-circle',
   'tag',
   'plus',
   'github-logo',

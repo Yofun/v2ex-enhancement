@@ -62,7 +62,7 @@ http://127.0.0.1:5173/__vite-plugin-monkey.install.user.js
 yarn build
 ```
 
-产物为 `dist/v2ex-enhancement.user.js`（已 gitignore），可直接拖入脚本管理器安装。
+生产构建开启 JavaScript 压缩，产物仍为 `dist/v2ex-enhancement.user.js`（已 gitignore），安装和自动更新地址保持不变，可直接拖入脚本管理器安装。
 
 ### 质量检查
 

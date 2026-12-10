@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
         nodes.forEach(function (el) {
           var cls = String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className).split(/\\s+/);
           if (cls.some(function (c) { return c === 'msg' || /^_msg_[a-z0-9]{5,}/.test(c); })) {
-            window.__toasts.push((el.textContent || '').trim());
+            window.__toasts.push((el.getAttribute('data-message') ?? el.textContent ?? '').trim());
           }
         });
       });

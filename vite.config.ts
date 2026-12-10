@@ -50,6 +50,9 @@ export default defineConfig(({ mode }) => ({
           }),
         ]),
   ],
+  build: {
+    minify: mode === 'production' ? 'oxc' : false,
+  },
   resolve: {
     alias: {
       'react/jsx-runtime': fileURLToPath(new URL('./src/core/jsx-runtime.ts', import.meta.url)),

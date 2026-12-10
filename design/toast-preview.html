@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>V2EX · 通知样式预览</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--foreground, #242424);
+        background: var(--background, #fff);
+        font: 13px/1.5
+          var(
+            --font-sans,
+            -apple-system,
+            BlinkMacSystemFont,
+            'Segoe UI',
+            'Microsoft YaHei',
+            sans-serif
+          );
+      }
+      button,
+      select {
+        font: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--ring, #7c91c6);
+        outline-offset: 3px;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+      }
+      .toolbar button,
+      .toolbar select {
+        min-height: 32px;
+        padding: 5px 11px;
+        border: 1px solid var(--border, #dedede);
+        border-radius: 6px;
+        color: var(--foreground, #242424);
+        background: var(--card, #fff);
+      }
+      .toolbar button:hover {
+        background: var(--accent, #f1f2f5);
+        color: var(--accent-foreground, #242424);
+      }
+      .toolbar button[aria-pressed='true'] {
+        color: var(--primary-foreground, #fff);
+        border-color: var(--primary, #315bce);
+        background: var(--primary, #315bce);
+      }
+      .toolbar select {
+        max-width: 110px;
+      }
+      .scene {
+        --demo-bg: #f4ecd8;
+        --demo-surface: #fdfaf3;
+        --demo-alt: #efe7d6;
+        --demo-text: #2b2018;
+        --demo-muted: #74614f;
+        --demo-border: #dacfbc;
+        --demo-accent: #99501a;
+        --demo-success: #42673c;
+        --demo-warning: #866114;
+        --demo-error: #a83838;
+        --demo-shadow: #34291b1c;
+        position: relative;
+        padding: 16px;
+        overflow: hidden;
+        border-radius: var(--radius, 10px);
+        background: var(--demo-bg);
+        color: var(--demo-text);
+      }
+      .scene[data-dark='true'] {
+        --demo-bg: #14110f;
+        --demo-surface: #1e1814;
+        --demo-alt: #28211b;
+        --demo-text: #f8f0e3;
+        --demo-muted: #b6a390;
+        --demo-border: #49392b;
+        --demo-accent: #e8a165;
+        --demo-success: #9fbd8b;
+        --demo-warning: #d5b552;
+        --demo-error: #ed8d85;
+        --demo-shadow: #0005;
+      }
+      .scene[data-palette='paper'] {
+        font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, Georgia, serif;
+      }
+      .scene[data-palette='default'] {
+        --demo-bg: #f5f7fa;
+        --demo-surface: #fff;
+        --demo-alt: #edf2ff;
+        --demo-text: #1d283b;
+        --demo-muted: #616e82;
+        --demo-border: #e0e5ef;
+        --demo-accent: #315bce;
+        --demo-success: #278247;
+        --demo-warning: #966608;
+        --demo-error: #c9252d;
+      }
+      .scene[data-palette='default'][data-dark='true'] {
+        --demo-bg: #0f1115;
+        --demo-surface: #171a21;
+        --demo-alt: #232834;
+        --demo-text: #f3f4f6;
+        --demo-muted: #9ba7b9;
+        --demo-border: #303745;
+        --demo-accent: #a4b8ff;
+        --demo-success: #82cb9d;
+        --demo-warning: #e4bc73;
+        --demo-error: #f29797;
+      }
+      .scene[data-palette='github'] {
+        --demo-bg: #f6f8fa;
+        --demo-surface: #fff;
+        --demo-alt: #f0f3f6;
+        --demo-text: #1f2328;
+        --demo-muted: #57606a;
+        --demo-border: #d0d7de;
+        --demo-accent: #0969da;
+        --demo-success: #1a7f37;
+        --demo-warning: #7d4e00;
+        --demo-error: #cf222e;
+      }
+      .scene[data-palette='github'][data-dark='true'] {
+        --demo-bg: #1c2128;
+        --demo-surface: #22272e;
+        --demo-alt: #2d333b;
+        --demo-text: #adbac7;
+        --demo-muted: #9aa7b5;
+        --demo-border: #444c56;
+        --demo-accent: #82b6ff;
+        --demo-success: #8ac787;
+        --demo-warning: #d8b36c;
+        --demo-error: #ff938a;
+      }
+      .scene[data-palette='nord'] {
+        --demo-bg: #eceff4;
+        --demo-surface: #fff;
+        --demo-alt: #e5e9f0;
+        --demo-text: #2e3440;
+        --demo-muted: #596579;
+        --demo-border: #ccd3dd;
+        --demo-accent: #4c6f96;
+        --demo-success: #3f6c52;
+        --demo-warning: #805c22;
+        --demo-error: #a33e50;
+      }
+      .scene[data-palette='nord'][data-dark='true'] {
+        --demo-bg: #2e3440;
+        --demo-surface: #3b4252;
+        --demo-alt: #434c5e;
+        --demo-text: #eceff4;
+        --demo-muted: #c2cbd9;
+        --demo-border: #566176;
+        --demo-accent: #88c0d0;
+        --demo-success: #b8d5a0;
+        --demo-warning: #ebcb8b;
+        --demo-error: #ff9eaa;
+      }
+      .site-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        height: 48px;
+        padding: 0 4px 14px;
+        border-bottom: 1px solid var(--demo-border);
+      }
+      .brand {
+        font:
+          700 25px/1 Georgia,
+          'Songti SC',
+          serif;
+        letter-spacing: -1.6px;
+      }
+      .site-nav {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        flex: 1;
+        font-size: 12px;
+        color: var(--demo-muted);
+      }
+      .site-nav span:first-child {
+        color: var(--demo-accent);
+      }
+      .header-tools {
+        font-size: 12px;
+        color: var(--demo-muted);
+        white-space: nowrap;
+      }
+      .page-grid {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr) 220px;
+        gap: 16px;
+        height: 342px;
+        padding-top: 16px;
+        overflow: hidden;
+      }
+      .nav {
+        display: grid;
+        align-content: start;
+        gap: 4px;
+        font-size: 12px;
+        color: var(--demo-muted);
+      }
+      .nav span {
+        padding: 7px 10px;
+      }
+      .nav .active {
+        background: var(--demo-alt);
+        color: var(--demo-accent);
+        border-radius: 5px;
+      }
+      .nav .caption {
+        font-size: 11px;
+        padding-top: 15px;
+      }
+      .feed,
+      .profile {
+        border: 1px solid var(--demo-border);
+        border-radius: 7px;
+        background: var(--demo-surface);
+        overflow: hidden;
+      }
+      .feed-tabs {
+        display: flex;
+        gap: 16px;
+        padding: 12px;
+        border-bottom: 1px solid var(--demo-border);
+        font-size: 12px;
+        color: var(--demo-muted);
+        white-space: nowrap;
+      }
+      .feed-tabs span:first-child {
+        color: var(--demo-accent);
+      }
+      .feed-row {
+        padding: 13px 12px;
+        border-bottom: 1px solid var(--demo-border);
+      }
+      .feed-row p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .feed-row small {
+        display: block;
+        margin-top: 4px;
+        color: var(--demo-muted);
+        font-size: 11px;
+      }
+      .profile {
+        padding: 16px;
+        height: 140px;
+      }
+      .profile-name {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 4px;
+        background: var(--demo-alt);
+        display: grid;
+        place-items: center;
+        color: var(--demo-accent);
+        font-weight: 600;
+      }
+      .stats {
+        margin-top: 18px;
+        display: flex;
+        justify-content: space-around;
+        text-align: center;
+      }
+      .stats small {
+        display: block;
+        color: var(--demo-muted);
+        font-size: 11px;
+        margin-top: 4px;
+      }
+      .toast-stack {
+        position: absolute;
+        top: 80px;
+        right: 16px;
+        width: min(344px, calc(100% - 32px));
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        z-index: 5;
+        pointer-events: none;
+      }
+      .toast {
+        --toast-tone: var(--demo-accent);
+        position: relative;
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr) 24px;
+        gap: 10px;
+        align-items: start;
+        padding: 12px 12px 19px;
+        border: 1px solid var(--demo-border);
+        border-radius: 10px;
+        background: var(--demo-surface);
+        color: var(--demo-text);
+        box-shadow:
+          0 6px 24px var(--demo-shadow),
+          0 1px 3px #00000009;
+        pointer-events: auto;
+        overflow: hidden;
+      }
+      .toast[data-kind='success'] {
+        --toast-tone: var(--demo-success);
+      }
+      .toast[data-kind='warning'] {
+        --toast-tone: var(--demo-warning);
+      }
+      .toast[data-kind='error'] {
+        --toast-tone: var(--demo-error);
+      }
+      .status-icon {
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        color: var(--toast-tone);
+        background: color-mix(in srgb, var(--toast-tone) 10%, var(--demo-surface));
+      }
+      svg {
+        display: block;
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .toast-title {
+        margin: 0;
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 600;
+      }
+      .toast-text {
+        margin: 2px 0 0;
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--demo-muted);
+        overflow-wrap: anywhere;
+      }
+      .close {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border: 0;
+        border-radius: 5px;
+        padding: 0;
+        background: transparent;
+        color: var(--demo-muted);
+      }
+      .close svg {
+        width: 14px;
+        height: 14px;
+      }
+      .close:hover {
+        background: var(--demo-alt);
+        color: var(--demo-text);
+      }
+      .close:focus-visible {
+        outline: 2px solid var(--demo-accent);
+        outline-offset: 2px;
+      }
+      .progress-track {
+        position: absolute;
+        bottom: 7px;
+        left: 12px;
+        right: 12px;
+        height: 2px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: color-mix(in srgb, var(--toast-tone) 12%, var(--demo-surface));
+      }
+      .progress {
+        height: 100%;
+        background: var(--toast-tone);
+        border-radius: inherit;
+        transform-origin: left center;
+      }
+      .scene-note {
+        position: absolute;
+        right: 24px;
+        bottom: 20px;
+        font-size: 12px;
+        color: var(--demo-muted);
+      }
+      .hint {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 10px;
+        color: var(--muted-foreground, #707070);
+        font-size: 12px;
+      }
+      .hint button {
+        border: 0;
+        border-radius: 4px;
+        background: var(--secondary, #f2f2f2);
+        color: var(--secondary-foreground, #444);
+        padding: 4px 9px;
+      }
+      @media (max-width: 700px) {
+        .page-grid {
+          grid-template-columns: 88px minmax(0, 1fr);
+          gap: 10px;
+        }
+        .profile {
+          display: none;
+        }
+        .site-nav {
+          gap: 12px;
+        }
+        .header-tools {
+          display: none;
+        }
+        .feed-tabs {
+          gap: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <div class="group" aria-label="通知状态">
+        <button type="button" data-trigger="success" aria-pressed="true">成功</button>
+        <button type="button" data-trigger="error" aria-pressed="false">错误</button>
+        <button type="button" data-trigger="warning" aria-pressed="false">警告</button>
+        <button type="button" data-trigger="info" aria-pressed="false">提示</button>
+      </div>
+      <div class="group">
+        <select id="palette" aria-label="界面主题">
+          <option value="paper">纸间</option>
+          <option value="default">紧凑 A</option>
+          <option value="github">GitHub</option>
+          <option value="nord">Nord</option>
+        </select>
+        <button type="button" id="dark" aria-pressed="false">深色</button>
+        <button type="button" id="replay">重新演示</button>
+      </div>
+    </div>
+    <section class="scene" data-palette="paper" data-dark="false" aria-label="通知样式预览">
+      <header class="site-header">
+        <span class="brand">V2EX</span>
+        <nav class="site-nav"><span>发现</span><span>节点</span><span>关注</span></nav>
+        <span class="header-tools">通知　　脚本设置　　我的账号</span>
+      </header>
+      <div class="page-grid" aria-hidden="true">
+        <aside class="nav">
+          <span class="active">发现</span><span>最新主题</span><span>我的收藏</span
+          ><span class="caption">收藏节点</span><span>分享创造</span><span>前端开发</span>
+        </aside>
+        <div class="feed">
+          <div class="feed-tabs">
+            <span>全部</span><span>技术</span><span>创意</span><span>好玩</span>
+          </div>
+          <div class="feed-row">
+            <p>分享一些最近让阅读更舒服的小改进</p>
+            <small>分享发现 · 2 分钟前</small>
+          </div>
+          <div class="feed-row">
+            <p>做了一个轻量的小工具，欢迎交流</p>
+            <small>分享创造 · 5 分钟前</small>
+          </div>
+          <div class="feed-row">
+            <p>你喜欢什么样的社区浏览体验？</p>
+            <small>问与答 · 8 分钟前</small>
+          </div>
+          <div class="feed-row">
+            <p>周末，给自己留一点安静的时间</p>
+            <small>生活 · 12 分钟前</small>
+          </div>
+        </div>
+        <aside class="profile">
+          <div class="profile-name"><span class="avatar">Y</span><span>我的账号</span></div>
+          <div class="stats">
+            <span>3<small>节点收藏</small></span
+            ><span>12<small>主题收藏</small></span
+            ><span>0<small>未读提醒</small></span>
+          </div>
+        </aside>
+      </div>
+      <div class="toast-stack" aria-label="页面通知"></div>
+      <span class="scene-note" id="scene-note">右上角展示通知</span>
+    </section>
+    <div class="hint">
+      <span>5 秒自动关闭 · 悬停或键盘焦点暂停 · 进度归零后淡出</span>
+      <div class="group">
+        <button type="button" id="stack">多条叠放</button
+        ><button type="button" id="pause" aria-pressed="false">暂停演示</button>
+      </div>
+    </div>
+    <script>
+      const scene = document.querySelector('.scene');
+      const stack = document.querySelector('.toast-stack');
+      const note = document.getElementById('scene-note');
+      const active = new Set();
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let current = 'success';
+      let manuallyPaused = false;
+      const examples = {
+        success: {
+          title: '设置已保存',
+          text: '你的偏好已应用到当前页面。',
+          icon: '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>',
+        },
+        error: {
+          title: '操作未完成',
+          text: '标签保存失败，请检查网络后重试。',
+          icon: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
+        },
+        warning: {
+          title: '需要登录',
+          text: '登录后即可收藏帖子，并同步你的标签。',
+          icon: '<path d="m10.3 4-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3l-8-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3v.1"/>',
+        },
+        info: {
+          title: '提醒已更新',
+          text: '你现在可以查看最新的回复和系统提醒。',
+          icon: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/>',
+        },
+      };
+      const icon = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+      const updateNote = () => {
+        note.textContent = active.size ? '' : '通知已收起，点击「重新演示」再次查看。';
+      };
+      function showToast(kind, append = false) {
+        if (!append) [...active].forEach((item) => item.remove());
+        if (active.size >= 3) [...active][0].remove();
+        const example = examples[kind];
+        const el = document.createElement('article');
+        el.className = 'toast';
+        el.dataset.kind = kind;
+        el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+        el.setAttribute('aria-atomic', 'true');
+        el.innerHTML = `<span class="status-icon">${icon(example.icon)}</span><div><p class="toast-title">${example.title}</p><p class="toast-text">${example.text}</p></div><button type="button" class="close" aria-label="关闭通知">${icon('<path d="m6 6 12 12M18 6 6 18"/>')}</button><div class="progress-track" aria-hidden="true"><div class="progress"></div></div>`;
+        stack.append(el);
+        const bar = el.querySelector('.progress');
+        const countdown = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], {
+          duration: 5000,
+          easing: 'linear',
+          fill: 'forwards',
+        });
+        let hovered = false;
+        let focused = false;
+        let leaving = false;
+        const controller = {
+          sync() {
+            if (leaving) return;
+            const paused = manuallyPaused || hovered || focused || document.hidden;
+            el.dataset.state = paused ? 'paused' : 'running';
+            if (paused) countdown.pause();
+            else countdown.play();
+          },
+          remove() {
+            countdown.cancel();
+            el.getAnimations().forEach((animation) => animation.cancel());
+            el.remove();
+            active.delete(controller);
+            updateNote();
+          },
+        };
+        function dismiss() {
+          if (leaving) return;
+          leaving = true;
+          const hadFocus = el.contains(document.activeElement);
+          countdown.pause();
+          el.dataset.state = 'leaving';
+          const exit = el.animate(
+            [
+              { opacity: 1, transform: 'translateY(0)' },
+              { opacity: 0, transform: reduced.matches ? 'none' : 'translateY(-6px)' },
+            ],
+            { duration: reduced.matches ? 80 : 160, easing: 'ease-in', fill: 'forwards' },
+          );
+          exit.finished
+            .then(() => {
+              controller.remove();
+              if (hadFocus) document.getElementById('replay').focus({ preventScroll: true });
+            })
+            .catch(() => {});
+        }
+        active.add(controller);
+        el.animate(
+          [
+            { opacity: 0, transform: reduced.matches ? 'none' : 'translateY(-8px)' },
+            { opacity: 1, transform: 'translateY(0)' },
+          ],
+          { duration: reduced.matches ? 80 : 200, easing: 'cubic-bezier(.2,.8,.2,1)' },
+        );
+        countdown.finished.then(dismiss).catch(() => {});
+        el.querySelector('.close').addEventListener('click', dismiss);
+        el.addEventListener('mouseenter', () => {
+          hovered = true;
+          controller.sync();
+        });
+        el.addEventListener('mouseleave', () => {
+          hovered = false;
+          controller.sync();
+        });
+        el.addEventListener('focusin', () => {
+          focused = true;
+          controller.sync();
+        });
+        el.addEventListener('focusout', (event) => {
+          focused = el.contains(event.relatedTarget);
+          controller.sync();
+        });
+        controller.sync();
+        updateNote();
+      }
+      document.querySelectorAll('[data-trigger]').forEach((button) =>
+        button.addEventListener('click', () => {
+          current = button.dataset.trigger;
+          document
+            .querySelectorAll('[data-trigger]')
+            .forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+          showToast(current);
+        }),
+      );
+      document.getElementById('replay').addEventListener('click', () => showToast(current));
+      document.getElementById('palette').addEventListener('change', (event) => {
+        scene.dataset.palette = event.target.value;
+        showToast(current);
+      });
+      document.getElementById('dark').addEventListener('click', (event) => {
+        const dark = scene.dataset.dark !== 'true';
+        scene.dataset.dark = String(dark);
+        event.currentTarget.setAttribute('aria-pressed', String(dark));
+        event.currentTarget.textContent = dark ? '浅色' : '深色';
+        showToast(current);
+      });
+      document.getElementById('pause').addEventListener('click', (event) => {
+        manuallyPaused = !manuallyPaused;
+        event.currentTarget.setAttribute('aria-pressed', String(manuallyPaused));
+        event.currentTarget.textContent = manuallyPaused ? '继续演示' : '暂停演示';
+        active.forEach((item) => item.sync());
+      });
+      document.getElementById('stack').addEventListener('click', () => {
+        [...active].forEach((item) => item.remove());
+        ['success', 'warning', 'info'].forEach((kind) => showToast(kind, true));
+      });
+      document.addEventListener('visibilitychange', () => active.forEach((item) => item.sync()));
+      showToast(current);
+    </script>
+  </body>
+</html>
