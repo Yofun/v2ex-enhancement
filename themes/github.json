@@ -4,7 +4,7 @@
   "name": "GitHub",
   "description": "参考 GitHub Light 与 Dark Dimmed，中性表面与清晰蓝色强调。",
   "reference": "https://github.com/",
-  "appearance": { "texture": "none", "radius": 8, "headingFont": "sans" },
+  "appearance": { "texture": "none", "background": "grid", "radius": 8, "headingFont": "sans" },
   "light": {
     "background": "#f6f8fa",
     "surface": "#ffffff",

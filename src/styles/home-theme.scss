@@ -1,5 +1,6 @@
 @use './variables';
 @use './appearance-theme';
+@use './theme-backgrounds';
 
 // 紧凑 A：宿主使用 px；组件仍使用 10px 基准的 rem。只接管脚本支持的桌面页面。
 html.v2n-compact {
@@ -18,7 +19,7 @@ html.v2n-compact {
     min-width: 1040px;
     margin: 0;
     color: var(--color-font-8);
-    background: var(--v2n-page-background, var(--color-main-bg)) !important;
+    background: var(--color-main-bg) !important;
     font-size: 14px;
 
     // 固定的三层波浪始终位于内容背后，避免随卡片高度变化产生背景接缝。
@@ -33,6 +34,24 @@ html.v2n-compact {
       mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201600%201000%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20fill%3D%22white%22%3E%3Cpath%20opacity%3D%22.28%22%20d%3D%22M0%20250C420%2080%20920%20670%201600%20200V1000H0Z%22%2F%3E%3Cpath%20opacity%3D%22.4%22%20d%3D%22M0%20500C600%20250%201000%201000%201600%20480V1000H0Z%22%2F%3E%3Cpath%20opacity%3D%22.6%22%20d%3D%22M0%20780C720%20560%201160%201200%201600%20760V1000H0Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E')
         center / 100% 100% no-repeat;
     }
+  }
+
+  // 所有装饰共用固定图层，不随帖子高度拉伸，也不会参与布局或拦截点击。
+  @each $background in paper, grid, aurora, none {
+    &[data-v2n-theme-background='#{$background}'] body::before {
+      opacity: 1;
+      mask: none;
+      @include theme-backgrounds.decoration($background);
+    }
+  }
+
+  &[data-v2n-theme-background='paper'] body::after {
+    content: '';
+    position: fixed;
+    inset: 64px 0 0;
+    z-index: -1;
+    pointer-events: none;
+    @include theme-backgrounds.ink-landscape;
   }
 
   a,
@@ -433,7 +452,7 @@ html.v2n-compact {
     }
     .item_title a {
       color: var(--color-font-pure) !important;
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 600;
       line-height: 22px;
       overflow-wrap: anywhere;
@@ -450,7 +469,7 @@ html.v2n-compact {
     }
     .topic_info {
       color: var(--color-font);
-      font-size: 11px;
+      font-size: 12px;
       line-height: 20px;
     }
     .topic_info strong {
@@ -464,14 +483,14 @@ html.v2n-compact {
       border-radius: 3px;
       background: var(--v2n-card-alt);
       color: var(--color-font);
-      font-size: 11px;
+      font-size: 12px;
     }
     .topic_info a:hover {
       color: var(--color-active);
     }
     .votes {
       color: var(--color-font);
-      font-size: 11px;
+      font-size: 12px;
     }
     .votes svg {
       width: 13px;
@@ -489,7 +508,7 @@ html.v2n-compact {
       border-radius: 5px;
       background: transparent;
       color: var(--color-font);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 500;
       box-sizing: border-box;
       &:hover {
@@ -536,14 +555,14 @@ html.v2n-compact {
             font-weight: 600;
           }
           .fade {
-            font-size: 11px;
+            font-size: 12px;
           }
         }
       }
       > .cell:last-child {
         padding: 6px 14px 10px !important;
         gap: 8px;
-        font-size: 11px;
+        font-size: 12px;
         .balance_area {
           padding: 3px 8px;
         }
@@ -654,7 +673,7 @@ html.v2n-compact {
       display: inline-block;
       padding: 2px 6px;
       margin-bottom: 4px;
-      font-size: 11px;
+      font-size: 12px;
     }
   }
 
@@ -696,7 +715,7 @@ html.v2n-compact {
     }
     .v2n-nav-caption {
       margin: 0 12px 8px;
-      font-size: 11px;
+      font-size: 12px;
     }
     .v2n-nav-section {
       margin-top: 20px;
@@ -718,7 +737,7 @@ html.v2n-compact {
       margin-top: 8px;
       border-top: 1px solid var(--v2n-border);
       border-radius: 0;
-      font-size: 11px;
+      font-size: 12px;
       justify-content: space-between;
       svg {
         width: 13px;

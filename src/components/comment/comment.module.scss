@@ -77,6 +77,7 @@
 }
 .entry > .w > :global(.reply_content) {
   color: var(--color-font-pure);
+  font-size: 1.4rem;
   line-height: 1.65;
 }
 .editor {
@@ -101,9 +102,6 @@
     }
     &:last-child {
       padding-bottom: 0;
-    }
-    > .entry > .w > :global(.reply_content) {
-      font-size: 1.3rem;
     }
   }
   > .comment::before {
@@ -152,7 +150,7 @@
   background: transparent;
   color: var(--color-gray);
   font: inherit;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   cursor: pointer;
   svg {
     width: 1.2rem;

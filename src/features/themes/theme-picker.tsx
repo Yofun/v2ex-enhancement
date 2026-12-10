@@ -14,6 +14,7 @@ const options = [
     preset: 'default' as const,
     name: '紧凑 A',
     description: '冷白 · 靛蓝 · 波浪',
+    background: 'waves',
     preview: ['#f0f3f9', '#ffffff', '#315bce', '#dce3ed'] as const,
   },
   ...(Object.keys(officialThemes) as (keyof typeof officialThemes)[]).map((preset) => ({
@@ -45,7 +46,7 @@ export function ThemePicker() {
         <span>当前：{theme.name}</span>
       </div>
       <div className={styles.choices}>
-        {options.map(({ preset, name, description, preview }) => (
+        {options.map(({ preset, name, description, preview, background }) => (
           <button
             key={preset}
             type="button"
@@ -60,6 +61,7 @@ export function ThemePicker() {
           >
             <span
               className={styles.preview}
+              data-background={background}
               aria-hidden="true"
               style={
                 {

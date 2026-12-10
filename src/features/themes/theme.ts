@@ -163,13 +163,10 @@ html.v2n-compact[data-v2n-theme] #Top #Logo::after,html.v2n-compact[data-v2n-the
 html[data-v2n-theme] #Tabs [style*="font-family"],html[data-v2n-theme] #Rightbar [style*="font-family"]{font-family:var(--v2n-font-family)!important;}
 html[data-v2n-theme] :is(pre,code,kbd,samp,.mll,.mle,.ml.code,.token-token),html[data-v2n-theme] :where(pre,code,kbd,samp) *{font-family:var(--code-font);}`
     : '';
-  const background =
-    a.texture === 'paper'
-      ? 'repeating-linear-gradient(0deg,color-mix(in srgb,var(--color-font-pure) 1.2%,transparent) 0 1px,transparent 1px 4px),radial-gradient(ellipse at 15% 0%,var(--v2n-card-bg),transparent 75%),var(--color-main-bg)'
-      : 'var(--color-main-bg)';
+  const background = a.background ?? a.texture;
   return `html[data-v2n-theme]:not(.dark){${paletteCss(theme.light)}}
 html[data-v2n-theme].dark{${paletteCss(theme.dark)}}
-html[data-v2n-theme]{--v2n-radius:${a.radius}px;--box-border-radius:${a.radius}px;--v2n-heading-font:${font};--v2n-wave-opacity:${a.texture === 'waves' ? '1' : '0'};--v2n-page-background:${background};}
+html[data-v2n-theme]{--v2n-radius:${a.radius}px;--box-border-radius:${a.radius}px;--v2n-heading-font:${font};--v2n-wave-opacity:${background === 'waves' ? '1' : '0'};}
 html.v2n-compact[data-v2n-theme] #Top{background:var(--v2n-header-bg)!important;}
 html.v2n-compact[data-v2n-theme] .box{border-radius:var(--v2n-radius)!important;}
 html.v2n-compact[data-v2n-theme] #Rightbar .balance_area{background:var(--v2n-card-alt);color:var(--color-font-pure);text-shadow:none;}
@@ -184,6 +181,7 @@ export function applyTheme(theme: ThemeDefinition | null): void {
     style?.remove();
     document.documentElement?.removeAttribute('data-v2n-theme');
     document.documentElement?.removeAttribute('data-v2n-theme-texture');
+    document.documentElement?.removeAttribute('data-v2n-theme-background');
     return;
   }
   if (!style) {
@@ -193,6 +191,10 @@ export function applyTheme(theme: ThemeDefinition | null): void {
   style.textContent = buildThemeCss(theme);
   document.documentElement?.setAttribute('data-v2n-theme', theme.id);
   document.documentElement?.setAttribute('data-v2n-theme-texture', theme.appearance.texture);
+  document.documentElement?.setAttribute(
+    'data-v2n-theme-background',
+    theme.appearance.background ?? theme.appearance.texture,
+  );
 }
 
 export function rememberTheme(selection: ThemeSelection, theme: ThemeDefinition | null): void {

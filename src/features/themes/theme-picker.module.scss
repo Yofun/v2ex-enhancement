@@ -1,3 +1,5 @@
+@use '../../styles/theme-backgrounds';
+
 .picker {
   text-align: left;
   padding: 1.6rem 0 1.2rem;
@@ -71,13 +73,28 @@
   --preview-surface: #fff;
   --preview-accent: #315bce;
   --preview-border: #dce3ed;
+  --color-active: var(--preview-accent);
+  --v2n-card-bg: var(--preview-surface);
+  --v2n-wave-color: var(--preview-border);
   position: relative;
   display: block;
   height: 5.6rem;
   overflow: hidden;
   border: 1px solid var(--preview-border);
   border-radius: 0.4rem;
-  background: var(--preview-bg);
+  @each $background in paper, grid, aurora, waves {
+    &[data-background='#{$background}'] {
+      @include theme-backgrounds.decoration($background, 8px);
+      background-color: var(--preview-bg);
+    }
+  }
+  &[data-background='paper']::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    --color-font-pure: var(--preview-accent);
+    @include theme-backgrounds.ink-landscape;
+  }
   > svg {
     display: block;
     width: 2.7rem;
@@ -85,14 +102,6 @@
     margin: 1.7rem auto;
     color: var(--preview-accent);
   }
-}
-.choice[data-preset='zyunt-paper'] .preview {
-  --preview-bg: #f4ecd8;
-  --preview-surface: #fdfaf3;
-  --preview-accent: #99501a;
-  --preview-border: #dacfbc;
-  background:
-    repeating-linear-gradient(0deg, #46321e05 0 1px, transparent 1px 3px), var(--preview-bg);
 }
 .previewHeader {
   position: absolute;

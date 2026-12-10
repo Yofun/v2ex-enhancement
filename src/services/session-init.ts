@@ -2,6 +2,8 @@ import { DefaultUser, getDefaultConfig } from '@/core/constants';
 import type { Session } from '@/core/session';
 import { session } from '@/core/session';
 
+import { readSiteNight } from './site-theme';
+
 /** 对应原 run() 开头对 window.* 的初始化 */
 export function createSession(): Session {
   return {
@@ -10,7 +12,7 @@ export function createSession(): Session {
     targetUserName: '',
     pageType: undefined,
     pageData: { pageNo: 1 },
-    isNight: document.querySelectorAll('.Night').length === 1,
+    isNight: readSiteNight(),
     isLogin: false,
     stopMe: false,
     canParseV2exPage: true,

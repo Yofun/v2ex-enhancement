@@ -54,6 +54,10 @@ describe('主题格式与来源', () => {
       { ...paperTheme, light: { ...paperTheme.light, accent: 'red; }body{display:none}' } },
       { ...paperTheme, appearance: { ...paperTheme.appearance, radius: 100 } },
       { ...paperTheme, appearance: { ...paperTheme.appearance, texture: 'url(https://evil.com)' } },
+      {
+        ...paperTheme,
+        appearance: { ...paperTheme.appearance, background: 'url(https://evil.com)' },
+      },
       { ...paperTheme, appearance: { ...paperTheme.appearance, bodyFont: 'serif; color:red' } },
     ])
       expect(() => parseTheme(input)).toThrow();
@@ -67,6 +71,24 @@ describe('主题格式与来源', () => {
     expect(parseTheme(githubJson).appearance.bodyFont).toBeUndefined();
     expect(parseTheme(nordJson).appearance.bodyFont).toBeUndefined();
   });
+  it.each([
+    { json: githubJson, expected: 'grid' },
+    { json: nordJson, expected: 'aurora' },
+    { json: paperJson, expected: 'paper' },
+  ] as const)(
+    '旧版 $json.name 缓存自动获得专属背景，显式纯色配置仍然有效',
+    ({ json, expected }) => {
+      const appearance = { ...json.appearance, background: undefined };
+      expect(parseTheme({ ...json, appearance }).appearance.background).toBe(expected);
+      expect(
+        parseTheme({ ...json, appearance: { ...appearance, background: 'none' } }).appearance
+          .background,
+      ).toBe('none');
+      expect(parseTheme({ ...json, id: 'custom', appearance }).appearance.background).toBe(
+        appearance.texture,
+      );
+    },
+  );
   it.each([paperJson, githubJson, nordJson])('$name 的深浅配色通过格式和文字对比度检查', (data) => {
     const theme = parseTheme(data);
     const luminance = (hex: string) => {
@@ -150,6 +172,7 @@ describe('按需加载与缓存', () => {
     rememberTheme(selection, paperTheme);
     restoreTheme();
     expect(document.documentElement.dataset.v2nTheme).toBe('zyunt-paper');
+    expect(document.documentElement.dataset.v2nThemeBackground).toBe('paper');
     expect(document.getElementById('v2n-appearance-theme')?.textContent).toContain(
       paperTheme.light.background,
     );
@@ -157,6 +180,7 @@ describe('按需加载与缓存', () => {
     rememberTheme({ preset: 'default', url: '' }, null);
     expect(document.documentElement.hasAttribute('data-v2n-theme')).toBe(false);
     expect(document.documentElement.hasAttribute('data-v2n-theme-texture')).toBe(false);
+    expect(document.documentElement.hasAttribute('data-v2n-theme-background')).toBe(false);
     expect(document.getElementById('v2n-appearance-theme')).toBeNull();
     expect(localStorage.getItem(ACTIVE_THEME_KEY)).toBeNull();
   });

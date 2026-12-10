@@ -11,6 +11,7 @@ import { startImgurAlbums } from '@/services/imgur-albums';
 import { initNoteData } from '@/services/note-data';
 import { initSession } from '@/services/session-init';
 import { qianDao } from '@/services/signin';
+import { syncSiteTheme } from '@/services/site-theme';
 import { startTopicCards } from '@/services/topic-cards';
 import { startVoteIcons } from '@/services/vote-icons';
 import { applyDynamicStyle, removeDynamicStyle } from '@/styles/dynamic-style';
@@ -20,7 +21,6 @@ import { functions } from '@/utils/functions';
 import { injectStyle } from '@/utils/style';
 
 import { App } from './app';
-import { NIGHT_KEY } from './early';
 const log = createLogger('boot');
 const pageLog = createLogger('page');
 
@@ -300,8 +300,7 @@ export function bootstrap(): (() => void) | undefined {
 
   const globalStyle = injectStyle(globalCss);
   initSession();
-  document.documentElement.classList.toggle('dark', session.isNight);
-  localStorage.setItem(NIGHT_KEY, session.isNight ? '1' : '0');
+  syncSiteTheme();
 
   const $section = document.createElement('section');
   $section.id = 'app';

@@ -1,10 +1,10 @@
 import { applyTheme, restoreTheme } from '@/features/themes/theme';
+import { NIGHT_KEY, readSiteNight } from '@/services/site-theme';
 import homeThemeCss from '@/styles/home-theme.scss?inline';
 import { createLogger } from '@/utils/logger';
 import { injectStyle } from '@/utils/style';
 
 export const HOME_THEME_KEY = 'v2n-home-theme';
-export const NIGHT_KEY = 'v2n-night';
 const log = createLogger('boot');
 
 // 广告卡片在页面一出现就隐藏，避免先闪一下再被 ad-filter 移除
@@ -34,7 +34,9 @@ export function earlyBoot(): () => void {
     if (!root) return false;
     if (homeOn) root.classList.add('v2n-home');
     if (compactOn) root.classList.add('v2n-compact');
-    if (nightCached || root.classList.contains('Night')) {
+    const hasSiteTheme = ['light', 'dark', 'auto'].includes(root.dataset.siteTheme ?? '');
+    const night = hasSiteTheme ? readSiteNight() : nightCached || readSiteNight();
+    if (night) {
       addedDark = !root.classList.contains('dark');
       root.classList.add('dark');
     }

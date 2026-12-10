@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import dayjs from 'dayjs';
 import { createPortal } from 'react-dom';
@@ -23,6 +23,7 @@ import { useFade } from '@/hooks/use-fade';
 import { useLatest } from '@/hooks/use-latest';
 import { usePageScrollLock } from '@/hooks/use-page-scroll-lock';
 import { parse } from '@/parsers';
+import { getSiteNightSnapshot, subscribeSiteTheme } from '@/services/site-theme';
 import { applyDynamicStyle } from '@/styles/dynamic-style';
 import { decodeEmail } from '@/utils/decode-email';
 import { genDomFromHtmlString, setNativeBoxesDisplay } from '@/utils/dom';
@@ -70,7 +71,7 @@ export function App() {
   const [refreshLoading, setRefreshLoading] = useState(false);
   const [isLogin] = useState(!!session.user.username);
   const [pageType] = useState(session.pageType);
-  const [isNight] = useState(session.isNight);
+  const isNight = useSyncExternalStore(subscribeSiteTheme, getSiteNightSnapshot);
   const [stopMe, setStopMe, stopMeRef] = useSyncState(session.stopMe);
   const [show, setShow, showRef] = useSyncState(false);
   usePageScrollLock(show && pageType !== PageType.Post);

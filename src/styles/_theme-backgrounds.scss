@@ -1,0 +1,88 @@
+// 页面和主题缩略图共用背景，全部在本地绘制，不请求图片、不运行动画。
+// 背景使用主题变量，因此原生深浅色切换时无需重建节点。
+@mixin ink-landscape {
+  background: color-mix(in srgb, var(--color-font-pure) 24%, var(--v2n-wave-color));
+  mask: url('./assets/paper-landscape.svg?inline') center / 100% 100% no-repeat;
+}
+
+@mixin decoration($kind, $grid-size: 24px) {
+  @if $kind == paper {
+    background:
+      url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="160" height="160"%3E%3Cfilter id="grain"%3E%3CfeTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch"/%3E%3CfeColorMatrix type="saturate" values="0"/%3E%3CfeComponentTransfer%3E%3CfeFuncA type="linear" slope=".12"/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cpath fill="%23808080" filter="url(%23grain)" d="M0 0h160v160H0z"/%3E%3C/svg%3E')
+        0
+        0 /
+        160px
+        160px
+        repeat,
+      radial-gradient(
+        ellipse at 0% 0%,
+        color-mix(in srgb, var(--v2n-card-bg) 75%, transparent),
+        transparent 65%
+      ),
+      radial-gradient(
+        ellipse at 100% 100%,
+        color-mix(in srgb, var(--v2n-wave-color) 55%, transparent),
+        transparent 70%
+      );
+  } @else if $kind == grid {
+    background:
+      radial-gradient(
+          circle,
+          color-mix(in srgb, var(--color-active) 20%, transparent) 0.8px,
+          transparent 1px
+        )
+        0
+        0 /
+        #{$grid-size}
+        #{$grid-size}
+        repeat,
+      radial-gradient(
+        ellipse at 100% 0%,
+        color-mix(in srgb, var(--v2n-wave-color) 60%, transparent),
+        transparent 65%
+      ),
+      radial-gradient(
+        ellipse at 0% 100%,
+        color-mix(in srgb, var(--v2n-wave-color) 30%, transparent),
+        transparent 60%
+      );
+  } @else if $kind == aurora {
+    background:
+      url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="none"%3E%3Cg fill="%238da4c0"%3E%3Cpath opacity=".10" d="M0 790 230 520 480 770 760 480 1080 760 1380 530 1600 730V1000H0Z"/%3E%3Cpath opacity=".10" d="M0 920 320 720 610 920 1020 660 1290 850 1600 690V1000H0Z"/%3E%3C/g%3E%3C/svg%3E')
+        center /
+        100%
+        100%
+        no-repeat,
+      radial-gradient(
+        ellipse 65% 85% at -10% 10%,
+        color-mix(in srgb, var(--color-active) 20%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        ellipse 60% 110% at 105% -15%,
+        color-mix(in srgb, var(--v2n-wave-color) 70%, transparent),
+        transparent 72%
+      ),
+      linear-gradient(
+        125deg,
+        transparent 20%,
+        color-mix(in srgb, var(--color-active) 8%, transparent) 40%,
+        transparent 65%
+      );
+  } @else if $kind == waves {
+    // 缩略图里的波浪使用相同比例的纯 CSS 曲线；整页沿用原有 SVG 波浪。
+    background:
+      radial-gradient(
+        ellipse 150% 110% at 90% 150%,
+        color-mix(in srgb, var(--v2n-wave-color) 70%, transparent) 65%,
+        transparent 66%
+      ),
+      radial-gradient(
+        ellipse 140% 100% at 10% 120%,
+        color-mix(in srgb, var(--v2n-wave-color) 35%, transparent) 65%,
+        transparent 66%
+      );
+  } @else {
+    background: none;
+  }
+}

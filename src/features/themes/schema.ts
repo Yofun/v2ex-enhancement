@@ -22,6 +22,8 @@ export const paletteKeys = [
 ] as const;
 
 export type ThemePalette = Record<(typeof paletteKeys)[number], string>;
+export const themeBackgrounds = ['paper', 'grid', 'aurora', 'waves', 'none'] as const;
+export type ThemeBackground = (typeof themeBackgrounds)[number];
 export interface ThemeSelection {
   preset: ThemePreset;
   url: string;
@@ -34,6 +36,7 @@ export interface ThemeDefinition {
   reference?: string;
   appearance: {
     texture: 'paper' | 'waves' | 'none';
+    background?: ThemeBackground;
     radius: number;
     headingFont: 'sans' | 'serif';
     bodyFont?: 'sans' | 'serif';
@@ -77,6 +80,7 @@ export function parseTheme(value: unknown): ThemeDefinition {
   if (
     !record(a) ||
     !['paper', 'waves', 'none'].includes(String(a.texture)) ||
+    (a.background !== undefined && !themeBackgrounds.includes(a.background as ThemeBackground)) ||
     !['sans', 'serif'].includes(String(a.headingFont)) ||
     (a.bodyFont !== undefined && !['sans', 'serif'].includes(String(a.bodyFont))) ||
     typeof a.radius !== 'number' ||
@@ -100,6 +104,14 @@ export function parseTheme(value: unknown): ThemeDefinition {
     ...(reference ? { reference } : {}),
     appearance: {
       texture: a.texture as ThemeDefinition['appearance']['texture'],
+      // 旧缓存立即获得对应背景；自定义配置可以显式指定 none。
+      background:
+        (a.background as ThemeBackground | undefined) ??
+        (value.id === 'github' && a.texture === 'none'
+          ? 'grid'
+          : value.id === 'nord' && a.texture === 'none'
+            ? 'aurora'
+            : (a.texture as ThemeBackground)),
       radius: a.radius,
       headingFont: a.headingFont as 'sans' | 'serif',
       // 旧版纸间缓存只有标题字体，迁移为同一套全站字体，无需重新下载。

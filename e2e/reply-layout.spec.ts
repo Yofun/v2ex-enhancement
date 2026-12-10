@@ -79,6 +79,8 @@ for (const mode of ['standalone', 'preview'] as const) {
             'color',
             night ? 'rgb(243, 244, 246)' : 'rgb(29, 40, 59)',
           );
+          await expect(entry.locator('.reply_content')).toHaveCSS('font-size', '14px');
+          await expect(entry.locator('.ago')).toHaveCSS('font-size', '12px');
         }
         const contextLink = child
           .locator(':scope > [data-reply-entry] .reply_content')

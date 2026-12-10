@@ -99,7 +99,9 @@ for (const path of ['/', '/recent']) {
       const first = s.page.locator('#Main .cell.item').first();
       const box = await first.boundingBox();
       expect(box!.height).toBeLessThanOrEqual(84);
-      await expect(first.locator('.topic-link')).toHaveCSS('font-size', '14px');
+      await expect(first.locator('.topic-link')).toHaveCSS('font-size', '16px');
+      await expect(first.locator('.topic_info')).toHaveCSS('font-size', '12px');
+      await expect(first.locator('.topic_info .node')).toHaveCSS('font-size', '12px');
       const layout = await s.page.evaluate(() => {
         const rect = (id: string) => document.getElementById(id)!.getBoundingClientRect();
         return {
