@@ -19,6 +19,7 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
+    min-height: 2.4rem;
     margin-bottom: 0.6rem;
     font-size: 1.2rem;
     font-weight: 600;
@@ -65,7 +66,37 @@
     cursor: text;
   }
 
-  .btn {
-    margin-top: 0.8rem;
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 2.4rem;
+    width: 2.4rem;
+    height: 2.4rem;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--color-font);
+    cursor: pointer;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--color-active-soft);
+      color: var(--color-active);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-active);
+      outline-offset: 2px;
+    }
+
+    svg {
+      font-size: 1.5rem;
+    }
   }
 }

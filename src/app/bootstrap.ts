@@ -7,6 +7,7 @@ import { session } from '@/core/session';
 import { PageType } from '@/core/types';
 import { parse } from '@/parsers';
 import { startAdFilter } from '@/services/ad-filter';
+import { prepareHomeTopics } from '@/services/home-topics';
 import { startImgurAlbums } from '@/services/imgur-albums';
 import { initNoteData } from '@/services/note-data';
 import { initSession } from '@/services/session-init';
@@ -101,10 +102,10 @@ function handleHomePage($section: HTMLElement): void {
   } catch (e) {
     pageLog.error('首页结构调整失败', e);
   }
-  const list = box.querySelectorAll('.item');
+  const region = prepareHomeTopics(box);
+  const list = region.querySelectorAll('.item');
   // 关注列表可能没有主题；仍挂载设置和导航，保留宿主的空列表内容。
-  if (list[0]) list[0].before($section);
-  else box.append($section);
+  region.before($section);
   parse.parsePagePostList(list);
 }
 

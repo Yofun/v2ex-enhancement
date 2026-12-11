@@ -3,7 +3,13 @@ import { PageType } from '@/core/types';
 import { fetchBody } from '@/utils/dom';
 import { createLogger } from '@/utils/logger';
 
-const STORAGE_KEY = 'menu_clockInTime';
+import {
+  fetchDailySigninPage,
+  recordDailySignin,
+  SIGNIN_STORAGE_KEY,
+  signinDay,
+} from './daily-signin';
+
 const log = createLogger('signin');
 
 async function redeem(qiandao: HTMLAnchorElement | null, timeNow: string): Promise<void> {
@@ -15,9 +21,8 @@ async function redeem(qiandao: HTMLAnchorElement | null, timeNow: string): Promi
     return;
   }
   const body = await fetchBody(`${location.origin}/mission/daily/redeem?${once[0]}`);
-  if (body.querySelector('li.fa.fa-ok-sign')) {
+  if (recordDailySignin(body, timeNow).status === 'signed') {
     const days = body.querySelector('#Main')?.textContent?.match(/已连续登录 (\d+?) 天/)?.[0] ?? '';
-    localStorage.setItem(STORAGE_KEY, timeNow);
     log.info('自动签到完成', days);
     if (qiandao) {
       qiandao.textContent = `自动签到完成！${days}`;
@@ -30,19 +35,18 @@ async function redeem(qiandao: HTMLAnchorElement | null, timeNow: string): Promi
 }
 
 async function checkStatus(timeNow: string): Promise<void> {
-  const body = await fetchBody(`${location.origin}/mission/daily`);
-  if (body.querySelector('input[value^="领取"]')) {
+  const body = await fetchDailySigninPage();
+  const status = recordDailySignin(body, timeNow);
+  if (status.status === 'unsigned') {
     await redeem(null, timeNow);
-  } else {
+  } else if (status.status === 'signed') {
     log.info('今天已经签过到了');
-    localStorage.setItem(STORAGE_KEY, timeNow);
   }
 }
 
 /** 自动签到：首页读取页面上的签到入口，其它页面按本地记录的日期判断 */
 export function qianDao(): void {
-  const now = new Date();
-  const timeNow = `${now.getUTCFullYear()}/${now.getUTCMonth() + 1}/${now.getUTCDate()}`;
+  const timeNow = signinDay();
   if (session.pageType === PageType.Home) {
     const qiandao = document.querySelector<HTMLAnchorElement>(
       '.box .inner a[href="/mission/daily"]',
@@ -52,13 +56,11 @@ export function qianDao(): void {
     } else {
       const gift = document.getElementById('gift_v2excellent');
       if (gift) {
-        log.debug('点击首页的签到礼物');
-        gift.click();
-        localStorage.setItem(STORAGE_KEY, timeNow);
+        redeem(null, timeNow).catch((e) => log.error('自动签到出错', e));
       }
     }
   } else {
-    const timeOld = localStorage.getItem(STORAGE_KEY);
+    const timeOld = localStorage.getItem(SIGNIN_STORAGE_KEY);
     if (timeOld == timeNow) {
       log.debug('本地记录显示今天已签到，跳过');
     } else {

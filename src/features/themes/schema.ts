@@ -96,6 +96,10 @@ export function parseTheme(value: unknown): ThemeDefinition {
     value.reference.length <= 300
       ? value.reference
       : undefined;
+  const light = palette(value.light);
+  // 迁移旧纸间的近白悬停色，缓存和首屏快照也能立即生效；保留其他自定义配色。
+  if (value.id === 'zyunt-paper' && light.surfaceHover.toLowerCase() === '#fffdf8')
+    light.surfaceHover = '#efe4d2';
   return {
     schemaVersion: 1,
     id: value.id,
@@ -119,7 +123,7 @@ export function parseTheme(value: unknown): ThemeDefinition {
         ? { bodyFont: (a.bodyFont ?? a.headingFont) as 'sans' | 'serif' }
         : {}),
     },
-    light: palette(value.light),
+    light,
     dark: palette(value.dark),
   };
 }

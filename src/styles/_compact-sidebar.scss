@@ -1,0 +1,126 @@
+@mixin sidebar {
+  .v2n-sidebar {
+    position: fixed;
+    top: 80px;
+    z-index: 10;
+    width: 156px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-height: calc(100dvh - 96px);
+    overflow: hidden;
+    border: 1px solid var(--v2n-border);
+    border-radius: 9px;
+    background: var(--v2n-card-bg);
+    color: var(--color-font);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 20px;
+    text-align: left;
+
+    .v2n-sidebar-groups {
+      min-height: 0;
+      padding: 8px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-scrollbar) transparent;
+    }
+
+    .v2n-sidebar-section + .v2n-sidebar-section {
+      margin-top: 12px;
+    }
+
+    .v2n-nav-caption {
+      margin: 3px 8px 5px;
+      color: var(--color-gray);
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 500;
+    }
+
+    a,
+    button {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 34px;
+      margin: 0;
+      padding: 7px 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+
+      &:hover {
+        color: var(--color-font-pure);
+        background: var(--v2n-card-alt);
+        text-decoration: none;
+      }
+
+      &[aria-current='page'] {
+        color: var(--color-active);
+        background: var(--color-active-soft);
+        font-weight: 600;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-active);
+        outline-offset: 1px;
+      }
+    }
+
+    .v2n-sidebar-section > a + a {
+      margin-top: 2px;
+    }
+
+    .v2n-sidebar-icon {
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      color: inherit;
+
+      svg {
+        width: 17px;
+        height: 17px;
+      }
+    }
+
+    .v2n-node-icon {
+      border-radius: 4px;
+      background: var(--v2n-card-alt);
+
+      svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
+
+    .v2n-sidebar-footer {
+      flex: none;
+      padding: 6px;
+      border-top: 1px solid var(--v2n-border);
+    }
+
+    .v2n-all-nodes {
+      grid-template-columns: 20px minmax(0, 1fr) 12px;
+      min-height: 32px;
+      padding: 6px 10px;
+      font-size: 12px;
+
+      > svg {
+        width: 12px;
+        height: 12px;
+      }
+    }
+  }
+}

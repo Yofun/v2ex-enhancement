@@ -7,6 +7,10 @@ html.v2n-compact[data-v2n-theme] {
     }
     #Main .cell.item {
       border-bottom-color: color-mix(in srgb, var(--v2n-border) 55%, transparent) !important;
+      &:hover,
+      &:focus-within {
+        background: var(--v2n-card-hover) !important;
+      }
     }
   }
 

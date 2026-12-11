@@ -71,6 +71,25 @@ describe('主题格式与来源', () => {
     expect(parseTheme(githubJson).appearance.bodyFont).toBeUndefined();
     expect(parseTheme(nordJson).appearance.bodyFont).toBeUndefined();
   });
+  it('旧纸间缓存与首屏快照升级悬停色，保留自定义配色', () => {
+    const legacy = {
+      ...paperTheme,
+      light: { ...paperTheme.light, surfaceHover: '#fffdf8' },
+    };
+    const url = officialThemeUrl('zyunt-paper');
+    localStorage.setItem(THEME_CACHE_KEY, JSON.stringify({ [url]: legacy }));
+    expect(readThemeCache()[url].light.surfaceHover).toBe(paperJson.light.surfaceHover);
+    rememberTheme({ preset: 'zyunt-paper', url: '' }, legacy);
+    restoreTheme();
+    expect(document.getElementById('v2n-appearance-theme')?.textContent).toContain(
+      `--v2n-card-hover:${paperJson.light.surfaceHover}`,
+    );
+    for (const custom of [
+      { ...legacy, id: 'custom-paper' },
+      { ...legacy, light: { ...legacy.light, surfaceHover: '#e8dbc4' } },
+    ])
+      expect(parseTheme(custom).light.surfaceHover).toBe(custom.light.surfaceHover);
+  });
   it.each([
     { json: githubJson, expected: 'grid' },
     { json: nordJson, expected: 'aurora' },

@@ -6,9 +6,11 @@ import { Icon } from '@/components/base/icon';
 import { session } from '@/core/session';
 import { usePageScrollLock } from '@/hooks/use-page-scroll-lock';
 import { startNodeSidebarTheme } from '@/services/node-sidebar-theme';
+import { startSidebarScroll } from '@/services/sidebar-scroll';
 
 import { useApp } from './app-context';
 import { readActiveTab, readFollowLink, readNodeLinks, readSavedNodes } from './compact-navigation';
+import { HeaderUtilities } from './header-utilities';
 
 /** 复用宿主节点和账号数据；React 只接管新增导航，不替换原生主题列表和右栏。 */
 export function CompactShell() {
@@ -40,7 +42,7 @@ export function CompactShell() {
     return {
       left: document.getElementById('Leftbar'),
       search: document.getElementById('search-container'),
-      tools: document.querySelector('.tools'),
+      tools: document.querySelector<HTMLElement>('.tools'),
       nav,
       notice,
       directory,
@@ -58,6 +60,11 @@ export function CompactShell() {
 
   useEffect(() => {
     if (enabled) return startNodeSidebarTheme();
+  }, [enabled]);
+
+  useLayoutEffect(() => {
+    const rightbar = document.getElementById('Rightbar');
+    if (enabled && rightbar) return startSidebarScroll(rightbar);
   }, [enabled]);
 
   useLayoutEffect(() => {
@@ -113,6 +120,7 @@ export function CompactShell() {
   const current = (path: string) => hosts.pathname === path;
   return (
     <>
+      <HeaderUtilities tools={hosts.tools} search={hosts.search} />
       {createPortal(
         <>
           <a
@@ -141,6 +149,7 @@ export function CompactShell() {
             href="/notifications"
             aria-label={`通知，${unread} 条未读`}
             className="v2n-notification-link"
+            title="通知"
           >
             <Icon icon="ph:bell" />
             {unread > 0 && <span>{unread > 99 ? '99+' : unread}</span>}
@@ -150,62 +159,87 @@ export function CompactShell() {
       {hosts.left &&
         createPortal(
           <nav className="v2n-sidebar" aria-label="社区导航">
-            <div className="v2n-nav-caption">探索社区</div>
-            <a
-              href="/"
-              aria-current={current('/') && hosts.tab !== hosts.follow.tab ? 'page' : undefined}
-            >
-              <Icon icon="ph:compass" />
-              发现
-            </a>
-            <a href="/recent" aria-current={current('/recent') ? 'page' : undefined}>
-              <Icon icon="ph:chat-circle" />
-              最新主题
-            </a>
-            {isLogin && (
-              <>
-                <a href="/my/topics" aria-current={current('/my/topics') ? 'page' : undefined}>
-                  <Icon icon="ph:star" />
-                  我的收藏
-                </a>
+            <div className="v2n-sidebar-groups">
+              <section className="v2n-sidebar-section" aria-label="社区">
+                <div className="v2n-nav-caption">社区</div>
                 <a
-                  href={`/member/${username}/replies`}
-                  aria-current={current(`/member/${username}/replies`) ? 'page' : undefined}
+                  href="/"
+                  aria-current={current('/') && hosts.tab !== hosts.follow.tab ? 'page' : undefined}
                 >
-                  <Icon icon="ph:chat-circle" />
-                  我的回复
+                  <span className="v2n-sidebar-icon">
+                    <Icon icon="ph:compass" />
+                  </span>
+                  <span>发现</span>
                 </a>
-              </>
-            )}
-            {hosts.nodes.length > 0 && (
-              <>
-                <div className="v2n-nav-caption v2n-nav-section">
-                  {hosts.savedNodes ? '收藏节点' : '发现节点'}
-                </div>
-                {hosts.nodes.map((node) => (
-                  <a
-                    className="v2n-node-link"
-                    href={node.href}
-                    key={node.href}
-                    aria-current={current(node.href) ? 'page' : undefined}
-                  >
-                    <i aria-hidden="true" />
-                    {node.title}
+                <a href="/recent" aria-current={current('/recent') ? 'page' : undefined}>
+                  <span className="v2n-sidebar-icon">
+                    <Icon icon="ph:chat-circle" />
+                  </span>
+                  <span>最新主题</span>
+                </a>
+              </section>
+              {isLogin && (
+                <section className="v2n-sidebar-section" aria-label="个人">
+                  <div className="v2n-nav-caption">个人</div>
+                  <a href="/my/topics" aria-current={current('/my/topics') ? 'page' : undefined}>
+                    <span className="v2n-sidebar-icon">
+                      <Icon icon="ph:star" />
+                    </span>
+                    <span>我的收藏</span>
                   </a>
-                ))}
-              </>
-            )}
-            <button
-              type="button"
-              className="v2n-all-nodes"
-              onClick={() => setDirectoryOpen(true)}
-              aria-haspopup="dialog"
-              aria-expanded={open}
-              aria-controls="v2n-node-directory-dialog"
-            >
-              浏览全部节点
-              <Icon icon="ph:caret-right" />
-            </button>
+                  <a
+                    href={`/member/${username}/replies`}
+                    aria-current={current(`/member/${username}/replies`) ? 'page' : undefined}
+                  >
+                    <span className="v2n-sidebar-icon">
+                      <Icon icon="ph:chat-text" />
+                    </span>
+                    <span>我的回复</span>
+                  </a>
+                </section>
+              )}
+              {hosts.nodes.length > 0 && (
+                <section
+                  className="v2n-sidebar-section"
+                  aria-label={hosts.savedNodes ? '收藏节点' : '发现节点'}
+                >
+                  <div className="v2n-nav-caption">
+                    {hosts.savedNodes ? '收藏节点' : '发现节点'}
+                  </div>
+                  {hosts.nodes.map((node) => (
+                    <a
+                      className="v2n-node-link"
+                      href={node.href}
+                      key={node.href}
+                      aria-current={current(node.href) ? 'page' : undefined}
+                    >
+                      <span className="v2n-sidebar-icon v2n-node-icon">
+                        <Icon icon="ph:hash" />
+                      </span>
+                      <span>{node.title}</span>
+                    </a>
+                  ))}
+                </section>
+              )}
+            </div>
+            <div className="v2n-sidebar-footer">
+              <button
+                type="button"
+                className="v2n-all-nodes"
+                onClick={() => setDirectoryOpen(true)}
+                aria-haspopup="dialog"
+                aria-expanded={open}
+                aria-controls="v2n-node-directory-dialog"
+                aria-label="浏览全部节点"
+                title="浏览全部节点"
+              >
+                <span className="v2n-sidebar-icon">
+                  <Icon icon="ph:squares-four" />
+                </span>
+                <span>全部节点</span>
+                <Icon icon="ph:caret-right" />
+              </button>
+            </div>
           </nav>,
           hosts.left,
         )}

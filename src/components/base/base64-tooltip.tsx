@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 
 import { CMD, eventBus } from '@/core/event-bus';
 
-import { BaseButton } from './base-button';
 import styles from './base64-tooltip.module.scss';
 import { Icon } from './icon';
 
@@ -62,12 +61,12 @@ export function Base64Tooltip() {
     };
   }, []);
 
-  const copy = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(decodeText);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(decodeText);
       eventBus.emit(CMD.SHOW_MSG, { type: 'success', text: '复制成功' });
-    } else {
-      eventBus.emit(CMD.SHOW_MSG, { type: 'error', text: '复制失败！浏览器不支持！' });
+    } catch {
+      eventBus.emit(CMD.SHOW_MSG, { type: 'error', text: '复制失败，请重试或手动复制' });
     }
   };
 
@@ -91,7 +90,18 @@ export function Base64Tooltip() {
     >
       <div className={styles.head}>
         <Icon icon="ph:translate" />
-        Base64 解码
+        <span>Base64 解码</span>
+        {decodeText && (
+          <button
+            type="button"
+            className={styles.copy}
+            aria-label="复制解码内容"
+            title="复制解码内容"
+            onClick={copy}
+          >
+            <Icon icon="ph:copy" />
+          </button>
+        )}
       </div>
       {!decodeText ? (
         <>
@@ -103,12 +113,7 @@ export function Base64Tooltip() {
           </div>
         </>
       ) : (
-        <>
-          <div className={styles.result}>{decodeText}</div>
-          <BaseButton className={styles.btn} size="small" onClick={copy}>
-            点击复制
-          </BaseButton>
-        </>
+        <div className={styles.result}>{decodeText}</div>
       )}
     </div>
   );

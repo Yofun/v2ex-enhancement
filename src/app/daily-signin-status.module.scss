@@ -1,0 +1,61 @@
+.host {
+  order: 1;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-top: 1px solid var(--v2n-border);
+  color: var(--color-font);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.caption,
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+
+  svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.caption {
+  white-space: nowrap;
+}
+
+.signed {
+  color: var(--v2n-success);
+}
+
+.row .status {
+  justify-content: flex-end;
+  color: var(--color-font);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-active);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-active);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+}
+
+.days {
+  color: var(--color-gray);
+  white-space: nowrap;
+}

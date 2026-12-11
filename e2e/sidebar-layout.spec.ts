@@ -8,6 +8,52 @@ const screenshots = resolve(import.meta.dirname, '../output/playwright');
 const longTitle =
   '较长的主题标题仍然可以完整读取，卡片内只显示两行摘要，避免单个条目占据过多空间。';
 
+test('左侧菜单分组清晰，长节点名不会溢出，短窗口中底部入口始终可用', async ({ browser }) => {
+  const s = await openSession(browser, {
+    kind: 'full',
+    siteStyles: true,
+    configUser: 'tester',
+    config: { autoSignin: false },
+  });
+  try {
+    const links = Array.from(
+      { length: 8 },
+      (_, index) =>
+        `<a href="/go/node${index}">${index === 0 ? '一个名字比较长但需要完整显示的收藏节点' : `收藏节点 ${index}`}</a>`,
+    ).join('');
+    const html = asLoggedIn(fixture('home.html')).replace(
+      '<div id="Rightbar">',
+      `<div id="Rightbar"><div class="box"><div id="nodes-sidebar">${links}</div></div>`,
+    );
+    await s.page.setViewportSize({ width: 1280, height: 440 });
+    await s.goto('/', html);
+    const sidebar = s.page.getByRole('navigation', { name: '社区导航' });
+    await expect(sidebar.getByRole('region', { name: '社区', exact: true })).toBeVisible();
+    await expect(sidebar.getByRole('region', { name: '个人', exact: true })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: '发现', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(await sidebar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const button = sidebar.getByRole('button', { name: '浏览全部节点' });
+    const before = await button.boundingBox();
+    expect(before!.y + before!.height).toBeLessThan(440);
+    const groups = sidebar.locator('.v2n-sidebar-groups');
+    expect(await groups.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    await groups.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    expect(await button.boundingBox()).toEqual(before);
+    await button.click();
+    await expect(s.page.getByRole('dialog', { name: '探索节点' })).toBeVisible();
+    await s.page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+    expect(s.errors).toEqual([]);
+  } finally {
+    await s.close();
+  }
+});
+
 // 复现原站 250px 活跃度条和异步最近浏览组件中的 sep20。
 function sidebarFixture() {
   return asLoggedIn(fixture('home.html')).replace(

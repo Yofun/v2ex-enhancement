@@ -150,7 +150,8 @@ function paletteCss(p: ThemePalette): string {
 export function buildThemeCss(theme: ThemeDefinition): string {
   const { appearance: a } = theme;
   const fonts = {
-    serif: '"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif',
+    // 西文优先使用字面更饱满的 Georgia，汉字回退到宋体，避免同字号下英文显小。
+    serif: 'Georgia,"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif',
     sans: '-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
   };
   const font = fonts[a.headingFont];

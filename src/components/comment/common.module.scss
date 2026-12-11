@@ -35,6 +35,11 @@
   color: var(--v2n-danger);
 }
 
+.replyCount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
 .owner {
   display: inline-block;
   background-color: var(--color-active-soft);

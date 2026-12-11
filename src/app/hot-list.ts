@@ -53,6 +53,11 @@ function hotItemHtml(v: HotItem): string {
 
 /** 用历史最热数据替换页面上的主题列表（插在 #app 之后，保持原顺序） */
 export function renderHotList(list: HotItem[]): void {
+  const region = document.getElementById('v2n-home-topics');
+  if (region) {
+    region.innerHTML = list.map(hotItemHtml).join('');
+    return;
+  }
   document.querySelectorAll('.cell.item.post-item').forEach((el) => el.remove());
   const anchor = document.querySelector('#app');
   if (!anchor) return;

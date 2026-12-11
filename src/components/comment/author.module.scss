@@ -116,9 +116,11 @@
 .author .addTag {
   --tool-height: 1.8rem;
   --tool-icon-size: 1.2rem;
-}
-.author:hover .addTag,
-.author:focus-within .addTag {
-  opacity: 1;
-  pointer-events: auto;
+
+  :global([data-reply-entry]:hover) &,
+  :global([data-reply-entry]:focus-within) &,
+  &[aria-expanded='true'] {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }

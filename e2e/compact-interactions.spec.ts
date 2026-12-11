@@ -103,8 +103,16 @@ test('详情操作栏紧凑，附言内嵌，hover 只强调按钮并保留内�
     const author = row.locator(':scope > [data-reply-entry] > [data-reply-author]');
     await author.scrollIntoViewIfNeeded();
     const before = await row.boundingBox();
-    await author.hover();
-    await expect(row.locator('[class*="_actions_"]').first()).toBeVisible();
+    const entry = row.locator(':scope > [data-reply-entry]');
+    const actions = entry.locator('[class*="_actions_"]');
+    const addTag = author.getByRole('button', { name: '添加标签', exact: true });
+    await s.page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+    await s.page.mouse.move(0, 0);
+    await expect(actions).toHaveCSS('opacity', '0');
+    await expect(addTag).toHaveCSS('opacity', '0');
+    await entry.locator('[data-reply-body] > .reply_content').hover();
+    await expect(actions).toHaveCSS('opacity', '1');
+    await expect(addTag).toHaveCSS('opacity', '1');
     await expect(row).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     const padding = await row.evaluate((el) => ({
       x: parseFloat(getComputedStyle(el).paddingLeft),
@@ -112,7 +120,6 @@ test('详情操作栏紧凑，附言内嵌，hover 只强调按钮并保留内�
     }));
     expect(padding.x).toBeGreaterThanOrEqual(8);
     expect(padding.y).toBeGreaterThanOrEqual(8);
-    const addTag = author.getByRole('button', { name: '添加标签', exact: true });
     await expect(addTag).toHaveText('');
     const tagRect = (await addTag.boundingBox())!;
     expect(tagRect.width).toBe(tagRect.height);
@@ -120,6 +127,10 @@ test('详情操作栏紧凑，附言内嵌，hover 只强调按钮并保留内�
     await reply.hover();
     await expect(reply).toHaveCSS('background-color', 'rgb(237, 242, 255)');
     expect(await row.boundingBox()).toEqual(before);
+    await s.page.mouse.move(0, 0);
+    await addTag.focus();
+    await expect(actions).toHaveCSS('opacity', '1');
+    await expect(addTag).toHaveCSS('opacity', '1');
     expect(s.errors).toEqual([]);
   } finally {
     await s.close();

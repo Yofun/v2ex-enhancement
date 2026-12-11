@@ -38,19 +38,27 @@ export function ReplyActions({ comment, type, onReply, onHide }: ReplyActionsPro
 
   return (
     <div className={styles.footer} data-reply-footer>
-      <span className={`ago ${styles.date}`}>{comment.date}</span>
+      <div className={styles.controls}>
+        <span className={`ago ${styles.date}`}>{comment.date}</span>
+        <span
+          className={`${styles.thanks} ${comment.thankCount || comment.isThanked ? styles.hasThanks : ''}`}
+          data-reply-rating
+          data-thanked={comment.isThanked || undefined}
+        >
+          <Point
+            item={comment}
+            apiUrl={`reply/${comment.id}`}
+            variant="reply"
+            onAddThank={() =>
+              eventBus.emit(CMD.CHANGE_COMMENT_THANK, { id: comment.id, type: 'add' })
+            }
+            onRecallThank={() =>
+              eventBus.emit(CMD.CHANGE_COMMENT_THANK, { id: comment.id, type: 'recall' })
+            }
+          />
+        </span>
+      </div>
       <div className={styles.actions}>
-        <Point
-          item={comment}
-          apiUrl={`reply/${comment.id}`}
-          variant="reply"
-          onAddThank={() =>
-            eventBus.emit(CMD.CHANGE_COMMENT_THANK, { id: comment.id, type: 'add' })
-          }
-          onRecallThank={() =>
-            eventBus.emit(CMD.CHANGE_COMMENT_THANK, { id: comment.id, type: 'recall' })
-          }
-        />
         <button
           type="button"
           className={common.tool}

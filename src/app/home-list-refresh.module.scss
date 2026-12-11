@@ -1,0 +1,81 @@
+.actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  float: right;
+  margin-left: auto;
+  padding-left: 8px;
+}
+
+.error {
+  color: var(--v2n-danger);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-font);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 150ms,
+    background-color 150ms;
+
+  svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover:not(:disabled) {
+    color: var(--color-active);
+    background: var(--color-active-soft);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-active);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    color: var(--color-gray);
+    cursor: wait;
+  }
+}
+
+.spinning {
+  animation: refresh-spin 1s linear infinite;
+}
+
+@keyframes refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refresh {
+    transition: none;
+  }
+
+  .spinning {
+    animation: none;
+  }
+}

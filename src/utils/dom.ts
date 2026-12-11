@@ -15,8 +15,8 @@ export function genDomFromHtmlString(htmlText: string): HTMLElement {
 }
 
 /** 请求页面并解析成 DOM，替代原来的 `$.get(url).then(r => $(r.match(body)[0]))` */
-export async function fetchBody(url: string): Promise<HTMLElement> {
-  const res = await fetch(url);
+export async function fetchBody(url: string, options?: RequestInit): Promise<HTMLElement> {
+  const res = await fetch(url, options);
   if (!res.ok)
     throw Object.assign(new Error(`[V2EX enhancement] 请求失败 ${res.status}`), {
       status: res.status,

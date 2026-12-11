@@ -16,12 +16,23 @@ const ICONS = [
   'plus',
   'github-logo',
   'translate',
+  'copy',
   'trash',
   'question',
   'palette',
   'compass',
   'bell',
   'wrench',
+  // 顶栏账号导航
+  'user-circle',
+  'notebook',
+  'planet',
+  'gear-six',
+  'sign-out',
+  // 侧栏导航
+  'hash',
+  'chat-text',
+  'squares-four',
   // 方向 / 展开收起
   'caret-up',
   'caret-down',

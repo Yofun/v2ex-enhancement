@@ -34,11 +34,13 @@ import styles from './app.module.scss';
 import { AppContext, type AppContextValue } from './app-context';
 import { Calendar, type CalendarState } from './calendar';
 import { CompactShell } from './compact-shell';
+import { DailySigninStatus } from './daily-signin-status';
 const log = createLogger('app');
 
 import { createLogger } from '@/utils/logger';
 
 import { HOME_THEME_KEY } from './early';
+import { HomeListRefresh } from './home-list-refresh';
 import { type HotItem, renderHotList } from './hot-list';
 import { deleteNotification, fetchNotificationPage, replaceNoticeEntry } from './notifications';
 
@@ -757,6 +759,8 @@ export function App() {
   return (
     <AppContext.Provider value={contextValue}>
       <CompactShell />
+      <HomeListRefresh />
+      <DailySigninStatus />
       <Setting show={configModalShow} onUpdateShow={setConfigModalShow} />
       <PostDetail
         modelValue={show}

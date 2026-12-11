@@ -82,6 +82,13 @@ for (const viewType of ['table', 'simple'] as const) {
         ).toHaveCSS('width', '24px');
       }
       const grandBody = grand.locator(':scope > [data-reply-entry] > [data-reply-body]');
+      await s.page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+      await grandBody.hover();
+      await expect(grandBody.locator('[class*="_actions_"]')).toHaveCSS('opacity', '1');
+      for (const ancestor of [root, child])
+        await expect(
+          ancestor.locator(':scope > [data-reply-entry] [class*="_actions_"]'),
+        ).toHaveCSS('opacity', '0');
       await grandBody.getByRole('button', { name: '回复', exact: true }).click();
       const draft = grandBody.getByRole('textbox', { name: '回复内容', exact: true });
       await draft.fill('折叠后保留这份草稿');
@@ -111,7 +118,7 @@ for (const viewType of ['table', 'simple'] as const) {
   });
 }
 
-test('正文下方常驻感谢与回复，更多菜单支持外部点击、Esc 和隐藏确认', async ({ browser }) => {
+test('正文下方感谢与回复可用，更多菜单支持外部点击、Esc 和隐藏确认', async ({ browser }) => {
   const s = await openSession(browser, {
     kind: 'full',
     siteStyles: true,
@@ -129,14 +136,17 @@ test('正文下方常驻感谢与回复，更多菜单支持外部点击、Esc �
     const ownBody = row.locator(':scope > [data-reply-entry] > [data-reply-body]');
     const reply = ownBody.getByRole('button', { name: '回复', exact: true });
     const thanks = ownBody.getByRole('button', { name: /感谢这条回复，\d+ 次/ });
+    await ownBody.hover();
     await expect(thanks).toBeVisible();
     await reply.click();
     await expect(ownBody.locator('textarea')).toBeVisible();
     await ownBody.getByText('关闭', { exact: true }).click();
+    await ownBody.hover();
     await thanks.click();
     await expect(s.page.getByText(/确认花费 10 个铜币/)).toBeVisible();
     await s.page.getByText('取消', { exact: true }).click();
     const more = ownBody.getByRole('button', { name: '更多回复操作', exact: true });
+    await ownBody.hover();
     await more.click();
     await expect(ownBody.getByRole('button', { name: '隐藏', exact: true })).toBeVisible();
     await row.locator('strong a').first().focus();
@@ -151,6 +161,7 @@ test('正文下方常驻感谢与回复，更多菜单支持外部点击、Esc �
     await s.page.getByText('取消', { exact: true }).click();
     expect(s.requests.some((r) => r.url.includes('/ignore/reply/'))).toBe(false);
     // 确认按钮位于菜单外；菜单收起后确认回调仍然需要有效。
+    await ownBody.hover();
     await more.click();
     await ownBody.getByRole('button', { name: '隐藏', exact: true }).click();
     await s.page.getByText('确认', { exact: true }).click();
@@ -182,10 +193,18 @@ test('高赞回复共用回复树布局，夜间保持清晰文字且不会横�
     const card = heading.locator('..').locator('..');
     const row = card.locator('[data-floor]').first();
     await expect(row).toBeVisible();
+    await s.page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+    await s.page.mouse.move(0, 0);
+    const entry = row.locator(':scope > [data-reply-entry]');
+    await expect(entry.locator('[data-reply-rating]')).toHaveCSS('opacity', '1');
+    await expect(entry.locator('[data-reply-rating]')).toContainText(/\d+/);
+    await expect(entry.locator('[class*="_actions_"]')).toHaveCSS('opacity', '0');
+    await row.screenshot({ path: `${screenshots}/reply-thanks-default.png` });
     await expect(row.locator('strong a').first()).toHaveCSS('color', 'rgb(243, 244, 246)');
     const more = row
       .locator(':scope > [data-reply-entry] > [data-reply-body]')
       .getByRole('button', { name: '更多回复操作', exact: true });
+    await row.locator(':scope > [data-reply-entry] > [data-reply-body]').hover();
     await more.click();
     await expect(
       row.getByRole('button', { name: '跳转到原楼层', exact: true }).first(),

@@ -1,26 +1,14 @@
 .footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-  min-height: 2.4rem;
-  margin-top: 0.2rem;
-}
-.date {
-  min-width: 0;
-  color: var(--color-gray);
-  font-size: 1.2rem;
-  line-height: 1.5;
-}
-.actions {
   --tool-height: 2.4rem;
   --tool-pad-x: 0.6rem;
   --tool-radius: 0.4rem;
   --tool-icon-size: 1.4rem;
   display: flex;
   align-items: center;
-  flex: none;
-  gap: 0.5rem;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 2.4rem;
+  margin-top: 0.2rem;
   color: var(--color-gray);
   font-size: 1.2rem;
 
@@ -34,6 +22,56 @@
       outline-offset: 2px;
     }
   }
+}
+.date {
+  min-width: 0;
+  color: var(--color-gray);
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0.5rem;
+}
+.thanks,
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  // 预留位置，悬停显示操作时不改变赞数和时间的位置。
+  opacity: 0;
+  pointer-events: none;
+
+  :global([data-reply-entry]:hover) &,
+  :global([data-reply-entry]:focus-within) &,
+  &:has([aria-expanded='true']) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.thanks.hasThanks {
+  opacity: 1;
+  pointer-events: auto;
+}
+.thanks {
+  --tool-height: 2rem;
+  --tool-pad-x: 0.3rem;
+  --tool-icon-size: 1.2rem;
+
+  &::before {
+    content: '·';
+    color: var(--color-gray);
+  }
+
+  &[data-thanked='true'] {
+    color: var(--v2n-danger);
+  }
+}
+.actions {
+  flex: none;
+  margin-left: auto;
 }
 .more {
   position: relative;
