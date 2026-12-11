@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.8](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.7...v0.4.8) (2026-12-11)
+
+### Features
+
+* refine navigation, sidebars and reply interactions ([f063f8e](https://github.com/Yofun/v2ex-enhancement/commit/f063f8e0ca2f7879261e04c00aea7f1e06a4b6dd))
+
 ## [0.4.7](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.6...v0.4.7) (2026-12-10)
 
 ### Bug Fixes
