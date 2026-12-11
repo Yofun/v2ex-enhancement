@@ -1,0 +1,333 @@
+// 原生账号设置：只作用于设置页，脚本自己的设置弹框不受影响。
+html.v2n-compact.v2n-settings-page {
+  --color-blue: var(--color-active);
+  --color-graphite: var(--color-font-pure);
+
+  #Main > .box {
+    > .page-content-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 56px;
+      padding: 12px 18px;
+      box-sizing: border-box;
+      background: var(--v2n-card-bg);
+
+      img {
+        width: 28px;
+        height: 28px;
+      }
+      h2 {
+        margin: 0;
+        color: var(--color-font-pure);
+        font-size: 18px;
+        line-height: 1.5;
+        font-weight: 600;
+      }
+    }
+    > .inner {
+      padding: 10px 18px 16px;
+      color: var(--color-font-8);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+  }
+
+  [data-v2n-settings-tabs] {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 10px 14px;
+    background: var(--v2n-card-bg);
+
+    a.tab,
+    a.tab_current {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      margin: 0;
+      padding: 0 9px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--color-font);
+      font-size: 12px;
+      text-decoration: none;
+      white-space: nowrap;
+      box-sizing: border-box;
+
+      &:hover {
+        background: var(--v2n-card-hover);
+        color: var(--color-font-pure);
+      }
+    }
+    a[aria-current='page'] {
+      background: var(--color-active-soft);
+      color: var(--color-active);
+      font-weight: 600;
+    }
+  }
+
+  #Main {
+    [data-v2n-settings-table] {
+      width: 100%;
+      table-layout: fixed;
+      border-spacing: 0;
+      col:first-child {
+        width: 152px;
+      }
+      td {
+        padding: 5px 0;
+        text-align: left;
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      td:first-child:not([colspan]) {
+        width: 136px;
+        padding-right: 16px;
+        color: var(--color-font);
+      }
+      td:last-child:not(:first-child) {
+        width: auto;
+      }
+      .rt-picker-label {
+        vertical-align: top;
+        padding-top: 10px;
+      }
+      .avatar {
+        width: 28px !important;
+        height: 28px !important;
+        max-height: none !important;
+        object-fit: cover;
+        border-radius: 4px;
+      }
+      [data-v2n-settings-note] td {
+        padding-top: 0;
+        color: var(--color-gray);
+        font-size: 12px;
+      }
+      [data-v2n-settings-actions] td {
+        padding-top: 16px;
+      }
+      .v2n-settings-section td {
+        padding: 14px 0 6px;
+      }
+      .v2n-settings-section:first-child td {
+        padding-top: 4px;
+      }
+      h3 {
+        margin: 0;
+        color: var(--color-font-pure);
+        font-size: 13px;
+        line-height: 1.6;
+        font-weight: 600;
+      }
+    }
+
+    form {
+      input:is([type='text'], [type='email'], [type='password'], [type='url'], [type='number']),
+      select:not(.select2-hidden-accessible),
+      textarea {
+        width: 100%;
+        max-width: 360px;
+        min-height: 34px;
+        padding: 6px 10px;
+        border: 1px solid var(--color-input-border);
+        border-radius: 5px;
+        box-sizing: border-box;
+        background: var(--color-input-bg);
+        color: var(--color-font-pure);
+        box-shadow: none;
+        font: inherit;
+        font-size: 13px;
+        line-height: 1.5;
+        &:hover {
+          border-color: var(--color-input-border-hover);
+        }
+        &:focus-visible {
+          border-color: var(--color-active);
+          outline: 2px solid var(--color-active-soft);
+          outline-offset: 1px;
+        }
+      }
+      select[name='list_rich'] {
+        width: auto;
+        min-width: 90px;
+      }
+      textarea {
+        display: block;
+        max-width: 100%;
+        height: 140px;
+        min-height: 120px;
+        resize: vertical;
+      }
+      textarea[name='my_css'] {
+        font-family: var(--code-font, ui-monospace, SFMono-Regular, Menlo, monospace);
+        font-size: 12px;
+        tab-size: 2;
+      }
+      input[type='submit'],
+      button[type='submit'] {
+        min-height: 34px;
+        padding: 6px 16px;
+        border: 1px solid var(--color-active);
+        border-radius: 5px;
+        background: var(--color-active);
+        color: var(--color-on-active);
+        box-shadow: none;
+        text-shadow: none;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        &:hover {
+          filter: brightness(0.96);
+        }
+      }
+      .gray,
+      .fade {
+        color: var(--color-gray);
+        font-size: 12px;
+      }
+      .green {
+        color: var(--v2n-success);
+      }
+      a:not(.button) {
+        color: var(--color-active);
+        text-decoration: none;
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+
+    .rt-picker {
+      gap: 10px;
+      margin: 0;
+      max-width: none;
+    }
+    .rt-pick-art {
+      background: var(--v2n-card-alt);
+      border-color: var(--v2n-border);
+      border-radius: 5px;
+    }
+    .rt-pick-name {
+      margin-top: 5px;
+      color: var(--color-font);
+      font-size: 12px;
+    }
+    .rt-pick-note {
+      color: var(--color-gray);
+      font-size: 12px;
+    }
+    .rt-pick input:checked + .rt-pick-art {
+      border-color: var(--color-active);
+      box-shadow: 0 0 0 1px var(--color-active);
+    }
+    .rt-pick input:checked + .rt-pick-art::after {
+      top: 4px;
+      right: 4px;
+      width: 14px;
+      height: 14px;
+      background-color: var(--color-active);
+      box-shadow: none;
+    }
+    .rt-pick-help {
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .flex-one-row {
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+    }
+    .onoffswitch {
+      width: 36px;
+      min-width: 36px;
+      max-width: 36px;
+      flex: none;
+      input[type='checkbox'] {
+        display: block;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        opacity: 0;
+      }
+      label {
+        position: relative;
+        height: 20px;
+        border-radius: 10px;
+        background: var(--color-swtich-bg);
+        .frame {
+          display: none;
+        }
+        .switch {
+          width: 14px;
+          height: 14px;
+          margin: 3px;
+          left: 0;
+          border-radius: 50%;
+          background: var(--v2n-card-bg);
+        }
+      }
+      input:checked + label {
+        background: var(--color-active);
+        .switch {
+          left: 16px;
+          background: var(--color-on-active);
+        }
+      }
+      input:focus-visible + label {
+        outline: 2px solid var(--color-active);
+        outline-offset: 3px;
+      }
+    }
+    .select2-container {
+      max-width: 100%;
+    }
+  }
+
+  .select2-container--default {
+    font-size: 13px;
+    .select2-selection--single {
+      height: 34px;
+      border: 1px solid var(--color-input-border);
+      border-radius: 5px;
+      background: var(--color-input-bg);
+      .select2-selection__rendered {
+        padding-left: 10px;
+        color: var(--color-font-pure);
+        line-height: 32px;
+      }
+      .select2-selection__arrow {
+        height: 32px;
+      }
+    }
+    .select2-dropdown {
+      border-color: var(--color-input-border);
+      border-radius: 5px;
+      background: var(--v2n-card-bg);
+      color: var(--color-font-pure);
+    }
+    .select2-results__option--selected {
+      background: var(--v2n-card-alt);
+    }
+    .select2-results__option--highlighted.select2-results__option--selectable {
+      background: var(--color-active-soft);
+      color: var(--color-active);
+    }
+    .select2-search--dropdown .select2-search__field {
+      padding: 6px 8px;
+      border: 1px solid var(--color-input-border);
+      border-radius: 4px;
+      background: var(--color-input-bg);
+      color: var(--color-font-pure);
+      font: inherit;
+    }
+  }
+}

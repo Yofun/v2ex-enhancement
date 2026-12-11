@@ -6,6 +6,7 @@ import { Icon } from '@/components/base/icon';
 import { session } from '@/core/session';
 import { usePageScrollLock } from '@/hooks/use-page-scroll-lock';
 import { startNodeSidebarTheme } from '@/services/node-sidebar-theme';
+import { enhanceSettingsPage } from '@/services/settings-page';
 import { startSidebarScroll } from '@/services/sidebar-scroll';
 
 import { useApp } from './app-context';
@@ -57,6 +58,10 @@ export function CompactShell() {
   const [unread, setUnread] = useState(0);
   const open = enabled && directoryOpen;
   usePageScrollLock(open);
+
+  useLayoutEffect(() => {
+    if (enabled && /^\/settings(?:\/|$)/.test(location.pathname)) return enhanceSettingsPage();
+  }, [enabled]);
 
   useEffect(() => {
     if (enabled) return startNodeSidebarTheme();

@@ -25,6 +25,7 @@ export function earlyBoot(): () => void {
   const compactOn =
     localStorage.getItem(HOME_THEME_KEY) !== '0' &&
     (['/', '/recent', '/changes', '/v2hot'].includes(location.pathname) ||
+      /^\/settings(?:\/|$)/.test(location.pathname) ||
       /^\/(go|member|t)\//.test(location.pathname));
   const nightCached = localStorage.getItem(NIGHT_KEY) === '1';
   let addedDark = false;
@@ -34,6 +35,8 @@ export function earlyBoot(): () => void {
     if (!root) return false;
     if (homeOn) root.classList.add('v2n-home');
     if (compactOn) root.classList.add('v2n-compact');
+    if (compactOn && /^\/settings(?:\/|$)/.test(location.pathname))
+      root.classList.add('v2n-settings-page');
     const hasSiteTheme = ['light', 'dark', 'auto'].includes(root.dataset.siteTheme ?? '');
     const night = hasSiteTheme ? readSiteNight() : nightCached || readSiteNight();
     if (night) {
@@ -57,6 +60,7 @@ export function earlyBoot(): () => void {
     applyTheme(null);
     document.documentElement?.classList.remove('v2n-home');
     document.documentElement?.classList.remove('v2n-compact');
+    document.documentElement?.classList.remove('v2n-settings-page');
     if (addedDark) document.documentElement?.classList.remove('dark');
   };
 }

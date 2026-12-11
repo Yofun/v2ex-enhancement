@@ -5,6 +5,7 @@ export enum PageType {
   Member = 'Member',
   Changes = 'Changes',
   Hot = 'Hot',
+  Settings = 'Settings',
 }
 
 export enum CommentDisplayType {

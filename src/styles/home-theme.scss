@@ -3,6 +3,7 @@
 @use './theme-backgrounds';
 @use './compact-header';
 @use './compact-sidebar';
+@use './settings-page';
 
 // 紧凑 A：宿主使用 px；组件仍使用 10px 基准的 rem。只接管脚本支持的桌面页面。
 html.v2n-compact {

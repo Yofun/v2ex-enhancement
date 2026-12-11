@@ -405,6 +405,7 @@ export function App() {
       case PageType.Node:
       case PageType.Home:
       case PageType.Changes:
+      case PageType.Settings:
         return;
       case PageType.Hot: {
         const date = a.search.replace('?', '');
