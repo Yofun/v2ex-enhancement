@@ -1,44 +1,53 @@
 # V2EX Enhancement
 
-一个 Tampermonkey 用户脚本，增强 [V2EX](https://www.v2ex.com/) 的浏览体验：紧凑列表、帖子详情浮层、楼中楼评论、用户标签、自动签到等。
+一款用于 [V2EX 桌面网页版](https://www.v2ex.com/) 的非官方油猴脚本。点开帖子就能在当前列表上方阅读正文，顺着楼中楼看完一段对话，关掉浮层就能从原来的位置继续浏览。
 
-基于 [V2Next](https://github.com/zyronon/V2Next) 10.31 还原为 **React + TypeScript + Vite**，使用 `vite-plugin-monkey` 构建为单个 `.user.js` 文件，并通过 Playwright 与原脚本做对照测试，保证行为一致。构建产物由 CI 生成并发布到 GitHub Releases。
+**[安装最新版](https://github.com/Yofun/v2ex-enhancement/releases/latest/download/v2ex-enhancement.user.js)** · [版本下载](https://github.com/Yofun/v2ex-enhancement/releases) · [更新记录](CHANGELOG.md) · [主题配置](themes/README.md)
 
-## 功能特性
+![Butter Hatch 浅色首页，左侧是常用节点，中间是主题列表，右侧是签到状态和今日热议](docs/images/butter-hatch-home.png)
 
-- **紧凑 A 主题** —— 三栏导航、64px 顶栏、16px 话题标题与 12px 辅助文字；首页、最新主题、节点页统一配色，完整节点导航按需打开
-- **列表视图** —— 表格 / 简洁；点击主题标题查看详情
-- **帖子详情浮层** —— 在首页、节点页、用户页点击主题，直接在列表上方的浮层里查看，不跳转页面；可配置空格键关闭、新标签页打开
-- **楼中楼评论** —— 多种评论展示方式（楼中楼 / 楼中楼隐藏 @ / 嵌套 / 感谢排序 / V2EX 原版 / 只看楼主），自动合并多页回复
-- **热门回复** —— 按感谢数展示热门回复，数量和阈值可配置
-- **回复编辑器** —— 表情选择、`@` 用户补全、回复楼层引用、图片粘贴/上传
-- **用户标签** —— 给用户打标签，数据保存在 V2EX 记事本中
-- **阅读辅助** —— 记住已读楼层并自动跳转、正文过长自动折叠、选中文本 Base64 解码、图片链接自动转图片
-- **通知** —— 提醒页接管、未读数标题提示与闪烁、定时检查、钉钉 Webhook 推送
-- **自动签到** —— 登录后自动领取每日登录奖励
-- **历史最热** —— 首页「最热」标签下的昨天/前天/3 天/7 天/30 天最热
-- **外观** —— 冷白与蓝色的紧凑阅读样式、夜间模式适配、自定义背景色、帖子页宽度；可在设置中关闭「紧凑布局」恢复宿主导航
-- **界面主题** —— 在设置中切换紧凑 A / 纸间 / GitHub / Nord，分别搭配波浪 / 纸纹 / 点阵 / 极光远山背景；官方 JSON 在 GitHub 的 `theme-configs` 分支按需加载，也支持自定义链接，含深浅配色、本地缓存和失败回退。配置与独立发布方式见 [themes/README.md](themes/README.md)
-- **设置面板** —— 页面右上角「脚本设置」，配置按用户保存在本地并同步到 V2EX 记事本
+_首页使用 Butter Hatch 主题。本文截图均在离线环境中生成，账号、头像、帖子和回复均为虚构示例。_
 
-## 安装
+## 安装与更新
 
-1. 安装 [Tampermonkey](https://www.tampermonkey.net/) 或 Violentmonkey
-2. 点击安装最新版：**[v2ex-enhancement.user.js](https://github.com/Yofun/v2ex-enhancement/releases/latest/download/v2ex-enhancement.user.js)**
-3. 打开 [V2EX](https://www.v2ex.com/) 即可使用，点击右上角「脚本设置」调整配置
+1. 在桌面浏览器中安装 [Tampermonkey](https://www.tampermonkey.net/) 或 [Violentmonkey](https://violentmonkey.github.io/)。
+2. 打开 [v2ex-enhancement.user.js](https://github.com/Yofun/v2ex-enhancement/releases/latest/download/v2ex-enhancement.user.js)，在脚本管理器中确认安装。
+3. 打开或刷新 [V2EX](https://www.v2ex.com/)，点击右上角的齿轮进入「脚本设置」。
 
-脚本头部声明了 `@updateURL`，脚本管理器会按其更新策略自动检查新版本。
+脚本只在带有右侧栏的桌面页面生效。若已安装 V2Next 或本项目的开发版，请先停用它们，避免重复加载。脚本管理器会按自己的更新策略检查新版本，安装地址保持不变。
 
-> 脚本只在 PC 端页面（存在 `#Rightbar`）生效，且不要与原版 V2Next 同时启用。
+## 浏览与回复
+
+- **浏览首页**　左侧固定常用入口和收藏节点。点击列表右上角的刷新图标，只更新主题列表。切到「最热」还能回看过去几天的热门讨论。
+- **阅读长帖**　在浮层或独立页面中阅读。多页回复可以合并，楼中楼用连线标出对话关系，点击「收起」即可跳过一段讨论。也可以按感谢数排序、只看楼主或切回原版排列。
+- **参与讨论**　回复时可引用楼层、补全 `@` 用户、选择表情或粘贴图片。给用户添加标签，方便下次认出对方。
+- **查看提醒**　顶栏显示未读数，个人卡片显示签到状态和今日活跃度。可以按需开启自动签到和钉钉提醒。
+
+![Nord 深色模式下的帖子详情浮层，两组楼中楼对话保留楼层号、回复连线和感谢数](docs/images/nord-thread.png)
+
+## 切换主题
+
+打开「脚本设置 → 外观 → 界面主题」，点击主题卡片即可切换。每套主题都有深浅两种配色，跟随 V2EX 的夜间模式。
+
+默认的 **紧凑 A** 使用冷白底色和靛蓝波浪。偏爱暖色可以试试宣纸山水与宋体排版的 **纸间**，或带手绘插画的 **Butter Hatch**。偏爱冷色可以选择带点阵背景的 **GitHub**，或带极光远山的 **Nord**。
+
+![纸间主题下的外观设置，展示五套主题、自定义主题入口和列表显示方式](docs/images/theme-picker.png)
+
+紧凑 A 和 Butter Hatch 随脚本提供。其他三套主题首次选择时从 GitHub 下载，之后使用浏览器缓存。点击「更新主题」可获取最新配色。要制作自己的主题，请参阅[主题配置说明](themes/README.md)。
+
+## 数据与隐私
+
+- 脚本按账号在浏览器本地保存设置。登录后，设置和启用的用户标签会同步到 V2EX 记事本。分享截图或配置前，请遮盖账号、头像、标签和 Webhook 地址。
+- 脚本管理器通过 jsDelivr 加载 React 和 React DOM。使用自定义主题时，浏览器会请求你填写的配置地址。
+- 回复编辑器通过 Imgur 上传图片。钉钉 Webhook 地址会随设置同步到 V2EX 记事本。有新的未读提醒时，脚本会向该地址发送未读数和时间。
 
 ## 开发
 
-### 环境
+项目基于 [V2Next](https://github.com/zyronon/V2Next) 10.31，以 React、TypeScript 和 Sass 实现，通过 Vite 和 `vite-plugin-monkey` 构建为单个用户脚本。
 
-- Node.js `20.19+` 或 `22.12+`（见 `.nvmrc`）
-- Corepack（随 Node 提供）
+### 本地调试
 
-### 启动
+使用 Node.js 20.19+ 或 22.12+，项目通过 Corepack 指定 Yarn 4.9.2。
 
 ```sh
 corepack enable
@@ -46,15 +55,9 @@ yarn install
 yarn start
 ```
 
-开发服务启动后，在脚本管理器中安装一次：
+服务启动后，打开 [开发脚本安装地址](http://127.0.0.1:5173/__vite-plugin-monkey.install.user.js)，只启用 `dev: V2EX Enhancement`。保持 Vite 运行，修改源码后即可在 V2EX 页面查看效果。若端口 5173 已被本项目占用，直接复用正在运行的服务即可。
 
-```text
-http://127.0.0.1:5173/__vite-plugin-monkey.install.user.js
-```
-
-保持 Vite 进程运行，访问 V2EX 后修改源码即可热更新。开发脚本显示为 `dev: V2EX Enhancement`，调试时只保留开发脚本启用，避免多份脚本同时执行。
-
-开发脚本是靠一个由脚本头（含 `@version`）哈希出来的 key 去找脚本管理器提供的 `GM_*` 接口的。**脚本头一变，已安装的开发脚本就对不上了**，表现是 `GM_xmlhttpRequest` 等接口静默失效（跨域请求退回成会被 CORS 拦下的 fetch）。发版（版本号变化）或改了 `vite.config.ts` 里的 `userscript` 配置之后，需要按上面的地址重新安装一次开发脚本。
+版本号或 `vite.config.ts` 中的 `userscript` 配置变更后，请重新安装开发脚本。开发环境按脚本头生成标识，旧标识会导致 `GM_xmlhttpRequest` 等接口失效。
 
 ### 构建
 
@@ -76,7 +79,7 @@ yarn e2e    # Playwright：以原版 V2Next 10.31 为基线做对照验证
 
 `yarn test` 和 `yarn e2e` 会先通过 `scripts/fetch-fixtures.mjs` 下载公开的 V2EX 页面快照到 `e2e/fixtures/`（已 gitignore，不入库）。
 
-紧凑主题另有独立回归用例，加载快照配套的 V2EX 原站 CSS，验证列表密度、节点面板、通知数、收藏和投票图标，以及弹层滚动：
+紧凑主题另有独立回归用例，加载快照配套的 V2EX 原站 CSS，验证列表密度、节点面板、通知数、收藏和投票图标，以及弹层滚动。
 
 ```sh
 yarn fixtures
@@ -85,6 +88,9 @@ yarn playwright test e2e/compact-theme.spec.ts e2e/preview-scroll.spec.ts
 ```
 
 视觉方案源稿保留在 `design/alternatives/`，正式运行使用 `src/app/compact-shell.tsx` 与 Sass 样式，不加载演示页面或其示例数据。
+
+<details>
+<summary>目录结构与原版差异</summary>
 
 ### 目录结构
 
@@ -115,9 +121,12 @@ scripts/           fixture 下载脚本
 - 修复了原脚本的几处 bug（请求挂起、`https://https://` 拼接、取消感谢计数等）
 - 去掉了安卓 App、官网等与本项目无关的入口
 
-## 发布流程
+</details>
 
-发布分为本地和 CI 两段：
+### 发布流程
+
+<details>
+<summary>查看本地发版与 GitHub Actions 流程</summary>
 
 | 步骤                                  | 位置 | 工具                                                   |
 | ------------------------------------- | ---- | ------------------------------------------------------ |
@@ -141,6 +150,8 @@ git push --follow-tags origin main
 
 CI 会校验 tag 与 `package.json` 版本一致，执行 `typecheck`、`lint`、`format:check` 和构建，然后用 `CHANGELOG.md` 里该版本的内容作为 Release 说明，并上传 `dist/v2ex-enhancement.user.js`。release-it 本身不会访问 GitHub API（`github.release = false`）。详细步骤见 [.agents/skills/release/SKILL.md](.agents/skills/release/SKILL.md)。
 
-## 许可
+</details>
 
-原脚本 V2Next 使用 GPL 许可。本仓库尚未声明 LICENSE，发布前请补充与之兼容的许可证。
+## 致谢与许可
+
+感谢 [V2Next](https://github.com/zyronon/V2Next) 提供原始实现。原脚本采用 GPL 许可，本仓库尚未单独声明许可证。
