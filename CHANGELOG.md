@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.9](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.8...v0.4.9) (2026-12-12)
+
+### Features
+
+* adapt native settings pages to compact themes ([9fb5e3f](https://github.com/Yofun/v2ex-enhancement/commit/9fb5e3faf3816faac35fd0c438d5d63a2b2a68b2))
+* add Butter Hatch theme, style the composer and refine empty replies ([08ffbd7](https://github.com/Yofun/v2ex-enhancement/commit/08ffbd728abe5f13a941ab89f27a69476ca0fc78))
+
 ## [0.4.8](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.7...v0.4.8) (2026-12-11)
 
 ### Features
