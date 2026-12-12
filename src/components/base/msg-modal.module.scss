@@ -1,11 +1,11 @@
 .msgs {
   position: fixed;
-  top: 8rem;
-  right: 2rem;
+  top: 16px;
+  right: 16px;
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
-  width: min(34.4rem, calc(100vw - 4rem));
+  width: min(34.4rem, calc(100vw - 32px));
   z-index: 9999;
   pointer-events: none;
 }

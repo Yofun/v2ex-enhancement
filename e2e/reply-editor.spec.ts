@@ -55,6 +55,18 @@ test('楼层回复编辑器紧凑，正文独立编辑，表情与提交仍携�
     await s.page.screenshot({ path: `${screenshots}/reply-editor-compact.png` });
     await send.click();
     await expect(input).toBeHidden();
+    const toast = s.page.locator('[data-message="回复成功"]');
+    await expect(toast.getByText('操作成功')).toHaveCSS('text-align', 'left');
+    await expect(toast.getByText('回复成功')).toHaveCSS('text-align', 'left');
+    const offset = () =>
+      toast.evaluate((el) => {
+        const { top, right } = el.getBoundingClientRect();
+        return [top, document.documentElement.clientWidth - right];
+      });
+    await expect.poll(offset).toEqual([16, 16]);
+    await s.page.locator('.comment-wrapper [data-floor]').last().scrollIntoViewIfNeeded();
+    expect(await offset()).toEqual([16, 16]);
+    await s.page.screenshot({ path: `${screenshots}/reply-toast.png` });
     const request = s.requests.find((r) => r.method === 'POST' && r.url.endsWith('/t/1252074'));
     expect(new URLSearchParams(request!.body!).get('content')).toBe(
       `@${username} #${floor} 这是新的回复正文`,
