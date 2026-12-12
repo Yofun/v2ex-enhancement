@@ -1,4 +1,24 @@
 .displayType {
+  :global(html.v2n-compact[data-v2n-theme='butter-hatch']) & {
+    background: transparent;
+    gap: 1.8rem;
+    padding: 0;
+    .type {
+      padding: 0;
+      color: var(--color-gray);
+      &:hover {
+        color: var(--color-font-pure);
+      }
+      &.active {
+        color: var(--color-font-pure);
+        background: transparent;
+        box-shadow: none;
+        font-weight: bold;
+        text-decoration: underline wavy currentColor 1.5px;
+        text-underline-offset: 6px;
+      }
+    }
+  }
   height: 3rem;
   padding: 0 0.3rem;
   background: var(--color-third-bg);

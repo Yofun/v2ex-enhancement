@@ -78,6 +78,52 @@ function sidebarFixture() {
   );
 }
 
+test('Butter Hatch：切换保留原生活跃度，个人信息使用浅米色面板', async ({ browser }) => {
+  const s = await openSession(browser, {
+    kind: 'full',
+    siteStyles: true,
+    configUser: 'tester',
+    config: { autoSignin: false },
+  });
+  try {
+    await s.page.setViewportSize({ width: 1440, height: 960 });
+    await s.goto(
+      '/',
+      sidebarFixture().replace(
+        'class="member-activity-fourth" style="width:100%"',
+        'class="member-activity-fourth" style="width:37%"',
+      ),
+    );
+    const settings = s.page.getByRole('link', { name: '脚本设置', exact: true });
+    await settings.click();
+    await s.page.getByRole('button', { name: '选择 Butter Hatch' }).click();
+    const card = s.page.locator('#qa-profile');
+    await expect(card).toHaveCSS('background-color', 'rgb(247, 245, 236)');
+    await expect(card).toHaveCSS('box-shadow', 'none');
+    await s.page.mouse.click(20, 200);
+    await expect(s.page.getByRole('region', { name: '主题设置' })).toBeHidden();
+    const fill = card.locator('.member-activity-fourth');
+    expect(
+      await fill.evaluate(
+        (el) => el.getBoundingClientRect().width / el.parentElement!.getBoundingClientRect().width,
+      ),
+    ).toBeCloseTo(0.37, 2);
+    await s.page.screenshot({ path: screenshots + '/butter-hatch-home.png' });
+    await s.page.setViewportSize({ width: 1040, height: 760 });
+    const count = s.page.locator('#Main .cell.item a[class^="count_"]').first();
+    await expect(count).toHaveCSS('white-space', 'nowrap');
+    expect(await s.page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      1040,
+    );
+    await settings.click();
+    await s.page.getByRole('button', { name: '选择 紧凑 A' }).click();
+    await expect(s.page.locator('html')).not.toHaveAttribute('data-v2n-theme', 'butter-hatch');
+    expect(s.errors).toEqual([]);
+  } finally {
+    await s.close();
+  }
+});
+
 for (const variant of ['default', 'paper-light', 'paper-dark'] as const) {
   test(`个人卡片进度条自适应且内嵌间距一致，异步面板不重复留白：${variant}`, async ({
     browser,

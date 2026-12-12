@@ -247,7 +247,8 @@ async function init($section: HTMLElement): Promise<void> {
       handleMemberPage($section);
       break;
     case PageType.Settings:
-      // 设置表单保留原站提交、验证和控件事件，只增加公共外壳和视觉适配。
+    case PageType.Write:
+      // 设置和发帖表单保留原站提交、验证和控件事件。
       document.querySelector('#Main > .box')?.after($section);
       session.stopMe = true;
       send({ type: 'syncData' });

@@ -23,6 +23,9 @@ describe('checkPageType', () => {
     ['https://www.v2ex.com/go/programmer', PageType.Node],
     ['https://www.v2ex.com/go/programmer?p=2', PageType.Node],
     ['https://www.v2ex.com/settings', PageType.Settings],
+    ['https://www.v2ex.com/write', PageType.Write],
+    ['https://www.v2ex.com/write?node=programmer', PageType.Write],
+    ['https://www.v2ex.com/write/', PageType.Write],
     ['https://www.v2ex.com/settings/profile', PageType.Settings],
     ['https://www.v2ex.com/settings/social', PageType.Settings],
     ['https://www.v2ex.com/settings/password', PageType.Settings],
@@ -60,6 +63,7 @@ describe('checkPageType', () => {
       functions.checkPageType(url('https://www.v2ex.com/t/1252074/review')).pageType,
     ).toBeNull();
     expect(functions.checkPageType(url('https://www.v2ex.com/settings-other')).pageType).toBeNull();
+    expect(functions.checkPageType(url('https://www.v2ex.com/writer')).pageType).toBeNull();
   });
 });
 

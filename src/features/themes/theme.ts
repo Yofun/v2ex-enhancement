@@ -69,6 +69,7 @@ export async function loadTheme(
     } catch {
       /* 损坏快照不影响在线下载。 */
     }
+    if (official && 'bundled' in official) return parseTheme(official.bundled);
   }
   const text = await gmGetText(url, { timeout: 10000, anonymous: true });
   if (new TextEncoder().encode(text).byteLength > MAX_SIZE)
@@ -151,7 +152,10 @@ export function buildThemeCss(theme: ThemeDefinition): string {
   const { appearance: a } = theme;
   const fonts = {
     // 西文优先使用字面更饱满的 Georgia，汉字回退到宋体，避免同字号下英文显小。
-    serif: 'Georgia,"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif',
+    serif:
+      theme.id === 'butter-hatch'
+        ? 'Georgia,"PingFang SC","Microsoft YaHei",serif'
+        : 'Georgia,"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif',
     sans: '-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
   };
   const font = fonts[a.headingFont];

@@ -251,12 +251,18 @@
       }
 
       .noComments {
-        color: var(--color-font);
-        font-weight: 700;
-        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        color: var(--color-gray);
         width: 100%;
-        margin-bottom: 2rem;
+        padding: 2rem var(--post-inset);
         box-sizing: border-box;
+        svg {
+          width: 1.8rem;
+          height: 1.8rem;
+        }
       }
     }
     .callList {
@@ -574,6 +580,34 @@
     padding: 0.8rem var(--post-inset) 1.2rem;
   }
 
+  .firstReply {
+    padding-block: 1.4rem 0.2rem;
+    border: 0;
+    font-size: 1.2rem;
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      color: var(--color-font-pure);
+      font: inherit;
+      font-size: 1.6rem;
+      font-weight: 600;
+      svg {
+        width: 2rem;
+        height: 2rem;
+        color: var(--color-active);
+      }
+      &:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+    }
+  }
+
   .replySummary {
     display: flex;
     align-items: center;
@@ -597,6 +631,86 @@
     cursor: pointer;
     font-size: 2rem;
     display: flex;
+  }
+}
+
+:global(html.v2n-compact[data-v2n-theme='butter-hatch']) .postDetail {
+  .firstReply button svg {
+    filter: drop-shadow(2px 2px #f8e098);
+  }
+  .dialog,
+  .pageBar,
+  .topbar,
+  .myBox {
+    background: var(--color-main-bg);
+  }
+  .dialog {
+    box-shadow: 0 7px 24px #38332c29;
+  }
+  .backdrop {
+    background: rgba(30, 28, 25, 0.64);
+  }
+  .myBox,
+  .pageBar {
+    margin-bottom: 0;
+    border: none;
+    border-bottom: 1px solid var(--v2n-border);
+    border-radius: 0;
+  }
+  .pageBar {
+    top: 64px;
+    padding-inline: var(--post-inset);
+  }
+  .barBtn,
+  .toolBtn {
+    border-radius: 50%;
+    color: var(--color-font-pure);
+    &:hover {
+      background: var(--v2n-card-hover);
+    }
+  }
+  .jump input {
+    border: none;
+    background: transparent;
+    border-bottom: 1px solid var(--color-gray);
+    border-radius: 0;
+    &:focus {
+      border-color: var(--color-active);
+    }
+  }
+  .discussButton {
+    border-radius: 2rem;
+    padding-inline: 1.4rem;
+    font-weight: 600;
+  }
+  .postHeader .postTitle {
+    font: bold 2.6rem/1.4 var(--v2n-heading-font);
+    letter-spacing: 0;
+    text-wrap: pretty;
+  }
+  .postMetadata,
+  .replyDate,
+  .jumpLabel {
+    color: var(--color-gray);
+    font-family: system-ui;
+  }
+  .postMetadata a:first-child {
+    font: bold 1.4rem var(--v2n-heading-font);
+  }
+  .postVotes :global(.vote) {
+    border-radius: 2rem;
+  }
+  .postWrapper :global(.topic_content) {
+    font-size: 1.6rem;
+    line-height: 1.75;
+  }
+  .sectionHeader {
+    border: 0;
+    padding-bottom: 0.5rem;
+  }
+  .replySummary > span:first-child {
+    font: bold 1.8rem var(--v2n-heading-font);
+    color: var(--color-font-pure);
   }
 }
 

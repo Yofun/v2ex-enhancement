@@ -173,6 +173,7 @@ a:hover {
 }
 /* 单独打开主题页：由 bootstrap.ts 的 handlePostPage 打上 class。
    隐藏右侧栏（不移除，脚本还要从里面读当前用户的头像），主栏撑满到导航右边缘 */
+html.v2n-post-page #topic-replies > #no-comments-yet,
 html.v2n-post-page #Rightbar {
   display: none !important;
 }

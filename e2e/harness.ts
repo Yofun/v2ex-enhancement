@@ -319,7 +319,8 @@ export async function openSession(browser: Browser, opt: SessionOptions): Promis
     'https://raw.githubusercontent.com/Yofun/v2ex-enhancement/theme-configs/*.json',
     (r) => {
       const file = new URL(r.request().url()).pathname.split('/').pop()!;
-      if (!['github.json', 'nord.json', 'zyunt-paper.json'].includes(file)) return r.abort();
+      if (!['github.json', 'nord.json', 'zyunt-paper.json', 'butter-hatch.json'].includes(file))
+        return r.abort();
       requests.push({ method: 'GET', url: r.request().url(), body: null });
       return r.fulfill({
         status: 200,

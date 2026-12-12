@@ -19,6 +19,7 @@ const files = readdirSync(new URL('../themes/', import.meta.url))
   .filter((name) => /^[a-z][a-z0-9-]*\.json$/.test(name) || name === 'README.md')
   .sort();
 if (
+  !files.includes('butter-hatch.json') ||
   !files.includes('github.json') ||
   !files.includes('nord.json') ||
   !files.includes('zyunt-paper.json')

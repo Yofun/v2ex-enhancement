@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { gmGetText } from '@/utils/gm';
 
+import butterJson from '../../../themes/butter-hatch.json';
 import githubJson from '../../../themes/github.json';
 import nordJson from '../../../themes/nord.json';
 import paperJson from '../../../themes/zyunt-paper.json';
@@ -108,25 +109,39 @@ describe('主题格式与来源', () => {
       );
     },
   );
-  it.each([paperJson, githubJson, nordJson])('$name 的深浅配色通过格式和文字对比度检查', (data) => {
-    const theme = parseTheme(data);
-    const luminance = (hex: string) => {
-      const rgb = [1, 3, 5]
-        .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-        .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-      return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-    };
-    const contrast = (a: string, b: string) =>
-      (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
-    for (const p of [theme.light, theme.dark]) {
-      for (const color of [p.text, p.textSecondary, p.muted, p.accent])
-        expect(contrast(color, p.surface)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(p.onAccent, p.accent)).toBeGreaterThanOrEqual(4.5);
-    }
-  });
+  it.each([paperJson, githubJson, nordJson, butterJson])(
+    '$name 的深浅配色通过格式和文字对比度检查',
+    (data) => {
+      const theme = parseTheme(data);
+      const luminance = (hex: string) => {
+        const rgb = [1, 3, 5]
+          .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+          .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+        return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+      };
+      const contrast = (a: string, b: string) =>
+        (Math.max(luminance(a), luminance(b)) + 0.05) /
+        (Math.min(luminance(a), luminance(b)) + 0.05);
+      for (const p of [theme.light, theme.dark]) {
+        for (const color of [p.text, p.textSecondary, p.muted, p.accent])
+          expect(contrast(color, p.surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(p.onAccent, p.accent)).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
 });
 
 describe('按需加载与缓存', () => {
+  it('Butter Hatch 首次可离线使用，手动更新后优先使用缓存', async () => {
+    const selection = { preset: 'butter-hatch', url: '' } as const;
+    expect(await loadTheme(selection)).toEqual(parseTheme(butterJson));
+    expect(gmGetText).not.toHaveBeenCalled();
+    const update = { ...butterJson, description: '更新' };
+    vi.mocked(gmGetText).mockResolvedValue(JSON.stringify(update));
+    await loadTheme(selection, true);
+    expect(await loadTheme(selection)).toEqual(parseTheme(update));
+    expect(gmGetText).toHaveBeenCalledTimes(1);
+  });
   it('默认主题不访问网络，远程主题首次下载、再次使用缓存', async () => {
     await loadTheme({ preset: 'default', url: '' });
     expect(gmGetText).not.toHaveBeenCalled();

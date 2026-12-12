@@ -19,6 +19,7 @@ const log = createLogger('reply');
 import { createLogger } from '@/utils/logger';
 
 interface PostEditorProps {
+  firstReply?: boolean;
   replyUser?: string;
   replyFloor?: number;
   useType?: 'reply-comment' | 'reply-post';
@@ -43,6 +44,7 @@ const imgurClientIdPool = [
 const none = '<span style="white-space:pre-wrap;"> </span>';
 
 export function PostEditor({
+  firstReply = false,
   replyUser,
   replyFloor,
   useType = 'reply-comment',
@@ -447,19 +449,21 @@ export function PostEditor({
 
   return (
     <div className={wrapperClass} onClick={onClick}>
-      <div className={styles.editorHeader}>
-        <label htmlFor={inputId} className={styles.editorLabel}>
-          <Icon icon="ph:chat-circle" />
-          {replyUser ? (
-            <>
-              回复 <strong>@{replyUser}</strong>
-            </>
-          ) : (
-            '发表回复'
-          )}
-        </label>
-        {replyFloor != null && <span className={styles.targetFloor}>#{replyFloor}</span>}
-      </div>
+      {!firstReply && (
+        <div className={styles.editorHeader}>
+          <label htmlFor={inputId} className={styles.editorLabel}>
+            <Icon icon="ph:chat-circle" />
+            {replyUser ? (
+              <>
+                回复 <strong>@{replyUser}</strong>
+              </>
+            ) : (
+              '发表回复'
+            )}
+          </label>
+          {replyFloor != null && <span className={styles.targetFloor}>#{replyFloor}</span>}
+        </div>
+      )}
       <textarea
         id={inputId}
         aria-label="回复内容"
@@ -469,7 +473,13 @@ export function PostEditor({
         readOnly={loading}
         onFocus={onFocus}
         onBlur={onBlur}
-        placeholder={replyUser ? '写下你的回复…' : '分享你的看法，让讨论更有价值…'}
+        placeholder={
+          firstReply
+            ? '说说你的看法…'
+            : replyUser
+              ? '写下你的回复…'
+              : '分享你的看法，让讨论更有价值…'
+        }
         onChange={onChange}
         onKeyDown={onKeyDown}
         onDrop={drop}

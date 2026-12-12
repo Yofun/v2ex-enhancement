@@ -173,6 +173,11 @@
 }
 .closeButton,
 .sendButton {
+  :global(html.v2n-compact[data-v2n-theme='butter-hatch']) & {
+    border-radius: 2rem;
+    padding-inline: 1.6rem;
+    font-weight: bold;
+  }
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -1,4 +1,19 @@
 .toolbar {
+  :global(html.v2n-compact[data-v2n-theme='butter-hatch']) & {
+    --tool-radius: 2rem;
+    font-size: 1.3rem;
+    > [data-v2n-click] {
+      border-color: transparent;
+      color: var(--color-font-pure);
+      &:hover {
+        background: var(--v2n-card-hover);
+      }
+    }
+    .views {
+      font: 1.2rem system-ui;
+      color: var(--color-gray);
+    }
+  }
   border-top: 1px solid var(--color-line);
   // 项目数量和文案长度都会变（收藏数、"已报告"…），固定高度配合换行会溢出
   box-sizing: border-box;

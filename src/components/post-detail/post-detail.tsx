@@ -444,6 +444,7 @@ export function PostDetail({
   const headerHtml = post.headerTemplate || (post.jsonContent as string | undefined) || '';
   const showReplyHeader = post.replyList.length > 0 || loading;
   const showReplyList = replyList.length > 0 || loading;
+  const firstReply = !showReplyHeader && post.replyCount === 0;
   const breadcrumb = (
     <nav className={styles.breadcrumb} aria-label="帖子路径">
       <a href="/">V2EX</a>
@@ -666,8 +667,8 @@ export function PostDetail({
                 </div>
               ) : null}
 
-              <div className={`${styles.myBox} comment-wrapper`}>
-                {showReplyHeader ? (
+              {showReplyHeader && (
+                <div className={`${styles.myBox} comment-wrapper`}>
                   <div className={`${styles.myCell} ${styles.flex} ${styles.sectionHeader}`}>
                     <div className={styles.replySummary}>
                       <span>{`${post.replyCount} 条回复`}</span>
@@ -684,24 +685,29 @@ export function PostDetail({
                       <div className="fr" dangerouslySetInnerHTML={{ __html: post.fr }} />
                     )}
                   </div>
-                ) : null}
-                {showReplyList ? (
-                  loading ? (
-                    <div className={styles.loadingWrapper}>
-                      <BaseLoading size="large" />
-                    </div>
-                  ) : (
-                    <div className={styles.comments}>
-                      {modelValue
-                        ? replyList.map((item) => <Comment key={item.floor} modelValue={item} />)
-                        : null}
-                    </div>
-                  )
-                ) : null}
-              </div>
-              {!showReplyList ? (
-                <div id="no-comments-yet" className={styles.noComments}>
-                  目前尚无回复
+                  {showReplyList ? (
+                    loading ? (
+                      <div className={styles.loadingWrapper}>
+                        <BaseLoading size="large" />
+                      </div>
+                    ) : (
+                      <div className={styles.comments}>
+                        {modelValue
+                          ? replyList.map((item) => <Comment key={item.floor} modelValue={item} />)
+                          : null}
+                      </div>
+                    )
+                  ) : null}
+                </div>
+              )}
+              {!showReplyList && !(firstReply && isLogin) ? (
+                <div role="status" className={styles.noComments}>
+                  <Icon icon="ph:chat-circle" aria-hidden="true" />
+                  {firstReply
+                    ? '暂无回复'
+                    : displayType === CommentDisplayType.OnlyOp
+                      ? '楼主还没有回复'
+                      : '暂无可显示的回复'}
                 </div>
               ) : null}
               {isLogin ? (
@@ -709,8 +715,17 @@ export function PostDetail({
                   className={`${styles.myBox} ${isSticky ? styles.sticky : ''}`}
                   ref={replyBoxRef}
                 >
-                  <div className={`${styles.myCell} ${styles.flex}`}>
-                    <span>添加一条新回复</span>
+                  <div
+                    className={`${styles.myCell} ${styles.flex} ${firstReply ? styles.firstReply : ''}`}
+                  >
+                    {firstReply ? (
+                      <button type="button" onClick={focusReply}>
+                        <Icon icon="ph:chat-text" aria-hidden="true" />
+                        写下第一条回复
+                      </button>
+                    ) : (
+                      <span>添加一条新回复</span>
+                    )}
                     <div className="notice-right gray">
                       {isSticky ? (
                         <a
@@ -738,6 +753,7 @@ export function PostDetail({
                       key={post.id}
                       onClose={goBottom}
                       useType="reply-post"
+                      firstReply={firstReply}
                       onClick={(e) => {
                         e.stopPropagation();
                         // 聚焦时不再自动悬浮（会遮住评论），只把回复框滚到可见位置；需要停靠请点工具栏的“回复”

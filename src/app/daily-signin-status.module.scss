@@ -59,3 +59,30 @@
   color: var(--color-gray);
   white-space: nowrap;
 }
+
+:global(html.v2n-compact[data-v2n-theme='butter-hatch']) .row[data-daily-signin='signed'] {
+  .caption {
+    display: none;
+  }
+  .status {
+    width: 100%;
+    font-size: 13px;
+    font-weight: 600;
+    &::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--butter-live);
+    }
+    [role='status'] {
+      margin-right: auto;
+    }
+  }
+  .days {
+    font: 12px system-ui;
+    &::before {
+      content: '已连续签到 ';
+    }
+  }
+}

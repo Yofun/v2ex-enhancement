@@ -1,9 +1,11 @@
+import butter from '../../../themes/butter-hatch.json';
+
 export const THEME_BASE_URL =
   'https://raw.githubusercontent.com/Yofun/v2ex-enhancement/theme-configs';
 export const THEME_DOCS_URL =
   'https://github.com/Yofun/v2ex-enhancement/blob/theme-configs/README.md';
 
-// 这里只保留选择器元信息；完整配色在首次选择时从 GitHub 下载。
+// 手账插画随脚本发版，附带对应的基础配色；其他主题按需下载。
 export const officialThemes = {
   'zyunt-paper': {
     id: 'zyunt-paper',
@@ -28,6 +30,20 @@ export const officialThemes = {
     background: 'aurora',
     file: 'nord.json',
     preview: ['#eceff4', '#ffffff', '#4c6f96', '#ccd3dd'],
+  },
+  'butter-hatch': {
+    id: butter.id,
+    name: butter.name,
+    description: butter.description,
+    background: 'none',
+    file: 'butter-hatch.json',
+    preview: [
+      butter.light.background,
+      butter.light.surface,
+      butter.light.accent,
+      butter.light.border,
+    ],
+    bundled: butter,
   },
 } as const;
 

@@ -25,6 +25,7 @@ export function earlyBoot(): () => void {
   const compactOn =
     localStorage.getItem(HOME_THEME_KEY) !== '0' &&
     (['/', '/recent', '/changes', '/v2hot'].includes(location.pathname) ||
+      /^\/write\/?$/.test(location.pathname) ||
       /^\/settings(?:\/|$)/.test(location.pathname) ||
       /^\/(go|member|t)\//.test(location.pathname));
   const nightCached = localStorage.getItem(NIGHT_KEY) === '1';

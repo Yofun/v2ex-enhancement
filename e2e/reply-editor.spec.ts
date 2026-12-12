@@ -20,6 +20,7 @@ test('楼层回复编辑器紧凑，正文独立编辑，表情与提交仍携�
     const floor = await row.getAttribute('data-floor');
     const username = await row.locator('strong a').first().textContent();
     const body = row.locator(':scope > [data-reply-entry] > [data-reply-body]');
+    await body.hover();
     await body.getByRole('button', { name: '回复', exact: true }).click();
     const input = body.getByRole('textbox', { name: '回复内容', exact: true });
     const editor = input.locator('..');

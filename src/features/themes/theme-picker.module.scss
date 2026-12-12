@@ -82,7 +82,7 @@
   overflow: hidden;
   border: 1px solid var(--preview-border);
   border-radius: 0.4rem;
-  @each $background in paper, grid, aurora, waves {
+  @each $background in paper, grid, aurora, waves, none {
     &[data-background='#{$background}'] {
       @include theme-backgrounds.decoration($background, 8px);
       background-color: var(--preview-bg);

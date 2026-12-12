@@ -6,6 +6,7 @@ const themes = [
   { preset: 'default', light: 'rgb(245, 247, 250)', dark: 'rgb(15, 17, 21)' },
   { preset: 'zyunt-paper', light: 'rgb(244, 236, 216)', dark: 'rgb(20, 17, 15)' },
   { preset: 'github-classic', light: 'rgb(246, 248, 250)', dark: 'rgb(28, 33, 40)' },
+  { preset: 'butter-hatch', light: 'rgb(240, 234, 216)', dark: 'rgb(30, 28, 25)' },
   { preset: 'nord', light: 'rgb(236, 239, 244)', dark: 'rgb(46, 52, 64)' },
 ];
 

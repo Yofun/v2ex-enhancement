@@ -200,6 +200,8 @@ export const functions = {
       data.pageType = PageType.Hot;
     } else if (l.pathname === '/recent') {
       data.pageType = PageType.Changes;
+    } else if (/^\/write\/?$/.test(l.pathname)) {
+      data.pageType = PageType.Write;
     } else if (/^\/settings(?:\/|$)/.test(l.pathname)) {
       data.pageType = PageType.Settings;
     } else if (l.href.match(/.com\/?tab=/)) {

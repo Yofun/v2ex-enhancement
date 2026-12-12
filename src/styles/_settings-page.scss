@@ -291,7 +291,10 @@ html.v2n-compact.v2n-settings-page {
       max-width: 100%;
     }
   }
+}
 
+// Select2 的浮层挂在 body 下，设置页与发帖页共用。
+html.v2n-compact:is(.v2n-settings-page, :has(#Main #compose)) {
   .select2-container--default {
     font-size: 13px;
     .select2-selection--single {

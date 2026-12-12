@@ -6,6 +6,7 @@ export enum PageType {
   Changes = 'Changes',
   Hot = 'Hot',
   Settings = 'Settings',
+  Write = 'Write',
 }
 
 export enum CommentDisplayType {
@@ -19,7 +20,8 @@ export enum CommentDisplayType {
 }
 
 export type ViewType = 'table' | 'simple';
-export type ThemePreset = 'default' | 'zyunt-paper' | 'github-classic' | 'nord' | 'github';
+export type ThemePreset =
+  'default' | 'zyunt-paper' | 'github-classic' | 'nord' | 'butter-hatch' | 'github';
 
 export interface Member {
   id?: number;
