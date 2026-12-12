@@ -4,9 +4,9 @@
 
 **[安装最新版](https://github.com/Yofun/v2ex-enhancement/releases/latest/download/v2ex-enhancement.user.js)** · [版本下载](https://github.com/Yofun/v2ex-enhancement/releases) · [更新记录](CHANGELOG.md) · [主题配置](themes/README.md)
 
-![Butter Hatch 浅色首页，左侧是常用节点，中间是主题列表，右侧是签到状态和今日热议](docs/images/butter-hatch-home.png)
+![纸间主题首页，宣纸色背景上有远山和流云，三栏分别展示常用节点、主题列表和今日热议](docs/images/paper-home.png)
 
-_首页使用 Butter Hatch 主题。本文截图均在离线环境中生成，账号、头像、帖子和回复均为虚构示例。_
+_上图为「纸间」主题。[对比其他四套主题](#切换主题)。所有截图均在离线环境中生成，账号、头像、帖子和回复均为虚构示例。_
 
 ## 安装与更新
 
@@ -29,9 +29,20 @@ _首页使用 Butter Hatch 主题。本文截图均在离线环境中生成，�
 
 打开「脚本设置 → 外观 → 界面主题」，点击主题卡片即可切换。每套主题都有深浅两种配色，跟随 V2EX 的夜间模式。
 
-默认的 **紧凑 A** 使用冷白底色和靛蓝波浪。偏爱暖色可以试试宣纸山水与宋体排版的 **纸间**，或带手绘插画的 **Butter Hatch**。偏爱冷色可以选择带点阵背景的 **GitHub**，或带极光远山的 **Nord**。
+首页示例使用 [纸间](docs/images/paper-home.png)，搭配宋体和宣纸山水背景。下面是同一页内容在另外四套主题下的效果，点击图片可查看大图。
+
+|                               紧凑 A（默认）· 靛蓝波浪                               |                                        GitHub · 蓝光点阵                                         |
+| :----------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------: |
+| [![紧凑 A 主题首页](docs/images/compact-a-home.png)](docs/images/compact-a-home.png) |          [![GitHub 主题首页](docs/images/github-home.png)](docs/images/github-home.png)          |
+|                                 **Nord · 极光远山**                                  |                                   **Butter Hatch · 手绘插画**                                    |
+|       [![Nord 主题首页](docs/images/nord-home.png)](docs/images/nord-home.png)       | [![Butter Hatch 主题首页](docs/images/butter-hatch-home.png)](docs/images/butter-hatch-home.png) |
+
+<details>
+<summary>查看主题设置面板</summary>
 
 ![纸间主题下的外观设置，展示五套主题、自定义主题入口和列表显示方式](docs/images/theme-picker.png)
+
+</details>
 
 紧凑 A 和 Butter Hatch 随脚本提供。其他三套主题首次选择时从 GitHub 下载，之后使用浏览器缓存。点击「更新主题」可获取最新配色。要制作自己的主题，请参阅[主题配置说明](themes/README.md)。
 
