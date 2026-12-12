@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "butter-hatch",
+  "name": "Butter Hatch",
+  "description": "奶油纸 · 手绘手账",
+  "reference": "https://stringers.io/styles/cards/butter-hatch.md",
+  "appearance": {
+    "texture": "none",
+    "background": "none",
+    "radius": 12,
+    "headingFont": "serif",
+    "bodyFont": "serif"
+  },
+  "light": {
+    "background": "#f0ead8",
+    "surface": "#f7f5ec",
+    "surfaceAlt": "#fdfcf7",
+    "surfaceHover": "#e8e0c9",
+    "header": "#f0ead8",
+    "text": "#222322",
+    "textSecondary": "#38332c",
+    "muted": "#696457",
+    "border": "#d9d2bd",
+    "accent": "#222322",
+    "onAccent": "#f0ead8",
+    "accentSoft": "#e8e0c9",
+    "danger": "#b4533c",
+    "success": "#1c7662",
+    "warning": "#795718",
+    "wave": "#d9d2bd"
+  },
+  "dark": {
+    "background": "#1e1c19",
+    "surface": "#262320",
+    "surfaceAlt": "#2e2a26",
+    "surfaceHover": "#38332c",
+    "header": "#1e1c19",
+    "text": "#efe8d6",
+    "textSecondary": "#d9d2bd",
+    "muted": "#a69f8e",
+    "border": "#494439",
+    "accent": "#efe8d6",
+    "onAccent": "#1e1c19",
+    "accentSoft": "#38332c",
+    "danger": "#efa48e",
+    "success": "#79ccb4",
+    "warning": "#e9d08a",
+    "wave": "#494439"
+  }
+}

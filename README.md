@@ -2,13 +2,14 @@
 
 在「脚本设置 → 外观 → 界面主题」中切换。主题共用紧凑布局、回复连接线、右栏间距与阅读功能。
 
-| 主题   | 浅色 / 深色风格                            | 配置                                   |
-| ------ | ------------------------------------------ | -------------------------------------- |
-| GitHub | 中性灰 / Dark Dimmed，淡蓝光晕与工程点阵   | [github.json](./github.json)           |
-| Nord   | 雾灰 / 极地深灰，冰蓝极光与远山轮廓        | [nord.json](./nord.json)               |
-| 纸间   | 宣纸底色、层叠山峦与流云水纹，搭配统一宋体 | [zyunt-paper.json](./zyunt-paper.json) |
+| 主题         | 浅色 / 深色风格                            | 配置                                     |
+| ------------ | ------------------------------------------ | ---------------------------------------- |
+| GitHub       | 中性灰 / Dark Dimmed，淡蓝光晕与工程点阵   | [github.json](./github.json)             |
+| Nord         | 雾灰 / 极地深灰，冰蓝极光与远山轮廓        | [nord.json](./nord.json)                 |
+| 纸间         | 宣纸底色、层叠山峦与流云水纹，搭配统一宋体 | [zyunt-paper.json](./zyunt-paper.json)   |
+| Butter Hatch | 奶油纸 / 暖墨色，手绘节点、波浪线和书签    | [butter-hatch.json](./butter-hatch.json) |
 
-以上三套主题的 JSON 托管在 [theme-configs 分支](https://github.com/Yofun/v2ex-enhancement/tree/theme-configs)，选择主题时按需加载；「紧凑 A」作为本地默认外观，无需下载。
+「紧凑 A」是默认外观。GitHub、Nord、纸间按需从 [theme-configs 分支](https://github.com/Yofun/v2ex-enhancement/tree/theme-configs) 加载。Butter Hatch 的基础配色和插画随脚本内置，首次选择无需联网；手动更新成功后优先使用缓存。
 
 每套主题的背景独立于内容，固定在视口中，长页面和弹框首次滚动时保持稳定。卡片维持实色背景。所有纹理都由本地 CSS / 内嵌 SVG 绘制，无外部图片请求、无持续动画；设置中的缩略图也展示对应背景。「紧凑 A」沿用原有的靛蓝层叠波浪。
 
