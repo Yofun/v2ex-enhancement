@@ -42,14 +42,18 @@ import { createLogger } from '@/utils/logger';
 import { HOME_THEME_KEY } from './early';
 import { HomeListRefresh } from './home-list-refresh';
 import { type HotItem, renderHotList } from './hot-list';
-import { deleteNotification, fetchNotificationPage, replaceNoticeEntry } from './notifications';
+import {
+  deleteNotification,
+  fetchNotificationPage,
+  type NotificationPage,
+  replaceNoticeEntry,
+} from './notifications';
 
 interface NotificationModalState {
   show: boolean;
   loading: boolean;
-  list: string;
-  total: number | string;
-  pages: string;
+  page?: NotificationPage;
+  deleting?: boolean;
 }
 
 interface PopConfirmState {
@@ -86,9 +90,6 @@ export function App() {
   const [notificationModal, setNotificationModal] = useState<NotificationModalState>({
     show: false,
     loading: false,
-    list: '',
-    total: 0,
-    pages: '',
   });
   const [popConfirm, setPopConfirm] = useState<PopConfirmState>({
     show: false,
@@ -318,6 +319,7 @@ export function App() {
     if (!id) return;
     if (configRef.current.clickPostItemOpenDetail) {
       functions.stopEvent(e);
+      setNotificationModal((prev) => (prev.show ? { ...prev, show: false } : prev));
       const cached = listRef.current.find((v) => v.id == id);
       const postItem: Post = cached ? { ...cached } : getDefaultPost();
       if (!postItem.title) postItem.title = title ?? '加载中';
@@ -381,9 +383,7 @@ export function App() {
       .then((res) => {
         setNotificationModal((prev) => ({
           ...prev,
-          list: res.list,
-          total: res.total ?? prev.total,
-          pages: res.pages,
+          page: res,
           loading: false,
         }));
       })
@@ -667,18 +667,6 @@ export function App() {
     };
   }, [latest, showRef, setShow]);
 
-  // 接管提醒页后，提醒里 V2EX 原生的"删除"按钮会调用全局 deleteNotification
-  const takeOverNoticePage = config.notice.takeOverNoticePage;
-  useEffect(() => {
-    if (!session.canParseV2exPage || !takeOverNoticePage) return;
-    (window as unknown as { deleteNotification?: typeof deleteNotification }).deleteNotification =
-      deleteNotification;
-    return () => {
-      delete (window as unknown as { deleteNotification?: typeof deleteNotification })
-        .deleteNotification;
-    };
-  }, [takeOverNoticePage]);
-
   // watch config（deep）
   useUpdateEffect(() => {
     try {
@@ -788,10 +776,25 @@ export function App() {
       <NotificationModal
         modelValue={notificationModal.show}
         onUpdateModelValue={(value) => setNotificationModal((prev) => ({ ...prev, show: value }))}
-        list={notificationModal.list}
+        page={notificationModal.page}
         loading={notificationModal.loading}
-        total={notificationModal.total}
-        pages={notificationModal.pages}
+        deleting={notificationModal.deleting}
+        onDelete={async (item) => {
+          const { page, deleting } = notificationModal;
+          if (!page || deleting) return;
+          setNotificationModal((prev) => ({ ...prev, deleting: true }));
+          try {
+            const next = await deleteNotification(page, item);
+            setNotificationModal((prev) => ({
+              ...prev,
+              page: prev.page === page ? next : prev.page,
+              deleting: false,
+            }));
+          } catch {
+            setNotificationModal((prev) => ({ ...prev, deleting: false }));
+            eventBus.emit(CMD.SHOW_MSG, { type: 'error', text: '删除提醒失败，请稍后重试' });
+          }
+        }}
       />
       {!stopMe ? (
         <>

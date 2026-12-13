@@ -371,7 +371,7 @@ test('系统提醒使用主题色，筛选、空态、焦点循环和滚动锁�
       '0px',
     );
     await expect(dialog.getByRole('tab', { name: '全部' })).toHaveCSS('color', 'rgb(49, 91, 206)');
-    await expect(dialog.locator('.payload').first()).toHaveCSS('font-size', '13px');
+    await expect(dialog.locator('.payload').first()).toHaveCSS('font-size', '14px');
     await expect(dialog.getByRole('link', { name: 'alice' })).toHaveCSS('color', 'rgb(38, 51, 73)');
     await dialog.getByRole('link', { name: 'alice' }).hover();
     await expect(dialog.getByRole('link', { name: 'alice' })).toHaveCSS(

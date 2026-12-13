@@ -1,42 +1,22 @@
+import { type Notice, parseNotices } from '@/parsers/notifications';
 import { genDomFromHtmlString } from '@/utils/dom';
-import { slideDown, slideUp } from '@/utils/slide';
-
-/** 对应 V2EX 页面脚本里的 notificationBottom，仅在接管提醒页时用于"删除后补一条" */
-let notificationBottom: number | string | null = null;
-
-/** 原 checkReplyItemType：根据首个节点的内容给整组节点打上 reply / star / collect 标记 */
-export function markReplyItemType(nodes: Element[]): void {
-  const str = nodes[0]?.innerHTML ?? '';
-  if (str.includes('提到了你') || str.includes('回复了你')) {
-    nodes.forEach((n) => n.classList.add('reply'));
-  }
-  if (str.includes('感谢了你')) {
-    nodes.forEach((n) => n.classList.add('star'));
-  }
-  if (str.includes('收藏了你')) {
-    nodes.forEach((n) => n.classList.add('collect'));
-  }
-}
 
 export interface NotificationPage {
-  list: string;
+  list: Notice[];
   total?: string;
   pages: string;
+  bottom?: string;
 }
 
-/** 抓取提醒页并抽出列表 / 总数 / 分页（原 clickA 里 /notifications 分支） */
 export async function fetchNotificationPage(href: string): Promise<NotificationPage> {
   const res = await fetch(href);
+  if (!res.ok) throw new Error('请求提醒失败');
   const htmlText = await res.text();
-  const bottom = htmlText.match(/var notificationBottom = ([\d]+);/);
-  if (bottom && bottom[1]) {
-    notificationBottom = Number(bottom[1]);
-  }
+  const bottom = htmlText.match(/\bnotificationBottom\s*=\s*['"]?(\d+)/)?.[1];
   const body = genDomFromHtmlString(htmlText);
   const list = body.querySelector('#notifications');
   if (!list) throw new Error('[V2EX enhancement] 未找到提醒列表');
-  Array.from(list.children).forEach((child) => markReplyItemType([child]));
-  const result: NotificationPage = { list: list.innerHTML, pages: '' };
+  const result: NotificationPage = { list: parseNotices(list), pages: '', bottom };
   const totalEls = body.querySelectorAll('#Main > .box > .header .fr .gray');
   if (totalEls.length) {
     result.total = Array.from(totalEls)
@@ -57,28 +37,35 @@ export async function fetchNotificationPage(href: string): Promise<NotificationP
   return result;
 }
 
-/** 原 window.deleteNotification，由 NotificationModal 里 V2EX 原生的 onclick 调用 */
-export function deleteNotification(nId: string, token: string): void {
-  const item = document.getElementById(`n_${nId}`);
-  if (item) slideUp(item);
-  const restore = () => {
-    if (item) slideDown(item);
-  };
-  fetch(`/delete/notification/${nId}?once=${token}`, { method: 'POST' })
-    .then(async (res) => {
-      if (!res.ok) throw new Error('delete failed');
-      const below = await fetch(`/notifications/below/${notificationBottom}`);
-      if (!below.ok) throw new Error('below failed');
-      const data = await below.text();
-      item?.remove();
+/** 删除成功后只补本页最末的一条。补位失败不应复活已经删除的提醒。 */
+export async function deleteNotification(
+  page: NotificationPage,
+  item: Notice,
+): Promise<NotificationPage> {
+  if (!item.deletion) return page;
+  const { id, token } = item.deletion;
+  const res = await fetch(`/delete/notification/${id}?once=${token}`, { method: 'POST' });
+  if (!res.ok || res.redirected) throw new Error('删除提醒失败');
+  const list = page.list.filter((n) => n !== item);
+  const total = page.total?.replace(/[\d,]+/, (n) =>
+    String(Math.max(0, Number(n.replaceAll(',', '')) - 1)),
+  );
+  const next = { ...page, list, total };
+  if (page.bottom) {
+    try {
+      const below = await fetch(`/notifications/below/${page.bottom}`);
+      if (!below.ok) return next;
       const holder = document.createElement('div');
-      holder.innerHTML = data.trim();
-      const nodes = Array.from(holder.children);
-      markReplyItemType(nodes);
-      document.querySelector('#notifications')?.append(...nodes);
-      notificationBottom = below.headers.get('X-V2EX-New-Notification-Bottom');
-    })
-    .catch(restore);
+      holder.innerHTML = await below.text();
+      for (const notice of parseNotices(holder)) {
+        if (!page.list.some((n) => n.id === notice.id)) list.push(notice);
+      }
+      next.bottom = below.headers.get('X-V2EX-New-Notification-Bottom') ?? undefined;
+    } catch {
+      // 下次打开弹框时重新获取本页。
+    }
+  }
+  return next;
 }
 
 /** 原 `$("#money").parent().prev().replaceWith(html)`：刷新右上角的未读提醒入口 */
