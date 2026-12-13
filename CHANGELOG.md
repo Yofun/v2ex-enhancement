@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.10](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.9...v0.4.10) (2026-12-13)
+
+### Features
+
+* redesign themed notifications and group thanks for the same reply ([493c1e6](https://github.com/Yofun/v2ex-enhancement/commit/493c1e64bca528341aa71a1806440505fb70462f))
+
+### Bug Fixes
+
+* position toasts in the top right and left-align messages ([24e8a94](https://github.com/Yofun/v2ex-enhancement/commit/24e8a94df72741278eeb42c0d51ef4aa12c0495b))
+
+### Documentation
+
+* refresh project overview and add privacy-safe screenshots ([f12251c](https://github.com/Yofun/v2ex-enhancement/commit/f12251c9acf93d88354e5a011e0dbf32e34d62ee))
+* showcase all five home themes with Paper as the cover ([88dc7ac](https://github.com/Yofun/v2ex-enhancement/commit/88dc7ac7a03fd9b8e88cda84887bfbc2e61e6189))
+
 ## [0.4.9](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.8...v0.4.9) (2026-12-12)
 
 ### Features
