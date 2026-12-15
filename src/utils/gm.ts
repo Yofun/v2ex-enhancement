@@ -29,11 +29,18 @@ export function gmRegisterMenuCommand(name: string, callback: () => void): boole
   return true;
 }
 
-/** 仅为常用公共图床提供匿名跨域回退，不对任意帖子链接发起特权请求。 */
+// 仅为已知图床提供匿名跨域回退，不对任意帖子链接发起特权请求。
+const publicImageOrigins = new Set([
+  'https://cdn.v2ex.com',
+  'https://i.v2ex.co',
+  'https://i.imgur.com',
+  'https://cdn.tw93.fun',
+]);
+
 export async function gmPublicImage(url: URL, signal: AbortSignal): Promise<Blob> {
   if (
     typeof GM_xmlhttpRequest !== 'function' ||
-    !['https://cdn.v2ex.com', 'https://i.v2ex.co', 'https://i.imgur.com'].includes(url.origin) ||
+    !publicImageOrigins.has(url.origin) ||
     url.username ||
     url.password
   )
