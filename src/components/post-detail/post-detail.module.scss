@@ -428,6 +428,33 @@
     }
   }
 
+  .exportButton {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.8rem;
+    height: 2.8rem;
+    background: transparent;
+    color: var(--color-font-8);
+    font: inherit;
+    font-size: 1.3rem;
+    border: 1px solid var(--v2n-border);
+    border-radius: 0.6rem;
+    cursor: pointer;
+    svg {
+      font-size: 1.6rem;
+    }
+    &:hover {
+      background: var(--color-active-soft);
+      color: var(--color-active);
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+  }
+
   .barDivider {
     flex: none;
     width: 1px;

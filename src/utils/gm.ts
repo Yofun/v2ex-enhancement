@@ -29,6 +29,33 @@ export function gmRegisterMenuCommand(name: string, callback: () => void): boole
   return true;
 }
 
+/** 仅为常用公共图床提供匿名跨域回退，不对任意帖子链接发起特权请求。 */
+export async function gmPublicImage(url: URL, signal: AbortSignal): Promise<Blob> {
+  if (
+    typeof GM_xmlhttpRequest !== 'function' ||
+    !['https://cdn.v2ex.com', 'https://i.v2ex.co', 'https://i.imgur.com'].includes(url.origin) ||
+    url.username ||
+    url.password
+  )
+    throw new Error('图片不可用');
+  signal.throwIfAborted();
+  return new Promise((resolve, reject) => {
+    const fail = () => reject(new Error('图片不可用'));
+    const handle = GM_xmlhttpRequest({
+      method: 'GET',
+      url: url.href,
+      anonymous: true,
+      responseType: 'blob',
+      timeout: 6000,
+      onload: (res) => (res.status === 200 && res.response ? resolve(res.response) : fail()),
+      onerror: fail,
+      ontimeout: fail,
+      onabort: fail,
+    });
+    signal.addEventListener('abort', () => handle?.abort(), { once: true });
+  });
+}
+
 /** 跨域 POST JSON（钉钉 webhook 等），失败静默 */
 export function gmPostJson(url: string, data: unknown): void {
   if (typeof GM_xmlhttpRequest !== 'function') {

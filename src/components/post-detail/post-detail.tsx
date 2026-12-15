@@ -24,6 +24,7 @@ import { Toolbar } from '@/components/comment/toolbar';
 import { CMD, eventBus } from '@/core/event-bus';
 import { session } from '@/core/session';
 import { CommentDisplayType, PageType, type Reply } from '@/core/types';
+import { ExportDialog } from '@/features/post-export/export-dialog';
 import { clickable } from '@/utils/a11y';
 import { functions } from '@/utils/functions';
 import { slideToggle } from '@/utils/slide';
@@ -99,6 +100,7 @@ export function PostDetail({
   const { allReplyUsers, post, tags, isLogin, config, pageType, isNight } = useApp();
 
   const [isSticky, setIsSticky] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [selectCallIndex, setSelectCallIndex] = useState(0);
   const [showCallList, setShowCallList] = useState(false);
   const [replyText, setReplyText] = useState('');
@@ -181,6 +183,7 @@ export function PostDetail({
   useEffect(() => {
     if (prevPostId.current === post.id) return;
     prevPostId.current = post.id;
+    setExportOpen(false);
     if (isLogin) {
       requestAnimationFrame(() => mainRef.current?.scrollTo({ top: 0 }));
     }
@@ -195,6 +198,7 @@ export function PostDetail({
         setCurrentFloor('');
       } else {
         setIsSticky(false);
+        setExportOpen(false);
       }
     }
   }
@@ -445,6 +449,18 @@ export function PostDetail({
   const showReplyHeader = post.replyList.length > 0 || loading;
   const showReplyList = replyList.length > 0 || loading;
   const firstReply = !showReplyHeader && post.replyCount === 0;
+  const exportButton = (
+    <button
+      type="button"
+      className={styles.exportButton}
+      onClick={() => setExportOpen(true)}
+      disabled={loading || refreshLoading || !post.id}
+      title="导出长图"
+    >
+      <Icon icon="ph:image" />
+      导出长图
+    </button>
+  );
   const breadcrumb = (
     <nav className={styles.breadcrumb} aria-label="帖子路径">
       <a href="/">V2EX</a>
@@ -455,6 +471,7 @@ export function PostDetail({
 
   return (
     <>
+      {exportOpen && modelValue && <ExportDialog post={post} close={() => setExportOpen(false)} />}
       <div
         className={rootClass}
         ref={detailRef}
@@ -474,6 +491,7 @@ export function PostDetail({
               </div>
               {jumpControls}
               <span className={styles.barDivider} />
+              {exportButton}
               <div
                 className={styles.barBtn}
                 title="在新标签页打开"
@@ -524,6 +542,7 @@ export function PostDetail({
                     <span className={styles.previewTitle}>{post.title}</span>
                   </div>
                   {jumpControls}
+                  {exportButton}
                   {isLogin && (
                     <>
                       <span className={styles.barDivider} />
