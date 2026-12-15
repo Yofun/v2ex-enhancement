@@ -117,16 +117,47 @@
     display: block;
   }
 }
+.modes {
+  display: grid;
+  gap: 0.4rem;
+}
+.pager,
 .check,
 .range {
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  margin-top: 1.4rem;
   font-size: 1.3rem;
+}
+.range,
+.pager {
+  margin-top: 1rem;
+}
+.pager {
+  justify-content: space-between;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--v2n-border);
+  button {
+    width: 3.4rem;
+    height: 3rem;
+  }
 }
 .check {
   cursor: pointer;
+  padding: 0.9rem 1rem;
+  border-radius: 0.8rem;
+  &:hover,
+  &:has(:checked) {
+    background: color-mix(in srgb, var(--color-active) 8%, transparent);
+  }
+  &:has(:checked) {
+    color: var(--color-active);
+    font-weight: 600;
+  }
+  &:has(:disabled) {
+    opacity: 0.5;
+    cursor: default;
+  }
   input {
     margin: 0;
     accent-color: var(--color-active);
@@ -136,6 +167,7 @@
   span {
     margin-left: auto;
     color: var(--color-gray);
+    font-weight: 400;
   }
 }
 .range input {

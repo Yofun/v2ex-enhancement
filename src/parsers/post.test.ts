@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getDefaultPost } from '@/core/constants';
 import { initSession } from '@/services/session-init';
@@ -86,6 +86,18 @@ describe.each(['topic_1252074.html', 'topic_1252085.html'])('解析 %s', (file) 
     expect(post.isReport).toBe(false);
     expect(post.headerTemplate).not.toContain('class="header"');
     expect(post.headerTemplate).toContain('topic_content');
+  });
+
+  it('getPostAllReplies：分页加载失败时标记评论不完整', async () => {
+    const { html, body } = loadFixtureDom(file);
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    try {
+      const post = await getPostAllReplies(getDefaultPost({ id: '1' }), body, html);
+      expect(post.incompleteReplies).toBe(true);
+      expect(post.replyList.length).toBeGreaterThan(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('getPostAllReplies：多页回复合并并生成列表', async () => {

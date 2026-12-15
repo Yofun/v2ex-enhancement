@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { getDefaultPost } from '@/core/constants';
 import type { Reply } from '@/core/types';
 
-import { makePoster, selectReplies } from './poster';
+import { groupComments, makePoster, selectReplies, splitPoster } from './poster';
 import { dimensions } from './render';
 
 const reply = (floor: number, children: Reply[] = []): Reply =>
@@ -43,5 +43,31 @@ describe('帖子长图', () => {
     expect(dimensions(1000)).toEqual({ width: 1080, height: 2000 });
     expect(dimensions(12000).height).toBeLessThanOrEqual(16384);
     expect(() => dimensions(17000)).toThrow(/限制/);
+  });
+  it('刚好占满时保留当前评论，超长单条评论独占一张', () => {
+    expect(groupComments([192, 200, 9000, 100], 8000, 200)).toEqual([1, 1, 1, 1]);
+    expect(groupComments([200, 400], 8100, 200)).toEqual([0, 2]);
+  });
+  it('分图保留完整楼中楼顺序和每页的来源，只在首张显示正文和附言', () => {
+    const root = makePoster(post, 'night', { from: 1, to: 4 });
+    document.createDocumentFragment().append(root);
+    root.getBoundingClientRect = () => new DOMRect(0, 0, 540, 14000);
+    for (const reply of root.querySelectorAll('.comment')) {
+      reply.getBoundingClientRect = () => new DOMRect(0, 0, 476, 3000);
+    }
+    const pages = splitPoster(root);
+    expect(
+      pages.map((page) => [...page.querySelectorAll('.meta small')].map((el) => el.textContent)),
+    ).toEqual([
+      ['#1', '#2'],
+      ['#3', '#4'],
+    ]);
+    expect(pages[0].querySelector('.paper')).not.toBeNull();
+    expect(pages[1].querySelector('.paper,.byline')).toBeNull();
+    pages.forEach((page, index) => {
+      expect(page.querySelector('h1')?.textContent).toBe(post.title);
+      expect(page.querySelector('.signature')?.textContent).toContain(`${index + 1} / 2`);
+      expect(page.querySelector('.signature')?.textContent).toContain('v2ex.com/t/42');
+    });
   });
 });

@@ -130,10 +130,17 @@ p {
   margin-left: auto;
   font-size: 14px;
 }
+section,
+.comment {
+  display: flow-root;
+}
 .comment {
   font-size: 17px;
   line-height: 1.63;
-  margin: 0 0 15px;
+  padding-bottom: 15px;
+}
+section + .signature {
+  margin-top: 8px;
 }
 .comment .body {
   margin: 5px 0 0 38px;

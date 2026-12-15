@@ -82,6 +82,7 @@ export interface Post {
   member: Member;
   node: { title: string; url: string; [key: string]: unknown };
   replyList: Reply[];
+  incompleteReplies?: boolean;
   topReplyList: Reply[];
   nestedReplies: Reply[];
   nestedRedundReplies: Reply[];

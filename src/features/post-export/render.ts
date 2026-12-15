@@ -1,7 +1,7 @@
 import type { Post } from '@/core/types';
 import { gmPublicImage } from '@/utils/gm';
 
-import { type FloorRange, makePoster } from './poster';
+import { type FloorRange, makePoster, maxHeight, splitPoster } from './poster';
 import type { ExportTheme } from './themes';
 
 async function readImage(src: string, avatar: boolean, signal: AbortSignal) {
@@ -32,6 +32,7 @@ async function readImage(src: string, avatar: boolean, signal: AbortSignal) {
 
 async function embedImages(root: HTMLElement, signal: AbortSignal) {
   const queue = [...root.querySelectorAll('img')];
+  const avatars = new Map<string, ReturnType<typeof readImage>>();
   let missing = 0;
   async function worker() {
     while (queue.length) {
@@ -39,7 +40,10 @@ async function embedImages(root: HTMLElement, signal: AbortSignal) {
       const img = queue.shift()!;
       const avatar = img.classList.contains('pic');
       try {
-        const { data, width } = await readImage(img.dataset.src!, avatar, signal);
+        const src = img.dataset.src!;
+        const file = (avatar && avatars.get(src)) || readImage(src, avatar, signal);
+        if (avatar) avatars.set(src, file);
+        const { data, width } = await file;
         delete img.dataset.src;
         img.src = data;
         if (!avatar) img.width = width;
@@ -59,8 +63,8 @@ async function embedImages(root: HTMLElement, signal: AbortSignal) {
 
 export function dimensions(height: number) {
   // 控制长边和画布内存，避免超长图被浏览器静默截断。
-  if (!height || height > 16384) throw new Error('长图超出尺寸限制，请减少回复楼层。');
-  const scale = Math.min(2, 16384 / height);
+  if (!height || height > maxHeight) throw new Error('主帖或单条评论超出图片尺寸限制。');
+  const scale = Math.min(2, maxHeight / height);
   return { width: Math.floor(540 * scale), height: Math.floor(height * scale) };
 }
 
@@ -73,16 +77,30 @@ export async function renderPoster(
   const root = makePoster(post, theme, range);
   const missing = await embedImages(root, signal);
   signal.throwIfAborted();
+  const files = [];
+  for (const { page, height } of measurePages(root)) {
+    signal.throwIfAborted();
+    files.push(await renderPage(page, height, signal));
+  }
+  return { files, missing };
+}
+
+function measurePages(root: HTMLElement) {
   const host = document.createElement('div');
   host.style.cssText = 'position:fixed;top:0;left:-10000px;visibility:hidden;pointer-events:none';
   host.attachShadow({ mode: 'closed' }).append(root);
   document.body.append(host);
-  let height: number;
   try {
-    height = Math.ceil(root.getBoundingClientRect().height);
+    return splitPoster(root).map((page) => ({
+      page,
+      height: Math.ceil(page.getBoundingClientRect().height),
+    }));
   } finally {
     host.remove();
   }
+}
+
+async function renderPage(root: HTMLElement, height: number, signal: AbortSignal) {
   const size = dimensions(height);
   const content = new XMLSerializer().serializeToString(root);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="0 0 540 ${height}" preserveAspectRatio="none"><foreignObject width="540" height="${height}">${content}</foreignObject></svg>`;
@@ -102,5 +120,5 @@ export async function renderPoster(
       'image/png',
     ),
   );
-  return { ...size, blob, missing };
+  return { ...size, blob };
 }

@@ -2160,6 +2160,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"client-zip@npm:^2.6.0":
+  version: 2.6.0
+  resolution: "client-zip@npm:2.6.0"
+  checksum: 10c0/50b04a84664cb98417e413c2cba3baabd0422534d9c971895e82dab769ba414ad4552eb9a502e8d4720dff7710f6de25eb882745d21e274f4e16f49ec41de3f3
+  languageName: node
+  linkType: hard
+
 "cliui@npm:^9.0.1":
   version: 9.0.1
   resolution: "cliui@npm:9.0.1"
@@ -4971,6 +4978,7 @@ __metadata:
     "@types/react": "npm:^18.3.23"
     "@types/react-dom": "npm:^18.3.7"
     "@vitejs/plugin-react": "npm:^6.0.5"
+    client-zip: "npm:^2.6.0"
     dayjs: "npm:^1.11.23"
     eslint: "npm:^10.8.1"
     eslint-config-prettier: "npm:^10.1.8"

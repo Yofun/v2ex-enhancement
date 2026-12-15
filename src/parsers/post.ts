@@ -237,6 +237,7 @@ export async function getPostAllReplies(
   pageNo = 1,
 ): Promise<Post> {
   void htmlText;
+  post.incompleteReplies = false;
   if (body.querySelector('#no-comments-yet')) {
     return post;
   }
@@ -263,7 +264,9 @@ export async function getPostAllReplies(
     }),
   );
   results.forEach((result) => {
-    if (result.status === 'fulfilled') repliesMap.push(result.value);
+    if (result.status === 'fulfilled' && result.value.replyList.length)
+      repliesMap.push(result.value);
+    else post.incompleteReplies = true;
   });
   functions.createList(post, functions.getAllReply(repliesMap));
   return post;

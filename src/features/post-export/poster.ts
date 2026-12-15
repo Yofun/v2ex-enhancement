@@ -127,7 +127,8 @@ export function makePoster(post: Post, theme: ExportTheme, range?: FloorRange) {
   if (range) {
     const replies = selectReplies(post, range);
     if (!replies.length) throw new Error('这个范围没有已加载的回复，请调整楼层。');
-    main.append(element('h2', 'replies', '帖子回复'));
+    const section = element('section');
+    section.append(element('h2', 'replies', '帖子回复'));
     for (const { reply, depth } of replies) {
       const comment = element('div', depth ? 'comment nested' : 'comment');
       if (depth) comment.style.marginLeft = 38 * depth + 'px';
@@ -136,8 +137,9 @@ export function makePoster(post: Post, theme: ExportTheme, range?: FloorRange) {
       meta.append(element('small', '', '#' + reply.floor));
       template.innerHTML = reply.reply_content;
       comment.append(meta, body(template.content));
-      main.append(comment);
+      section.append(comment);
     }
+    main.append(section);
   }
   const footer = element('div', 'signature');
   footer.innerHTML =
@@ -146,4 +148,60 @@ export function makePoster(post: Post, theme: ExportTheme, range?: FloorRange) {
   main.append(footer);
   root.append(element('style', '', css), top, main);
   return root;
+}
+
+// 每张优先保留 2 倍清晰度。单独一条超长评论交给 dimensions 等比缩放。
+export const maxHeight = 16384;
+export function groupComments(heights: number[], firstBase: number, nextBase: number) {
+  const counts = [0];
+  let used = firstBase;
+  for (const height of heights) {
+    if (used + height > maxHeight / 2) {
+      counts.push(0);
+      used = nextBase;
+    }
+    counts[counts.length - 1]++;
+    used += height;
+  }
+  return counts;
+}
+
+// 在已挂载的 Shadow DOM 内按实际排版高度分页，只移动完整评论，不重复主帖和附言。
+export function splitPoster(root: HTMLElement) {
+  const section = root.querySelector('section');
+  if (!section || root.getBoundingClientRect().height <= maxHeight / 2) return [root];
+  const comments = [...section.querySelectorAll<HTMLElement>('.comment')];
+  const heights = comments.map((item) => item.getBoundingClientRect().height);
+  const firstBase = root.getBoundingClientRect().height - heights.reduce((a, b) => a + b, 0);
+
+  const continuation = root.cloneNode(false) as HTMLElement;
+  const main = element('main');
+  const replies = element('section');
+  replies.append(element('h2', 'replies', '帖子回复 · 续'));
+  main.append(
+    root.querySelector('h1')!.cloneNode(true),
+    replies,
+    root.querySelector('.signature')!.cloneNode(true),
+  );
+  continuation.append(root.querySelector('header')!.cloneNode(true), main);
+  root.after(continuation);
+  const counts = groupComments(heights, firstBase, continuation.getBoundingClientRect().height);
+  continuation.remove();
+
+  let offset = 0;
+  return counts.map((count, index) => {
+    const page = index ? (continuation.cloneNode(true) as HTMLElement) : root;
+    if (index) {
+      page.prepend(root.querySelector('style')!.cloneNode(true));
+      page.querySelector('section')!.append(...comments.slice(offset, offset + count));
+      root.parentNode!.appendChild(page);
+    } else if (!count) {
+      section.remove();
+    }
+    offset += count;
+    page
+      .querySelector('.signature b')!
+      .before(element('span', '', `${index + 1} / ${counts.length}`));
+    return page;
+  });
 }

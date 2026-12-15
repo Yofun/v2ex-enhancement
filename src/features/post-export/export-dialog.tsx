@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { downloadZip } from 'client-zip';
 import { createPortal } from 'react-dom';
 
 import { Icon } from '@/components/base/icon';
@@ -10,27 +11,50 @@ import styles from './export-dialog.module.scss';
 import { renderPoster } from './render';
 import { type ExportTheme, landscape, themes } from './themes';
 
-type Result = Awaited<ReturnType<typeof renderPoster>> & { url: string };
+type ImageFile = Awaited<ReturnType<typeof renderPoster>>['files'][number] & { url: string };
+const modes = { post: '仅主帖', all: '全部评论', range: '指定楼层' } as const;
+
+function saveAs(url: string, filename: string) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+}
 
 export function ExportDialog({ post, close }: { post: Post; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [theme, setTheme] = useState<ExportTheme>('sunrise');
-  const [include, setInclude] = useState(false);
+  const [mode, setMode] = useState<keyof typeof modes>('post');
+  const [page, setPage] = useState(0);
+  const [packing, setPacking] = useState(false);
   const min = post.replyList[0]?.floor ?? 1;
   const max = post.replyList.at(-1)?.floor ?? 0;
   const [from, setFrom] = useState(String(min));
   const [to, setTo] = useState(String(Math.min(min + 9, max)));
   const request = useMemo(
-    () => ({ post, theme, range: include ? { from: Number(from), to: Number(to) } : undefined }),
-    [post, theme, include, from, to],
+    () => ({
+      post,
+      theme,
+      range:
+        mode === 'post'
+          ? undefined
+          : mode === 'all'
+            ? { from: min, to: max }
+            : { from: Number(from), to: Number(to) },
+    }),
+    [post, theme, mode, min, max, from, to],
   );
   const [result, setResult] = useState<{
     request: typeof request;
-    image?: Result;
+    images?: ImageFile[];
+    missing?: number;
     error?: string;
   }>();
-  const [message, setMessage] = useState<{ image: Result; text: string }>();
-  const image = result?.request === request ? result.image : undefined;
+  const [message, setMessage] = useState<{ image: ImageFile; text: string }>();
+  const images = result?.request === request ? result.images : undefined;
+  const image = images?.[page];
+  const total = images?.length ?? 0;
+  const multiple = total > 1;
   const feedback = message && message.image === image ? message.text : '';
   const { range } = request;
   const invalid =
@@ -55,18 +79,20 @@ export function ExportDialog({ post, close }: { post: Post; close: () => void })
   useEffect(() => {
     if (invalid) return;
     const controller = new AbortController();
-    let url: string;
+    let images: ImageFile[] = [];
     const timer = window.setTimeout(async () => {
       try {
-        const file = await renderPoster(
+        const { files, missing } = await renderPoster(
           request.post,
           request.theme,
           request.range,
           controller.signal,
         );
         if (controller.signal.aborted) return;
-        url = URL.createObjectURL(file.blob);
-        setResult({ request, image: { ...file, url } });
+        images = files.map((file) => ({ ...file, url: URL.createObjectURL(file.blob) }));
+        setPage(0);
+        setMessage(undefined);
+        setResult({ request, images, missing });
       } catch (e) {
         if (!controller.signal.aborted)
           setResult({
@@ -81,7 +107,7 @@ export function ExportDialog({ post, close }: { post: Post; close: () => void })
     return () => {
       window.clearTimeout(timer);
       controller.abort();
-      if (url) URL.revokeObjectURL(url);
+      images.forEach(({ url }) => URL.revokeObjectURL(url));
     };
   }, [request, invalid]);
 
@@ -95,12 +121,26 @@ export function ExportDialog({ post, close }: { post: Post; close: () => void })
     }
   };
 
-  const download = () => {
-    if (!image) return;
-    const link = document.createElement('a');
-    link.href = image.url;
-    link.download = `V2EX-${post.id}-${themes[theme].name}.png`;
-    link.click();
+  const name = `V2EX-${post.id}-${themes[theme].name}`;
+  const pngName = (index: number) =>
+    multiple
+      ? `${name}-${String(index + 1).padStart(String(total).length, '0')}.png`
+      : `${name}.png`;
+  const downloadAll = async () => {
+    if (!images || !image) return;
+    setPacking(true);
+    try {
+      const zip = await downloadZip(
+        images.map(({ blob }, index) => ({ name: pngName(index), input: blob })),
+      ).blob();
+      const url = URL.createObjectURL(zip);
+      saveAs(url, name + '.zip');
+      window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch {
+      setMessage({ image, text: '打包失败，请逐张下载。' });
+    } finally {
+      setPacking(false);
+    }
   };
 
   return createPortal(
@@ -116,7 +156,7 @@ export function ExportDialog({ post, close }: { post: Post; close: () => void })
       }}
     >
       <div className={styles.layout}>
-        <div className={styles.preview} tabIndex={0} aria-label="长图预览">
+        <div key={page} className={styles.preview} tabIndex={0} aria-label="长图预览">
           {image ? (
             <img src={image.url} alt="长图预览" />
           ) : (
@@ -153,53 +193,97 @@ export function ExportDialog({ post, close }: { post: Post; close: () => void })
             ))}
           </div>
           <h3>截图内容</h3>
-          <p>主帖正文与全部附言</p>
-          {max > 0 && (
-            <>
-              <label className={styles.check}>
+          <div role="radiogroup" aria-label="截图内容" className={styles.modes}>
+            {(['post', 'all', 'range'] as const).map((key) => (
+              <label key={key} className={styles.check}>
                 <input
-                  type="checkbox"
-                  checked={include}
-                  onChange={(e) => setInclude(e.target.checked)}
+                  type="radio"
+                  name="export-content"
+                  value={key}
+                  checked={mode === key}
+                  disabled={(key !== 'post' && !max) || (key === 'all' && post.incompleteReplies)}
+                  onChange={() => setMode(key)}
                 />
-                包含回复 <span>共 {post.replyList.length} 条</span>
+                {modes[key]}
+                {key === 'post' && <span>含全部附言</span>}
+                {key === 'all' && (
+                  <span>
+                    {post.incompleteReplies ? '已加载' : '共'} {post.replyList.length} 条
+                  </span>
+                )}
               </label>
-              {include && (
-                <div className={styles.range}>
-                  <input
-                    type="number"
-                    aria-label="起始楼层"
-                    min={min}
-                    max={max}
-                    value={from}
-                    onChange={(e) => setFrom(e.target.value)}
-                  />
-                  至
-                  <input
-                    type="number"
-                    aria-label="结束楼层"
-                    min={min}
-                    max={max}
-                    value={to}
-                    onChange={(e) => setTo(e.target.value)}
-                  />
-                  楼
-                </div>
-              )}
-            </>
+            ))}
+          </div>
+          {post.incompleteReplies && <p>部分评论未加载，请刷新帖子后再导出全部评论。</p>}
+          {mode === 'range' && (
+            <div className={styles.range}>
+              <input
+                type="number"
+                aria-label="起始楼层"
+                min={min}
+                max={max}
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+              />
+              至
+              <input
+                type="number"
+                aria-label="结束楼层"
+                min={min}
+                max={max}
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
+              楼
+            </div>
+          )}
+          {multiple && (
+            <div className={styles.pager}>
+              <button
+                type="button"
+                aria-label="上一张"
+                disabled={!page}
+                onClick={() => setPage(page - 1)}
+              >
+                <Icon icon="ph:caret-left" />
+              </button>
+              <span aria-live="polite">
+                第 {page + 1} / {total} 张
+              </span>
+              <button
+                type="button"
+                aria-label="下一张"
+                disabled={page === total - 1}
+                onClick={() => setPage(page + 1)}
+              >
+                <Icon icon="ph:caret-right" />
+              </button>
+            </div>
           )}
           <div className={styles.actions}>
             <p role="status">
               {feedback || (image && `PNG · ${image.width} × ${image.height} px`)}
             </p>
-            {!!image?.missing && <p>有 {image.missing} 张正文或回复图片无法加载，已标记位置。</p>}
+            {!!images && !!result?.missing && (
+              <p>有 {result.missing} 张正文或回复图片无法加载，已标记位置。</p>
+            )}
+            {multiple && (
+              <button type="button" disabled={packing} onClick={downloadAll}>
+                <Icon icon="ph:arrow-line-down" />
+                {packing ? '正在打包…' : '下载全部 ZIP'}
+              </button>
+            )}
             <button disabled={!image} type="button" onClick={copy}>
               <Icon icon="ph:copy" />
-              复制图片
+              {multiple ? '复制当前图片' : '复制图片'}
             </button>
-            <button disabled={!image} type="button" onClick={download}>
+            <button
+              disabled={!image}
+              type="button"
+              onClick={() => image && saveAs(image.url, pngName(page))}
+            >
               <Icon icon="ph:arrow-line-down" />
-              下载 PNG
+              {multiple ? '下载当前 PNG' : '下载 PNG'}
             </button>
           </div>
         </div>
