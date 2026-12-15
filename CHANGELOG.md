@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.11](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.10...v0.4.11) (2026-12-15)
+
+### Features
+
+* export V2EX posts and selected replies as themed PNGs ([86d467b](https://github.com/Yofun/v2ex-enhancement/commit/86d467b745aa9faa3e311c8e4ad3febae6a5817c))
+
 ## [0.4.10](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.9...v0.4.10) (2026-12-13)
 
 ### Features
