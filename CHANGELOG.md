@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.12](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.11...v0.4.12) (2026-12-15)
+
+### Features
+
+* export all replies as paginated PNGs with ZIP download ([651ac12](https://github.com/Yofun/v2ex-enhancement/commit/651ac12d0f5ab632aa67d420c4377deeb77ef212))
+
+### Bug Fixes
+
+* include images from cdn.tw93.fun in exported posts ([d9eba82](https://github.com/Yofun/v2ex-enhancement/commit/d9eba82369f272157bf6f0d8ad9bd2c7fd516574))
+
 ## [0.4.11](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.10...v0.4.11) (2026-12-15)
 
 ### Features
