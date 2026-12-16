@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.13](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.12...v0.4.13) (2026-12-16)
+
+### Features
+
+* customize font sizes for web reading and exported posts ([8b04071](https://github.com/Yofun/v2ex-enhancement/commit/8b04071dff0a3aeeb2538b3379515bbd701b1a22))
+
 ## [0.4.12](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.11...v0.4.12) (2026-12-15)
 
 ### Features
