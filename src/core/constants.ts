@@ -116,6 +116,7 @@ export function getDefaultConfig(val: Partial<Config> = {}): Config {
       collectBrowserNotice: false,
       homeTheme: true,
       themePreset: 'default',
+      fontSizes: {},
       githubThemeUrl: '',
       notice: {
         uid: '',

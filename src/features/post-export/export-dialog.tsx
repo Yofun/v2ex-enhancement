@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { downloadZip } from 'client-zip';
 import { createPortal } from 'react-dom';
 
+import { useApp } from '@/app/app-context';
 import { Icon } from '@/components/base/icon';
 import type { Post } from '@/core/types';
 import { usePageScrollLock } from '@/hooks/use-page-scroll-lock';
@@ -22,6 +23,9 @@ function saveAs(url: string, filename: string) {
 }
 
 export function ExportDialog({ post, close }: { post: Post; close: () => void }) {
+  const {
+    config: { fontSizes },
+  } = useApp();
   const ref = useRef<HTMLDialogElement>(null);
   const [theme, setTheme] = useState<ExportTheme>('sunrise');
   const [mode, setMode] = useState<keyof typeof modes>('post');
@@ -35,6 +39,7 @@ export function ExportDialog({ post, close }: { post: Post; close: () => void })
     () => ({
       post,
       theme,
+      fontSizes,
       range:
         mode === 'post'
           ? undefined
@@ -42,7 +47,7 @@ export function ExportDialog({ post, close }: { post: Post; close: () => void })
             ? { from: min, to: max }
             : { from: Number(from), to: Number(to) },
     }),
-    [post, theme, mode, min, max, from, to],
+    [post, theme, mode, min, max, from, to, fontSizes],
   );
   const [result, setResult] = useState<{
     request: typeof request;
@@ -87,6 +92,7 @@ export function ExportDialog({ post, close }: { post: Post; close: () => void })
           request.theme,
           request.range,
           controller.signal,
+          request.fontSizes,
         );
         if (controller.signal.aborted) return;
         images = files.map((file) => ({ ...file, url: URL.createObjectURL(file.blob) }));

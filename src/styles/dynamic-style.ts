@@ -1,3 +1,4 @@
+import { fontSize } from '@/core/font-sizes';
 import { session } from '@/core/session';
 import type { Config } from '@/core/types';
 import { PageType } from '@/core/types';
@@ -15,6 +16,16 @@ html, body {
 :root{
   --box-border-radius:8px;
   --v2n-custom-bg: ${config.customBgColor || 'transparent'};
+  --v2n-size-list: ${fontSize(config.fontSizes, 'list')}px;
+  --v2n-size-title: ${fontSize(config.fontSizes, 'title')}px;
+  --v2n-size-body: ${fontSize(config.fontSizes, 'body')}px;
+  --v2n-size-reply: ${fontSize(config.fontSizes, 'reply')}px;
+  --v2n-size-editor: ${fontSize(config.fontSizes, 'editor')}px;
+}
+
+#Main .item_title, #Main .item_title a {
+  font-size: var(--v2n-size-list);
+  line-height: 1.4;
 }
 
 .page_current, .page_normal {

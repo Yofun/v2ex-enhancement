@@ -4,7 +4,6 @@ import type { MouseEvent, ReactNode } from 'react';
 
 import { useApp } from '@/app/app-context';
 import { CMD, eventBus } from '@/core/event-bus';
-import { useLatest } from '@/hooks/use-latest';
 import { clickable } from '@/utils/a11y';
 
 import styles from './base-html-render.module.scss';
@@ -23,7 +22,6 @@ export function BaseHtmlRender({ html, className, prefix }: BaseHtmlRenderProps)
   const contentRef = useRef<HTMLDivElement>(null);
   const [mask, setMask] = useState(false);
   const handOpenRef = useRef(false);
-  const autoCollapseRef = useLatest(config.contentAutoCollapse);
   const [prevAutoCollapse, setPrevAutoCollapse] = useState(config.contentAutoCollapse);
   if (prevAutoCollapse !== config.contentAutoCollapse) {
     setPrevAutoCollapse(config.contentAutoCollapse);
@@ -49,19 +47,14 @@ export function BaseHtmlRender({ html, className, prefix }: BaseHtmlRenderProps)
     setMask(el.getBoundingClientRect().height >= checkHeight);
   }, []);
 
-  // 原版只在 html 变化（及挂载）时检查，不跟随 contentAutoCollapse 变化
+  // 字号、容器宽度或图片加载都可能改变正文高度，观察未裁剪的内容层。
   useEffect(() => {
     const el = contentRef.current;
-    if (!el || !html) return;
-    if (!autoCollapseRef.current) return;
-    const imgs = Array.from(el.querySelectorAll('img'));
-    imgs.forEach((img) => {
-      img.removeEventListener('load', checkContentHeight);
-      img.addEventListener('load', checkContentHeight);
-    });
-    checkContentHeight();
-    return () => imgs.forEach((img) => img.removeEventListener('load', checkContentHeight));
-  }, [html, checkContentHeight, autoCollapseRef]);
+    if (!el || !html || !config.contentAutoCollapse) return;
+    const observer = new ResizeObserver(checkContentHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [html, checkContentHeight, config.contentAutoCollapse]);
 
   const expandAll = () => {
     handOpenRef.current = true;

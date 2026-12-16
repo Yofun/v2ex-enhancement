@@ -200,7 +200,6 @@
     }
 
     :global(.topic_content) {
-      font-size: 1.5rem;
       line-height: 1.9;
     }
     :global([data-floor]) {
@@ -500,7 +499,6 @@
     padding-top: 1.2rem;
     .postTitle {
       margin-top: 0;
-      font-size: 2.2rem;
       line-height: 1.45;
     }
   }
@@ -523,7 +521,7 @@
   .postTitle {
     margin: 0.8rem 0 1rem;
     color: var(--color-font-pure);
-    font-size: 2.4rem;
+    font-size: var(--v2n-size-title);
     line-height: 1.5;
     font-weight: 650;
     letter-spacing: -0.03rem;
@@ -711,7 +709,7 @@
     font-weight: 600;
   }
   .postHeader .postTitle {
-    font: bold 2.6rem/1.4 var(--v2n-heading-font);
+    font: bold var(--v2n-size-title)/1.4 var(--v2n-heading-font);
     letter-spacing: 0;
     text-wrap: pretty;
   }
@@ -728,7 +726,6 @@
     border-radius: 2rem;
   }
   .postWrapper :global(.topic_content) {
-    font-size: 1.6rem;
     line-height: 1.75;
   }
   .sectionHeader {
@@ -831,6 +828,12 @@
 
 // 正文与回复内容的排版，见 _rich-content.scss
 .postDetail {
+  :global(.topic_content) {
+    font-size: var(--v2n-size-body);
+  }
+  :global(.reply_content) {
+    font-size: var(--v2n-size-reply);
+  }
   :global(.topic_content),
   :global(.reply_content) {
     @include rich.content;

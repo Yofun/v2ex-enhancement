@@ -1,3 +1,4 @@
+import { fontSize, type FontSizes } from '@/core/font-sizes';
 import type { Post, Reply } from '@/core/types';
 
 import css from './poster.scss?inline';
@@ -86,8 +87,11 @@ function author(name: string, avatar?: string, op = false) {
   return row;
 }
 
-export function makePoster(post: Post, theme: ExportTheme, range?: FloorRange) {
+export function makePoster(post: Post, theme: ExportTheme, range?: FloorRange, sizes?: FontSizes) {
   const root = element('article', theme);
+  root.style.setProperty('--title-size', fontSize(sizes, 'posterTitle') + 'px');
+  root.style.setProperty('--body-size', fontSize(sizes, 'posterBody') + 'px');
+  root.style.setProperty('--reply-size', fontSize(sizes, 'posterReply') + 'px');
   for (const [prop, value] of Object.entries(themes[theme]))
     root.style.setProperty('--' + prop, value);
   const top = element('header');

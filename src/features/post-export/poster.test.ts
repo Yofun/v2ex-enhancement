@@ -18,6 +18,23 @@ const post = getDefaultPost({
   nestedReplies: [reply(1, [reply(2, [reply(3)])])],
 });
 describe('帖子长图', () => {
+  it('导出独立使用长图字号，网页字号不影响它', () => {
+    const card = makePoster(
+      post,
+      'night',
+      { from: 1, to: 2 },
+      {
+        body: 24,
+        reply: 14,
+        posterTitle: 32,
+        posterBody: 20,
+        posterReply: 18,
+      },
+    );
+    expect(card.style.getPropertyValue('--title-size')).toBe('32px');
+    expect(card.style.getPropertyValue('--body-size')).toBe('20px');
+    expect(card.style.getPropertyValue('--reply-size')).toBe('18px');
+  });
   it('仅提取正文和附言，不带页面操作、脚本、私有链接参数和回复', () => {
     const card = makePoster(post, 'sunrise');
     expect(card.querySelector('h1')?.textContent).toBe(post.title);

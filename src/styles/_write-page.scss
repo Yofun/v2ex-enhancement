@@ -71,7 +71,7 @@ html.v2n-compact:has(#Main #compose) {
     .CodeMirror {
       background: transparent;
       color: var(--color-font-pure);
-      font: 14px/1.7 var(--code-font, monospace);
+      font: var(--v2n-size-editor)/1.7 var(--code-font, monospace);
       .CodeMirror-gutters {
         background: var(--v2n-card-alt);
         border-color: var(--v2n-border);

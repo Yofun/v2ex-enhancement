@@ -15,6 +15,7 @@ import { ThemePicker } from '@/features/themes/theme-picker';
 import { usePageScrollLock } from '@/hooks/use-page-scroll-lock';
 import { functions } from '@/utils/functions';
 
+import { FontSettings } from './font-settings';
 import styles from './setting.module.scss';
 const log = createLogger('setting');
 
@@ -329,6 +330,7 @@ export function Setting({ show, onUpdateShow }: SettingProps) {
               {tabIndex === 0 && (
                 <div className={styles.card}>
                   <ThemePicker key={config.githubThemeUrl} />
+                  <FontSettings />
                   <div className={styles.border}>
                     <div className={styles.row}>
                       <label className={styles['item-title']}>列表展示方式</label>

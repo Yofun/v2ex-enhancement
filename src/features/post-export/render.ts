@@ -1,3 +1,4 @@
+import type { FontSizes } from '@/core/font-sizes';
 import type { Post } from '@/core/types';
 import { gmPublicImage } from '@/utils/gm';
 
@@ -73,8 +74,9 @@ export async function renderPoster(
   theme: ExportTheme,
   range: FloorRange | undefined,
   signal: AbortSignal,
+  fontSizes: FontSizes,
 ) {
-  const root = makePoster(post, theme, range);
+  const root = makePoster(post, theme, range, fontSizes);
   const missing = await embedImages(root, signal);
   signal.throwIfAborted();
   const files = [];

@@ -1,3 +1,5 @@
+import type { FontSizes } from './font-sizes';
+
 export enum PageType {
   Home = 'Home',
   Node = 'Node',
@@ -112,6 +114,7 @@ export interface NoticeConfig {
 }
 
 export interface Config {
+  fontSizes: FontSizes;
   showToolbar: boolean;
   autoOpenDetail: boolean;
   openTag: boolean;
