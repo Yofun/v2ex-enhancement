@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.14](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.13...v0.4.14) (2026-12-17)
+
+### Bug Fixes
+
+* match post appendices and reading surfaces to the Butter Hatch theme ([228e45e](https://github.com/Yofun/v2ex-enhancement/commit/228e45e0b1f528f72153743e1b6f461c39b7d849))
+
 ## [0.4.13](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.12...v0.4.13) (2026-12-16)
 
 ### Features
