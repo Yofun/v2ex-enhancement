@@ -659,15 +659,32 @@
   }
 }
 
+:global(html[data-v2n-theme='butter-hatch']) .postDetail {
+  // 阅读区的代码、表头、链接卡片和编辑器工具栏使用纸面阴影色，保留其他区域的贴纸色。
+  --v2n-card-alt: color-mix(in srgb, var(--color-main-bg), var(--color-active-soft));
+  --color-editor-toolbar: var(--v2n-card-alt);
+  --color-third-bg: var(--v2n-card-alt);
+
+  .postWrapper :global(.subtle) {
+    margin: 0.6rem var(--post-inset) 1.2rem;
+    padding: 1rem 0 0;
+    background: transparent;
+    border: 0;
+    border-top: 1px dashed var(--v2n-border);
+    border-radius: 0;
+
+    > :global(.fade) {
+      color: var(--color-gray);
+      font-family: system-ui;
+    }
+  }
+}
+
 :global(html.v2n-compact[data-v2n-theme='butter-hatch']) .postDetail {
+  --v2n-card-bg: var(--color-main-bg);
+
   .firstReply button svg {
     filter: drop-shadow(2px 2px #f8e098);
-  }
-  .dialog,
-  .pageBar,
-  .topbar,
-  .myBox {
-    background: var(--color-main-bg);
   }
   .dialog {
     box-shadow: 0 7px 24px #38332c29;

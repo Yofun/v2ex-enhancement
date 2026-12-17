@@ -381,6 +381,10 @@
   }
 }
 :global(html[data-v2n-theme='butter-hatch']) .notificationModal {
+  .quote,
+  .members {
+    background: var(--color-main-bg);
+  }
   .title > svg {
     filter: drop-shadow(2px 1px #edc668);
   }

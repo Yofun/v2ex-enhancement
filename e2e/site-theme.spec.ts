@@ -43,6 +43,16 @@ for (const theme of themes) {
           'background-color',
           expectedDark ? theme.dark : theme.light,
         );
+        if (theme.preset === 'butter-hatch') {
+          await expect(card).toHaveCSS('background-color', expectedDark ? theme.dark : theme.light);
+          const appendix = card.locator('.subtle').first();
+          await expect(appendix).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+          await expect(appendix).toHaveCSS('border-top-style', 'dashed');
+          await expect(appendix).toHaveCSS('border-left-width', '0px');
+          const body = await card.locator('.topic_content').first().boundingBox();
+          const note = await appendix.locator('.topic_content').boundingBox();
+          expect(note!.x).toBeCloseTo(body!.x, 0);
+        }
         expect(await s.page.evaluate(() => localStorage.getItem('v2n-night'))).toBe(
           expectedDark ? '1' : '0',
         );

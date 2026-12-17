@@ -182,7 +182,8 @@ html.v2n-compact[data-v2n-theme='butter-hatch'] {
     border: none !important;
     border-radius: 0 !important;
   }
-  #Main .post-item:has(> #Tabs) {
+  #Main .post-item:has(> #Tabs),
+  #Main .box:has(.item) > .inner.post-item {
     background: transparent !important;
   }
   #Main #Tabs {
