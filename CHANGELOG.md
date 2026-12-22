@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.15](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.14...v0.4.15) (2026-12-22)
+
+### Features
+
+* retry failed post images and load Imgur albums in batches ([f2cab7d](https://github.com/Yofun/v2ex-enhancement/commit/f2cab7d88969d39386626a04d85dcc5ecfa04056))
+
 ## [0.4.14](https://github.com/Yofun/v2ex-enhancement/compare/v0.4.13...v0.4.14) (2026-12-17)
 
 ### Bug Fixes
