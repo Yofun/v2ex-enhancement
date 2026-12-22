@@ -682,9 +682,8 @@ export function Setting({ show, onUpdateShow }: SettingProps) {
                   )}
                   <div className={styles.desc}>
                     {' '}
-                    把正文和回复里纯文本的 Imgur
-                    图片链接和相册链接（imgur.com/a/…）直接显示成图片，相册最多展开前 12
-                    张。关闭后保持原样的链接{' '}
+                    自动展开正文和回复中的 Imgur 图片和相册。相册每次加载 12
+                    张，点击「加载更多图片」继续查看。关闭自动解析后仍可手动加载。
                   </div>
                   <div className={cx(styles.desc, styles.danger)}>
                     {' '}

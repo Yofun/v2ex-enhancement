@@ -87,7 +87,7 @@ describe('parseAlbumImages', () => {
 
 describe('processAlbumLinks', () => {
   const mount = (id: string, text = `https://imgur.com/a/${id}`) => {
-    document.body.innerHTML = `<div id="app"><a href="https://imgur.com/a/${id}">${text}</a></div>`;
+    document.body.innerHTML = `<div id="app"><div class="topic_content"><a href="https://imgur.com/a/${id}">${text}</a></div></div>`;
   };
 
   beforeEach(() => {
@@ -100,20 +100,28 @@ describe('processAlbumLinks', () => {
     vi.mocked(gmGetText).mockResolvedValue(ALBUM_JSON);
     mount('AAAAA01');
     await processAlbumLinks();
-    const imgs = document.querySelectorAll('#app a img');
+    const imgs = document.querySelectorAll('#app img');
     expect(imgs).toHaveLength(4);
     expect(imgs[0].getAttribute('src')).toBe('https://i.imgur.com/j4VYjf6.jpg');
     expect(gmGetText).toHaveBeenCalledWith(
       'https://imgur.com/ajaxalbums/getimages/AAAAA01/hit.json',
+      { timeout: 10000 },
     );
   });
 
-  it('开关关闭：不请求，链接保持原样', async () => {
+  it('关闭自动解析后仅在点击时加载相册', async () => {
+    vi.mocked(gmGetText).mockResolvedValue(ALBUM_JSON);
     session.config = getDefaultConfig({ parseImgur: false });
     mount('AAAAA02');
     await processAlbumLinks();
     expect(gmGetText).not.toHaveBeenCalled();
-    expect(document.querySelector('#app a img')).toBeNull();
+    expect(document.querySelector('#app img')).toBeNull();
+    const button = document.querySelector('button')!;
+    expect(button.textContent).toBe('加载相册');
+    button.click();
+    button.click();
+    expect(gmGetText).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(document.querySelectorAll('#app img')).toHaveLength(4));
   });
 
   it('链接文字不是地址时不动它', async () => {
@@ -122,27 +130,38 @@ describe('processAlbumLinks', () => {
     expect(gmGetText).not.toHaveBeenCalled();
   });
 
-  it('请求失败或不是相册：保持原样的链接', async () => {
+  it('请求失败保留原链接，手动重试能绕过失败缓存', async () => {
     vi.mocked(gmGetText).mockRejectedValue(new Error('网络错误'));
     mount('AAAAA04');
     await processAlbumLinks();
-    expect(document.querySelector('#app a img')).toBeNull();
+    expect(document.querySelector('#app img')).toBeNull();
     expect(document.querySelector('#app a')?.textContent).toBe('https://imgur.com/a/AAAAA04');
+    const button = document.querySelector('button')!;
+    expect(button.textContent).toBe('重新加载相册');
+    vi.mocked(gmGetText).mockResolvedValue(ALBUM_JSON);
+    button.click();
+    await vi.waitFor(() => expect(document.querySelectorAll('#app img')).toHaveLength(4));
+    expect(gmGetText).toHaveBeenCalledTimes(2);
   });
 
   it('超过上限只展开前 12 张，并提示总数', async () => {
     vi.mocked(gmGetText).mockResolvedValue(albumJson(20));
     mount('AAAAA05');
     await processAlbumLinks();
-    expect(document.querySelectorAll('#app a img')).toHaveLength(12);
-    expect(document.querySelector('.v2n-album-more')?.textContent).toBe('共 20 张，点击查看全部');
+    expect(document.querySelectorAll('#app img')).toHaveLength(12);
+    const button = document.querySelector('button')!;
+    expect(button.textContent).toBe('加载更多图片（12/20）');
+    button.click();
+    expect(document.querySelectorAll('#app img')).toHaveLength(20);
+    expect(document.querySelector('button')).toBeNull();
+    expect(gmGetText).toHaveBeenCalledTimes(1);
   });
 
   it('同一个相册在页面里出现多次只请求一次', async () => {
     vi.mocked(gmGetText).mockResolvedValue(ALBUM_JSON);
-    document.body.innerHTML = `<div id="app">${'<a href="https://imgur.com/a/AAAAA06">https://imgur.com/a/AAAAA06</a>'.repeat(3)}</div>`;
+    document.body.innerHTML = `<div id="app"><div class="reply_content">${'<a href="https://imgur.com/a/AAAAA06">https://imgur.com/a/AAAAA06</a>'.repeat(3)}</div></div>`;
     await processAlbumLinks();
     expect(gmGetText).toHaveBeenCalledTimes(1);
-    expect(document.querySelectorAll('#app a img')).toHaveLength(12);
+    expect(document.querySelectorAll('#app img')).toHaveLength(12);
   });
 });

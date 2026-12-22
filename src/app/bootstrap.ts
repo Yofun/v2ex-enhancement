@@ -10,6 +10,7 @@ import { startAdFilter } from '@/services/ad-filter';
 import { prepareHomeTopics } from '@/services/home-topics';
 import { startImgurAlbums } from '@/services/imgur-albums';
 import { initNoteData } from '@/services/note-data';
+import { onImageError } from '@/services/post-images';
 import { initSession } from '@/services/session-init';
 import { qianDao } from '@/services/signin';
 import { syncSiteTheme } from '@/services/site-theme';
@@ -200,22 +201,6 @@ function addSettingText(): void {
   });
 }
 
-/** 图片（imgur 代理等）加载失败时，还原成原始链接 */
-function onImageError(e: Event): void {
-  const dom = e.target;
-  if (!(dom instanceof Element)) return;
-  const originImgUrl = dom.getAttribute('originUrl');
-  if (originImgUrl) {
-    log.warn('图片加载失败，还原为链接', originImgUrl);
-    const a = document.createElement('a');
-    a.href = originImgUrl;
-    a.setAttribute('notice', '此标签由v2ex超级增强脚本转换图片失败后恢复');
-    a.innerText = originImgUrl;
-    a.target = '_blank';
-    dom.replaceWith(a);
-  }
-}
-
 async function init($section: HTMLElement): Promise<void> {
   const top2 = document.querySelector('.tools .top:nth-child(2)');
   if (top2 && top2.textContent !== '注册') {
@@ -315,7 +300,7 @@ export function bootstrap(): (() => void) | undefined {
   runPage($section);
   const root = createRoot($section);
   root.render(createElement(App));
-  window.addEventListener('error', onImageError, true);
+  $section.addEventListener('error', onImageError, true);
   const stopAdFilter = startAdFilter();
   const stopImgurAlbums = startImgurAlbums();
   const stopTopicCards = startTopicCards();
@@ -327,7 +312,7 @@ export function bootstrap(): (() => void) | undefined {
     stopImgurAlbums();
     stopTopicCards();
     stopVoteIcons();
-    window.removeEventListener('error', onImageError, true);
+    $section.removeEventListener('error', onImageError, true);
     root.unmount();
     $section.remove();
     removeDynamicStyle();
